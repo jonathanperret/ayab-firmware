@@ -7580,3 +7580,28 @@ capacitor), then A if a spare chip exists or the user is willing to
 lift pin 16. The edgetest sketch needs a command that writes 00,
 makes the edge on a spare controller pin and reads back; not written
 yet.
+
+## 220. 2026-11-26 13:34 — Entry 219's supply dip with the controller unplugged instead of a lifted pin
+
+No run. The user proposed taking the Metro Mini off the bench board,
+which leaves the board's whole 5 V rail unpowered, and feeding that
+rail from the controller on a breadboard, in place of lifting pin 16
+of U3.
+
+What the netlist says hangs on that rail: C1 (1 µF), C2, C5 and C6
+(0.1 µF each), so 1.3 µF in all; the port pull-ups RN1-4 and the bus
+pull-ups R7/R8; LEDs D5 and D6; R2 (62 Ω); both expanders.
+
+- Short dips are out of reach this way. A controller pin sinking
+  20 mA takes about 0.2 ms to pull 1.3 µF down by 3 V. The 20 ns to
+  1 µs range of test A still needs pin 16 alone (lifted leg or spare
+  chip), or the four capacitors removed.
+- A slow dip is still worth having: the depth at which each expander
+  resets (the datasheet says 1 V typical, 2.4 V at most), and whether
+  0x21 lets go at a shallower dip than 0x20, both on the same rail in
+  the same run.
+- The pull-ups dip with the rail, so nothing feeds the chips through
+  their input diodes, and the outputs need not be at 00.
+- The LEDs and whatever R2 feeds may draw milliamperes; the feed
+  resistor has to be chosen from the rail's measured current.
+- Tests B and C get easier with the controller on a breadboard.
