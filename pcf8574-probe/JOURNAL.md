@@ -7717,3 +7717,12 @@ Consequences for test A:
   (not looked up in the layout).
 
 Notes under panel A of the picture in entry 222 corrected.
+
+14:25 — "Two controller pins in parallel", explained to the user: two
+output pins of the controller wired together onto the supply pin, so
+that each carries half the current (an ATmega328P pin is meant for
+about 20 mA, 40 mA at the very most). Both must be on the same port
+register and change in one write, or one would drive against the
+other; 22 to 47 Ω in series with each makes such a slip harmless and
+evens out the sharing. A small transistor driven by one pin (2N7000
+or similar) does the same job.
