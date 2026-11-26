@@ -7370,3 +7370,43 @@ the fitted law), which lowers the coil current a little.
 Only wiring changes; the test firmware and scripts stay as they are,
 since a pattern simply selects outputs. To be run after a fixed rest
 (entry 186). Added to the bench list.
+
+## 214. 2026-11-26 10:08 — Proposed by the user: several driver outputs on one coil
+
+The complement of entry 213: several outputs tied together onto a
+single solenoid. Then several expander pins and driver channels switch
+while only one coil's current (53 mA) is switched, shared between the
+channels and, during the discharge, between their clamp diodes. Tying
+outputs of this driver together is a normal use of it.
+
+With entry 213 this fills the table:
+
+| | one coil's current | four coils' current |
+|---|---|---|
+| one output switching | known: never resets | entry 213: 4 coils on 1 output |
+| four outputs switching | this entry: 4 outputs on 1 coil | known: resets |
+
+- If outputs count, four outputs on one coil should reset although
+  only 53 mA is switched. Each clamp diode would then carry about
+  13 mA, which is in the range where even three coils reset (entry
+  204).
+- If current counts, it should behave like one coil: no reset. The
+  simulation of entry 208, which lumps everything into one branch,
+  says that.
+
+It also suggests a wiring that turns the question into a software
+sweep: tie several outputs AND several coils all together. The total
+coil current is then fixed by the number of coils, and the pattern
+written chooses how many outputs share it.
+
+| Wiring | Sweep by pattern | Total current | Per output |
+|---|---|---|---|
+| 7 outputs tied, 1 coil | 1 to 7 outputs | 53 mA | 53 down to 8 mA |
+| 7 outputs tied, 4 coils | 1 to 7 outputs | 212 mA | 212 down to 30 mA |
+| 7 outputs tied, 7 coils | 1 to 7 outputs | 371 mA | 371 down to 53 mA |
+
+All within the 500 mA allowed per output. Caveats: the channels will
+not share the current exactly equally; and tied outputs are one node,
+so four channels pull it down harder than one, which makes the edge
+faster. No firmware change: the existing sequences and the staged
+ones (3 then 3, 4 then 2) apply as they are.

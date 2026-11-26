@@ -77,6 +77,7 @@ In order, each followed by a rerun of the threshold table, which takes about a m
 8. Compare reset rates with the expander in its high-speed mode, where its bus input filters are at their fast setting (entry 210). Needs no parts; firmware and script are ready. More resets in that mode would implicate the bus inputs.
 9. Characterise the driver's clamp diodes on the bench board: cut the 9 V track to its clamp pin (a single 1 mm track, entry 212), bridge the cut with about 1 Ω, and measure the diode current there while a coil discharges and is switched back on. Gives the reverse recovery that the simulations have to assume; the fast part needs the new scope.
 10. Several coils on one driver output (entry 213): four coils on one output, or two each on two or three outputs. Tells whether the threshold of four counts outputs or coil current. Wiring only; within the driver's 500 mA per output.
+11. Several driver outputs tied onto one coil, and all outputs tied onto all coils (entry 214): with the coil current fixed by the wiring, the pattern chooses how many outputs switch. With step 10 this separates the number of outputs from the current switched.
 
 Waiting on, all ordered: through-hole ceramic capacitors, Schottky diodes (1N5819) and the faster oscilloscope.
 
