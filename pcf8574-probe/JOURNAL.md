@@ -7622,7 +7622,7 @@ it goes to pin 1 (address pin A0), by the bottom layer to the via
 beside pin 16, and from there to pin 16 and, by a 15 mil top track,
 to the common pads 5-8 of RN4.
 
-![The 5 V feed to U3, and what stays connected beyond it](journal/layout-u3-supply-cut.png)
+![Where to cut the 5 V feed to U3](journal/layout-u3-supply-cut.png)
 
 Flood fill of the top and bottom tracks from pin 16 with the 1 mm of
 that feed next to the via removed: what remains connected is U3-16,
@@ -7651,3 +7651,11 @@ The cut would also allow a small series resistor with the capacitor at
 the pins, a filtered supply for this expander alone, as a variant of
 the capacitor test. To be done after the plain capacitor test
 (entry 216), which wants the board as built.
+
+14:12 — The user found that the picture did not show clearly where to
+cut. Redrawn as a close-up with a cut mark (pcb_paths.py can now draw
+one: a part whose label starts with "cut"). The mark is at about
+(4597, 198), the place along the diagonal with the most room: 1.7 to
+1.8 mm to the nearest other top-side track on either side. Seen from
+the via beside pin 1, that is about 6.5 mm up the diagonal, 2.5 mm
+before it turns horizontal.

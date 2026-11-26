@@ -1,7 +1,7 @@
 """Draw the copper route between pairs of pads of a gEDA .pcb file, with its length, over the layout.
 usage: pcb_paths.py <file.pcb> <out.png> <title> PANEL...
 PANEL = "name|xmin,xmax,ymin,ymax|elements to outline (comma)|padA>padB:label,padA>padB:label[|parts]"   (coordinates in mil)
-parts (optional) = "x1,y1,x2,y2:label;..." : an 0603 body (63 x 31 mil) drawn to scale, centred between the two points and lying along them
+parts (optional) = "x1,y1,x2,y2:label;..." : an 0603 body (63 x 31 mil) drawn to scale, centred between the two points and lying along them; a label starting with "cut" draws a cut mark across a track running between the two points instead
 Tracks are split properly where other tracks, vias, pins or pads join them, so lengths are along the copper.
 
 In more detail, each PANEL argument gives one picture, side by side in <out.png>:
@@ -408,6 +408,28 @@ for ax, spec in zip(axes[0], panels):
         cx, cy = (ax_ + bx_) / 2, (ay_ + by_) / 2  # centre of the body
         ang = math.atan2(by_ - ay_, bx_ - ax_)  # direction of the body, radians
         c, sn = math.cos(ang), math.sin(ang)
+
+        if lab.startswith("cut"):
+            # A place to cut a track that runs from the first point to the second: a gap in
+            # the background colour over the track, a red bar across each side of the gap,
+            # and the label on a red arrow.
+            RED = "#d21f3c"
+            ax.plot([cx - 9 * c, cx + 9 * c], [cy - 9 * sn, cy + 9 * sn], color=SURF, lw=9, zorder=12)
+            for sgn in (-1, 1):
+                mx, my = cx + sgn * 11 * c, cy + sgn * 11 * sn
+                ax.plot([mx + 32 * sn, mx - 32 * sn], [my - 32 * c, my + 32 * c], color=RED, lw=2.6, zorder=13)
+            ax.annotate(
+                lab,
+                (cx, cy),
+                xytext=(40, 46),
+                textcoords="offset points",
+                color=RED,
+                fontsize=12,
+                weight="bold",
+                arrowprops=dict(arrowstyle="->", color=RED, lw=2),
+                zorder=14,
+            )
+            continue
 
         def corner(u, v):
             """Board position (x, y) of the point u mil along and v mil across the body.
