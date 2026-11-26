@@ -67,7 +67,7 @@ Measurements so far cannot decide these. The oscilloscope used (20 MHz, 16 milli
 
 In order, each followed by a rerun of the threshold table, which takes about a minute:
 
-1. A ceramic capacitor directly between pins 16 and 8 of the 0x21 expander. Tests the supply-collapse idea; would also be a one-part fix. The simulations predict no effect unless the clamp diodes' reverse recovery ends abruptly (entries 207, 208, 211), so the outcome says which it is.
+1. (First at the next bench session; procedure in entry 216.) A ceramic capacitor directly between pins 16 and 8 of the 0x21 expander. Tests the supply-collapse idea; would also be a one-part fix. The simulations predict no effect unless the clamp diodes' reverse recovery ends abruptly (entries 207, 208, 211), so the outcome says which it is.
 2. A wire from the driver's ground pin straight to the ground pad by the supply jack, twisted with one from its clamp pin to the 9 V pad. Tests the ground-return idea.
 3. Schottky diodes across the coils. Tests whether the driver's own clamp diodes are the source.
 4. Coil current measured with a current-sense amplifier in the coils' common supply wire: replaces the calculated currents with measured ones and settles the inductance. Hold five coils on throughout and pulse a sixth, so the amplifier works inside its specified range (entry 203).

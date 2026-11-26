@@ -7439,3 +7439,33 @@ probe the expander's ground and 5 V and trigger on the 5 V going below
   (tip on the ground point itself, which must read zero) is to be
   repeated with the new scope before any reading is believed.
 - Two channels at most, for 625 million samples per second each.
+
+## 216. 2026-11-26 10:18 — Order of work for the next bench session: the capacitor first
+
+The user will have the capacitors before the scope and will try the
+capacitor across the expander's supply pins first. They can solder
+wires and component leads to the pins. Agreed preparation of U3: a
+ground wire from pin 8 laid across the chip to beside pin 16, a short
+stub on pin 16, and a stub on pin 12 (port pin of solenoid 15, which
+has no coil on the bench and is not written by the tests) for the
+later reset trigger. The capacitor then goes between the pin 16 stub
+and the end of the ground wire, and the same two points take the
+scope probe and its ground spring when the scope is there.
+
+Sequence, so that the capacitor is the only thing that changes:
+
+1. Solder the ground wire and the stubs. Read-back check for shorts.
+2. Baseline with the wire and stubs in place and no capacitor:
+   tools/hs_session.py (rested blocks; its "hardware" column is the
+   ordinary write, and it gives the high-speed comparison of entry 210
+   at the same time), then tools/window_session.py for the three-coil
+   and six-coil windows.
+3. Fit the capacitor. Read-back check.
+4. The same two runs again.
+
+Reading the result: resets gone or the threshold up means the supply
+across the expander is the way in, and the capacitor is the fix; no
+change means it is not, as the simulations suggest unless the clamp
+diodes' recovery ends abruptly (entries 208, 211). A change only in
+the borderline sequences would need the rested comparison to be
+believed (entry 186).
