@@ -7726,3 +7726,13 @@ register and change in one write, or one would drive against the
 other; 22 to 47 Ω in series with each makes such a slip harmless and
 evens out the sharing. A small transistor driven by one pin (2N7000
 or similar) does the same job.
+
+14:34 — How a falling edge takes the port pin below ground in test B,
+explained to the user: at rest pin D is at 5 V and the port pin at
+0 V, so the capacitor is charged to 5 V. A capacitor's voltage cannot
+change at once, so when pin D drops to 0 V the other plate is carried
+5 V lower with it, towards -5 V. The port pin is held near ground by
+its output transistor and its diode, so it only goes a fraction of a
+volt negative, and current flows out of the chip's pin through C and
+R until the capacitor is discharged (about R x C). The same principle
+as a charge pump making a negative supply.
