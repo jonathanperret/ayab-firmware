@@ -7665,3 +7665,31 @@ over the legend and the pin labels. pcb_paths.py changed so that the
 legend is opaque and on top, and pin labels sit to the upper left of
 their pad on a background patch. Picture redrawn; earlier pictures
 made with the tool are unchanged.
+
+## 222. 2026-11-26 14:17 — Circuits for provoking the reset directly, drawn
+
+*Run with: [tools/direct_reset_schematic.py](tools/direct_reset_schematic.py). No board involved.*
+
+At the user's request, the circuits of entries 219 to 221 as
+schematics. Values are proposals, nothing here is built or tested.
+
+![Proposed circuits for provoking the reset directly](journal/direct-reset-circuits.png)
+
+Two things changed from entry 219 while drawing:
+
+- **Test A gains a resistor version.** A controller pin through 220 Ω
+  onto the isolated supply pin, which is fed through 1 kΩ: the pin
+  held low pulls the supply to about 0.9 V for as long as the firmware
+  keeps it low (steps of 62.5 ns), and held high it does nothing. Depth
+  and width are then known without a scope. The capacitor version is
+  kept only for dips shorter than 62.5 ns, where the depth depends on
+  the chip's own capacitance and has to be read on the scope.
+- **Test B is weaker below ground than entry 219 implied.** With the
+  port output low its transistor is on and, by my estimate (a few tens
+  of ohms, not measured), holds the pin to about half a volt below
+  ground at 15 mA. The push above 5 V with the output high is the
+  stronger of the two.
+
+A' is the slow dip with the controller off the board (entry 220); C is
+B applied to a bus line, the least clean because the controller's own
+pin and U2 share the line.
