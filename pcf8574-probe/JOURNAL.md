@@ -7508,3 +7508,34 @@ So the uncut track can at most show whether a fast edge exists and
 which way it goes, and a null result would mean little. It does not
 replace the resistor, which gives 0.3 V for 300 mA at any speed and
 53 mV for one coil's slow current.
+
+## 218. 2026-11-26 12:40 — What the driver's datasheet schematic leaves out
+
+No run. The user asked whether a ULN2803's internals differ much from
+the schematic in the datasheet. From general knowledge of this kind of
+chip (junction-isolated bipolar), not from anything measured or found
+in the UMW datasheet, and UMW's die may differ from TI's:
+
+- The schematic's parts are real: 2.7 kΩ input resistor, two
+  transistors as a Darlington pair, two base resistors, clamp diode.
+- All of it sits in one piece of p-type silicon tied to the ground
+  pin. Every part lives in an n-type island, kept apart from that
+  substrate only by a reverse-biased junction. So each island has a
+  diode and a capacitance to ground that the schematic shows at most
+  as two dashed diodes.
+- The clamp diode is a p region inside an n island wired to the clamp
+  pin. With the substrate beneath it this makes a parasitic PNP
+  transistor: while the diode conducts, part of the coil's current
+  goes into the substrate, that is to the ground pin, and not to the
+  clamp pin. How large a part is unknown for this chip.
+- Charge stored in that structure while it conducts is what the
+  simulations call reverse recovery (entries 208, 211).
+- The eight channels share the substrate, so they are not independent
+  in the way eight copies of the schematic would be.
+
+Relevance, as inference only: a current into the substrate while the
+diodes conduct is a path the simulations do not have, and it ends at
+the ground pin from which U3's ground hangs (entry 182). It could be
+measured: coil current (INA180, next step 4) minus clamp-pin current
+(entry 212) is the share going to the substrate. Schottky diodes
+across the coils (next step 3) take the whole structure out of play.
