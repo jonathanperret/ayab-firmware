@@ -392,11 +392,15 @@ for ax, spec in zip(axes[0], panels):
             ax.annotate(
                 pd.replace("-", " pin ") if pd[0] == "U" else pd.split("-")[0],
                 (pads[pd]["x"], pads[pd]["y"]),
-                xytext=(8, 8),
+                # Up and to the left of the pad, on a background patch, so that the text
+                # stays readable over tracks and clear of a via to the pad's right.
+                xytext=(-7, 9),
+                ha="right",
                 textcoords="offset points",
                 color=INK,
                 fontsize=9,
-                zorder=10,
+                bbox=dict(fc=SURF, ec="none", pad=1.5),
+                zorder=11,
             )
         # An empty line, only so that the legend has an entry with this colour and length.
         ax.plot([], [], color=COL[k], lw=3.2, label="%s: %.0f mm" % (label, L))
@@ -421,11 +425,12 @@ for ax, spec in zip(axes[0], panels):
             ax.annotate(
                 lab,
                 (cx, cy),
-                xytext=(40, 46),
+                xytext=(44, -34),
                 textcoords="offset points",
                 color=RED,
                 fontsize=12,
                 weight="bold",
+                bbox=dict(fc=SURF, ec="none", pad=2),
                 arrowprops=dict(arrowstyle="->", color=RED, lw=2),
                 zorder=14,
             )
@@ -484,6 +489,9 @@ for ax, spec in zip(axes[0], panels):
         loc="lower left", frameon=True, facecolor=SURF, edgecolor="#e1e0d9", fontsize=10
     )
     [t.set_color(INK) for t in leg.get_texts()]
+    # Opaque and above everything else, so that vias and tracks never show through the text.
+    leg.set_zorder(30)
+    leg.get_frame().set_alpha(1.0)
     # Scale bar near the bottom right corner: 393.7 mil is 10 mm. It starts 450 mil left of
     # the right edge and sits 40 mil above the bottom edge, with its caption above it.
     ax.plot([x1 - 450, x1 - 450 + 393.7], [y1 - 40, y1 - 40], color=MUTED, lw=2)

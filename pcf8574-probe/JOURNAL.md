@@ -7659,3 +7659,9 @@ one: a part whose label starts with "cut"). The mark is at about
 1.8 mm to the nearest other top-side track on either side. Seen from
 the via beside pin 1, that is about 6.5 mm up the diagonal, 2.5 mm
 before it turns horizontal.
+
+14:13 — The user could not read the text in that picture: vias were drawn
+over the legend and the pin labels. pcb_paths.py changed so that the
+legend is opaque and on top, and pin labels sit to the upper left of
+their pad on a background patch. Picture redrawn; earlier pictures
+made with the tool are unchanged.
