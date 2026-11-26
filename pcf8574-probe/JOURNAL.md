@@ -7469,3 +7469,42 @@ change means it is not, as the simulations suggest unless the clamp
 diodes' recovery ends abruptly (entries 208, 211). A change only in
 the borderline sequences would need the rested comparison to be
 believed (entry 186).
+
+## 217. 2026-11-26 12:28 — Clarifications on entries 216 and 212; the no-cut reading would be small
+
+No run. Three points from discussion with the user.
+
+**"Wire" and "stubs" in entry 216** are the same thing, bits of wire
+soldered to U3's pins: one about 13 mm long from pin 8 across the chip
+to beside pin 16, and two short ones on pins 16 and 12.
+
+**Why entry 212 cuts a track.** Pin 10 of U5 carries the clamp diodes'
+current and nothing else, so a resistor in that one connection reads
+the diode current, forwards and backwards. The pin is soldered to its
+track, so the track has to be opened to insert the resistor. Costs:
+a permanent change to the bench board; the cut must never be left open
+with coils connected; the resistor sits at 9 V, so two probes and a
+subtraction, or a floating scope. It is not needed before the
+capacitor, the high-speed comparison and the two wiring tests.
+
+**Reading the voltage along the uncut track instead** (proposed here
+as an alternative, then sized at the user's prompting):
+
+- Track about 11 mm by 1 mm: roughly 10 nH (known to a factor of two)
+  and about 5 mΩ.
+- Slow part, a coil discharging (tens of mA over milliseconds):
+  microvolts from the inductance, a quarter of a millivolt from the
+  resistance. Not measurable.
+- Fast part, if the joined simulation is right (30 A/µs, entry 208):
+  10 nH x 30 A/µs = 0.3 V, for the 10 to 30 ns the current takes to
+  move. Larger and shorter if the recovery ends abruptly.
+- Against that: both ends of the track sit on the clamp rail, which
+  the same simulation has dropping by volts at that instant. Two
+  probes matched to 1 or 2 % leave 0.1 to 0.2 V of error on a 9 V
+  swing, as large as the signal; and the loop formed by the probes
+  picks up the same changing field.
+
+So the uncut track can at most show whether a fast edge exists and
+which way it goes, and a null result would mean little. It does not
+replace the resistor, which gives 0.3 V for 300 mA at any speed and
+53 mV for one coil's slow current.
