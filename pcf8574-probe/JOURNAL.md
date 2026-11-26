@@ -7605,3 +7605,49 @@ pull-ups R7/R8; LEDs D5 and D6; R2 (62 Ω); both expanders.
 - The LEDs and whatever R2 feeds may draw milliamperes; the feed
   resistor has to be chosen from the rail's measured current.
 - Tests B and C get easier with the controller on a breadboard.
+
+## 221. 2026-11-26 13:37 — One track cut isolates U3's supply pin
+
+*Run with: [tools/pcb_paths.py](tools/pcb_paths.py), plus a one-off
+flood fill of the layout's copper typed at the prompt (not kept). No
+board involved.*
+
+The user pointed out that cutting a track is easier than lifting
+pin 16 for the supply-dip test (entry 219, test A).
+
+From the layout file: 5 V arrives at U3 on a single top-side track,
+25 mil (0.64 mm) wide, that runs diagonally for about 8 mm from
+(4685, 110) down to the via beside pin 1 at (4420, 330). From that via
+it goes to pin 1 (address pin A0), by the bottom layer to the via
+beside pin 16, and from there to pin 16 and, by a 15 mil top track,
+to the common pads 5-8 of RN4.
+
+![The 5 V feed to U3, and what stays connected beyond it](journal/layout-u3-supply-cut.png)
+
+Flood fill of the top and bottom tracks from pin 16 with the 1 mm of
+that feed next to the via removed: what remains connected is U3-16,
+U3-1 and RN4-5 to 8, about 33 mm of track, two vias, no capacitor.
+(The fill reads tracks, vias, pads and pins, not copper areas; to be
+confirmed with a continuity check after the cut.)
+
+So one cut on the diagonal isolates:
+
+- pin 16, the supply pin;
+- pin 1, the address pin tied to 5 V, which must dip together with
+  the supply or it would feed pin 16 through its input diode;
+- the pull-ups of port pins 9 to 12 (RN4; solenoids 12 to 15).
+
+No capacitor is on the isolated part (C6 is 68 mm of track upstream),
+so short dips are possible. The other four pull-ups (RN3, port pins 4
+to 7) stay on the board's 5 V.
+
+For the test: bridge the cut with the feed resistor; write F0, so that
+pins 9-12 are high (their pull-ups, now on the isolated part, carry no
+current) and pins 4-7 are low (nothing fed back into the chip from
+RN3); a reset shows as FF. Writing 00 would draw 20 mA through RN4
+and the feed resistor. For normal use the cut is bridged with a wire.
+
+The cut would also allow a small series resistor with the capacitor at
+the pins, a filtered supply for this expander alone, as a variant of
+the capacitor test. To be done after the plain capacitor test
+(entry 216), which wants the board as built.
