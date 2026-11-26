@@ -7410,3 +7410,32 @@ not share the current exactly equally; and tied outputs are one node,
 so four channels pull it down harder than one, which makes the edge
 faster. No firmware change: the existing sequences and the staged
 ones (3 then 3, 4 then 2) apply as they are.
+
+## 215. 2026-11-26 10:12 — First capture planned for the new scope
+
+The user expects the new scope on Monday 2026-11-30, and proposes to
+probe the expander's ground and 5 V and trigger on the 5 V going below
+4 V. Agreed as the first capture, with these points:
+
+- It tests the "supply collapses" route directly. The UMW expander's
+  reset trips between 1 V (typical) and 2.4 V (maximum) (entry 209), so
+  a trigger at 4 V catches anything that could do it, with margin.
+- If the scope never triggers while the board does reset, that is the
+  answer too: the supply did not go below 4 V for longer than the
+  scope can see (a few nanoseconds). To make "never triggered"
+  trustworthy, the trigger level should then be raised step by step
+  (4.5 V, 4.8 V) until it does fire, which also measures how deep the
+  dip is.
+- A trigger that fires on every reset whatever the cause: a port pin
+  of an output that is not being written (it jumps high when the
+  expander resets, entry 169). Triggering on that, with the supply on
+  the other channel and plenty of record before the trigger, shows
+  what the supply did just before each reset.
+- Probing: pins 16 and 8 are at opposite corners of the chip, 13 mm
+  apart, too far for a ground spring; and a ground lead of several
+  centimetres picked up a volt at the edges on the old scope (entry
+  171). A short wire from pin 8 laid across the chip to beside pin 16
+  gives the spring something to land on. The control of entry 171
+  (tip on the ground point itself, which must read zero) is to be
+  repeated with the new scope before any reading is believed.
+- Two channels at most, for 625 million samples per second each.
