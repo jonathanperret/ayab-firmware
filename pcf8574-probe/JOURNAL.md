@@ -7540,7 +7540,7 @@ measured: coil current (INA180, next step 4) minus clamp-pin current
 (entry 212) is the share going to the substrate. Schottky diodes
 across the coils (next step 3) take the whole structure out of play.
 
-## 219. 2026-11-26 12:52 — Proposed: provoke the reset directly, one way in at a time
+## 219. 2026-11-26 13:30 — Proposed: provoke the reset directly, one way in at a time
 
 No run. The user asked whether the expander's reset can be triggered
 directly. So far every test has used the coils and the driver to make
