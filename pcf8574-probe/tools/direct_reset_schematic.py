@@ -158,11 +158,13 @@ edge(ax, 0, 31, "pin D: idle high,\nlow for the dip")
 notes(
     ax,
     [
-        "With R2: pin D low pulls the supply pin to about 0.9 V (5 V x 220/1220) for as long as it stays low;",
-        "width set by the firmware in steps of 62.5 ns, depth by the ratio R2/R1.",
+        "With R2: pin D low pulls the supply pin down for as long as it stays low; width set by the firmware",
+        "in steps of 62.5 ns. Depth: 0.9 V while outputs 4-7 hold low, but once they let go, RN3 (on the",
+        "board's 5 V, not drawn) feeds the supply pin through those pins: about 2.4 V. Lower R2 for deeper.",
         "With C in place of R2: for dips shorter than 62.5 ns. A falling edge pulls the pin down, it recovers",
         "in about R1 x C. Depth depends on the chip's own capacitance: to be read on the scope.",
         "Write F0 first (pins 9-12 high, 4-7 low); FF read back afterwards means a reset.",
+        "Read the real depth on the supply pin with the scope.",
     ],
 )
 

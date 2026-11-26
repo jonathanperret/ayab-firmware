@@ -7693,3 +7693,27 @@ Two things changed from entry 219 while drawing:
 A' is the slow dip with the controller off the board (entry 220); C is
 B applied to a bus line, the least clean because the controller's own
 pin and U2 share the line.
+
+14:24 — The user asked whether, in test A, the expander could supply
+itself through the other pull-up network. Yes, I had missed it. RN3
+(pull-ups of port pins 4 to 7) stays on the board's 5 V. Writing those
+pins low only keeps them at ground while the chip can drive its output
+transistors; as the supply pin falls towards a volt they let go, the
+pins rise through RN3, and the pins' diodes to the supply pin feed it:
+four times 1 kΩ, so 250 Ω from about 4.4 V. With R1 1 kΩ and R2 220 Ω
+the supply pin then settles near 2.4 V and not 0.9 V (calculated with
+0.6 V per diode; at which supply voltage the outputs let go is not
+known). The bus pull-ups R7/R8 (5 kΩ each) add a little the same way.
+
+Consequences for test A:
+
+- The depth is not known from the resistor values; it has to be read
+  on pin 16 with the scope (dips of a microsecond and more are within
+  the present scope's reach).
+- For deep dips R2 has to be much smaller, or left out with two
+  controller pins in parallel: about 21 mA in all, 10 mA per pin, for
+  a supply pin near 0.3 V.
+- Or RN3 is taken out of play: removed, or its 5 V feed cut as well
+  (not looked up in the layout).
+
+Notes under panel A of the picture in entry 222 corrected.
