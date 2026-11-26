@@ -7736,3 +7736,25 @@ its output transistor and its diode, so it only goes a fraction of a
 volt negative, and current flows out of the chip's pin through C and
 R until the capacitor is discharged (about R x C). The same principle
 as a charge pump making a negative supply.
+
+14:36 — The user asked whether the controller could float its SDA pin
+during test C. Answer given:
+
+- With the line idle high the controller's pin already floats (the
+  bus is open-drain). What takes part of the current is not its
+  driver but its protection diodes to its own supply and ground,
+  which are there whether the pin is an output or an input. Floating
+  does not remove them.
+- For the pull below ground the line has to be low first. The
+  expander can hold it low itself, during its acknowledge bit or
+  while it sends a 0 when read, with the controller's pin floating.
+  The current then goes mostly through U3's own SDA transistor, which
+  is the pin under test, but that transistor being on again limits
+  the pin to a fraction of a volt below ground, as in test B.
+- What does keep the controller out: about 1 kΩ in series with its
+  SDA pin. The bus still works (a low is then 0.8 V against the 5 kΩ
+  pull-up, under the 1.5 V limit) and the controller's diodes get
+  almost none of the injected current. Easy with the controller on a
+  breadboard (arrangement of A'), a cut otherwise.
+- U2 stays on the line in any case. Both expanders then receive the
+  same injection, which makes a comparison rather than a flaw.
