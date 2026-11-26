@@ -7336,3 +7336,37 @@ Points for doing it:
   elsewhere.
 - The fast part (the recovery) needs the new scope and short
   connections.
+
+## 213. 2026-11-26 08:16 — Proposed by the user: several coils on one driver output
+
+The user suggests connecting several solenoids to a single driver
+output. That separates two things every test so far has varied
+together: how many outputs switch, and how much coil current is
+switched. Each output has had exactly one coil or none.
+
+What is known: four outputs with a coil each, switched back on
+together, reset; three never do at that timing; an output with no coil
+does not count (entry 167). What is not known is whether "four" counts
+outputs or coils.
+
+| Arrangement, switched off and back on about 90 us later | Outputs switching | Coil current switched | If outputs count | If current counts |
+|---|---|---|---|---|
+| 4 coils on 4 outputs (reference) | 4 | 4 x 53 mA | resets | resets |
+| 4 coils on 1 output | 1 | 212 mA | no reset | resets |
+| 4 coils on 2 outputs, two each | 2 | 212 mA | no reset | resets |
+| 6 coils on 3 outputs, two each | 3 | 318 mA | no reset | resets |
+| 3 coils on 3 outputs plus 1 output with no coil (done, entry 167) | 4 | 3 x 53 mA | (did not reset) | (did not reset) |
+
+The simulation of entry 208 lumps the coils into one branch, so it
+sides with "current counts"; the bench pattern so far (three coils at
+45 mA never reset, six at a few milliamperes do) leans the other way.
+This test decides between them without any new part.
+
+Within ratings: the driver allows 500 mA per output and per clamp
+diode; four coils are 212 mA and six are 318 mA. The output's
+on-voltage will be higher with more current (about 1.4 V at 212 mA by
+the fitted law), which lowers the coil current a little.
+
+Only wiring changes; the test firmware and scripts stay as they are,
+since a pattern simply selects outputs. To be run after a fixed rest
+(entry 186). Added to the bench list.
