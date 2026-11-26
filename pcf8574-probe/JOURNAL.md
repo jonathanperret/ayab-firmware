@@ -7539,3 +7539,44 @@ the ground pin from which U3's ground hangs (entry 182). It could be
 measured: coil current (INA180, next step 4) minus clamp-pin current
 (entry 212) is the share going to the substrate. Schottky diodes
 across the coils (next step 3) take the whole structure out of play.
+
+## 219. 2026-11-26 12:52 — Proposed: provoke the reset directly, one way in at a time
+
+No run. The user asked whether the expander's reset can be triggered
+directly. So far every test has used the coils and the driver to make
+the disturbance and tried to see how it arrives. The converse is to
+leave the coils out (9 V off) and apply one known disturbance at a
+time from a controller pin, with all outputs written to 00 first and
+the port read back afterwards; FF means a reset.
+
+**A. Dip the supply pin.** Pin 16 fed through a resistor (about 1 kΩ)
+instead of straight from 5 V, and a capacitor from a controller pin to
+pin 16. A falling edge on the controller pin pulls pin 16 down by up
+to 5 V; it recovers with the time constant R x C, so the capacitor
+sets the width: 22 pF for about 20 ns, 1 nF for 1 µs, and so on. A
+second resistor in series with the capacitor sets the depth. Gives the
+shortest and shallowest dip that resets the chip. If a reset needs
+microseconds, the supply-collapse idea is dead whatever the scope
+shows; if 20 ns will do, it is very much alive. Needs pin 16 isolated
+from the board's 5 V: lift that leg of U3, or use a spare UMW expander
+on a breadboard. Outputs must be at 00, or the pull-ups on the port
+pins feed pin 16 through the chip's input diodes.
+
+**B. Push a port pin beyond the supply.** No isolation needed: the
+wire planned on pin 12 (entry 216) is the injection point. Controller
+pin, then 220 to 270 Ω, then a capacitor, onto pin 12. With the output
+low, a falling edge pulls the pin below ground and puts up to about
+20 mA (the datasheet's limit for a pin) into the chip's substrate
+diode for a time set by the capacitor. With the output high, a rising
+edge pushes it above 5 V. This imitates what the driver's inputs or a
+ground jump would do to the port pins.
+
+**C. The same on the two bus pins,** which the controller cannot take
+below ground by itself. Narrow pulses within the rails were tried on
+the first day and only produce bus errors, not resets.
+
+Order proposed: B first (needs only the pin 12 wire, a resistor and a
+capacitor), then A if a spare chip exists or the user is willing to
+lift pin 16. The edgetest sketch needs a command that writes 00,
+makes the edge on a spare controller pin and reads back; not written
+yet.
