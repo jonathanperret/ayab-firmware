@@ -8061,3 +8061,23 @@ The order fits the burst (or something that comes with it) causing
 the reset. A port pin held low by the chip being taken more than a
 volt below ground just before would be the kind of injection
 entry 219's test B was meant to imitate.
+
+18:30 — The user: the second probe's ground is a wire to the ground of
+the board's I2C connector, not at the chip. So the blue trace of this
+entry is pin 12 against the I2C connector's ground, plus whatever the
+ground wire's loop picks up. Its excursions before the rise (up to
+1.5 V, then below -1 V) can therefore be any mix of three things: the
+pin moving against the chip's own ground, the chip's ground moving
+against the connector's ground, and pickup in the ground wire. The
+third point above ("pin 12 is itself disturbed") is not established
+as a statement about the pin; the timing of its final rise is not
+affected.
+
+Two control captures proposed, the second probe's ground left where
+it is, triggering on the supply burst of channel 1 (falling through
+about 4.3 V) since it coincides with the reset:
+
+1. Second tip on the I2C connector's ground, next to its own ground
+   wire: shows the pickup alone.
+2. Second tip on the pin 8 wire: shows the chip's ground against the
+   connector's ground, plus that pickup.
