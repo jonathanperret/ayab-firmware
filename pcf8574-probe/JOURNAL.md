@@ -8112,3 +8112,58 @@ So the second probe with its ground wire picks up about half a volt
 either way. The excursions it showed on pin 12 (entry 228: up to
 1.5 V, then below -1 V) are two to three times that: not all pickup,
 but too close to it to be measured this way.
+
+18:36 — Control 2 started: second tip on the pin 8 wire (the user's
+report), its ground wire still on the I2C connector's ground. Same
+settings and trigger as control 1.
+
+18:38 — Control 2 results.
+
+Two incidents first.
+
+- While the user moved the probe, the loop reported bus trouble:
+  no reply to two commands (18:37:03 and 18:37:22) and two batches
+  with "hung 1", over 300 unacknowledged writes and about 60 dirty
+  trials each. From 18:37:40 it was back to 100 resets, 100
+  unacknowledged writes, 0 dirty. Most likely a probe tip touching a
+  bus pin on the way; not investigated.
+- My first pass of this control found the scope with other settings
+  than I had sent (channel 1 at 50 mV/div, channel 2 at 0.5 V/div
+  with an odd offset, trigger level 0.725 V) and waiting for a
+  trigger. As in entry 227, changed at the instrument. Discarded;
+  everything sent again and read back after each capture.
+
+![Control 2 at 20 ns/div: second tip on the pin 8 wire, its ground on the I2C connector](journal/dho814-ctl2-2e-8.png)
+
+![Control 2 at 100 ns/div](journal/dho814-ctl2-1e-7.png)
+
+Yellow: the supply burst (3.98 to 6.68 V). Blue, 1 V/div: U3's
+ground wire against the I2C connector's ground.
+
+- It rises to about +1.3 V over some 15 ns, at the start of the
+  burst, stays at about +0.6 V for 15 ns, then swings to about
+  -1.5 V and rings on. Extremes by the scope's own measurement:
+  -1.52 and +1.32 V at 20 ns/div, -1.47 and +1.30 V at 100 ns/div.
+- Control 1, the same probe with its tip on its own ground point,
+  gave -0.54 to +0.42 V and a plain ringing, without the step.
+
+Reading:
+
+- U3's ground moves against the I2C connector's ground by more than
+  a volt in each direction at the reset, about three times what the
+  probe's ground wire picks up, and with a different shape. With the
+  pickup as the uncertainty, call it 1 to 1.5 V.
+- That is about the size of what pin 12 showed against the same
+  point in entry 228 (up to 1.5 V, below -1 V). So pin 12 was
+  probably just following the chip's ground, and there is no
+  evidence left of the pin moving against its own chip.
+- Both things the layout-based simulations predicted are now seen at
+  the instant of the reset: the supply across the chip swinging by
+  one to two volts, and the chip's ground jumping by a volt or more
+  against the rest of the board (entries 207, 208). Which of the two,
+  if either, resets the chip is not shown by this.
+- A ground jump of this size means that, seen from the chip, the two
+  bus lines and anything else referred to the controller's ground
+  move by the same amount in the opposite direction: a line held at
+  0 V by the controller looks like -1.3 V and then +1.5 V to the
+  chip.

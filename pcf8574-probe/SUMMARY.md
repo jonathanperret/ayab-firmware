@@ -59,12 +59,14 @@ Measurements so far cannot decide these. The oscilloscope used (20 MHz, 16 milli
 
 ## First results with the faster oscilloscope (2026-11-27)
 
-The Rigol DHO814 (100 MHz, 1.25 GSa/s) is in use, driven over USB from the Raspberry Pi with `tools/dho.py`. Probe with its ground spring across wires soldered to pins 16 and 8 of the 0x21 expander, while the six-coil sequence resets it every time (entries 225 to 227).
+The Rigol DHO814 (100 MHz, 1.25 GSa/s) is in use, driven over USB from the Raspberry Pi with `tools/dho.py`. Probe with its ground spring across wires soldered to pins 16 and 8 of the 0x21 expander, while the six-coil sequence resets it every time (entries 225 to 229).
 
 - **The supply across the expander really moves.** A burst about 150 ns long, ringing at about 40 MHz, takes it from its resting 4.88 V down to about 3.5 V and up to about 6.4 V.
 - **It is not probe pickup.** With tip and spring on the same wire the probe shows at most 0.1 V.
 - **It does not come near the datasheet's reset level.** In about 500 consecutive trials that all reset, the supply did not cross 3.0 V; the chip's reset level is 1 V typical, 2.4 V at most. A dip of a few nanoseconds would escape this scope.
-- **Not known yet:** which event of the trial the burst belongs to, and whether it has anything to do with the reset.
+- **The burst is at the reset.** It belongs to the switch-on, starts about 60 ns before the chip lets go of its outputs, and the switch-off 95 µs earlier leaves only a small mark (entry 228).
+- **The expander's ground jumps against the rest of the board at the same instant:** 1 to 1.5 V in each direction against the I2C connector's ground, about three times what that probe's ground wire picks up by itself (entry 229). Seen from the chip, the bus lines move by that much.
+- **Not known yet:** which of the two, the swing of the supply or the jump of the ground, resets the chip, if either.
 
 ## Ideas raised and withdrawn
 
