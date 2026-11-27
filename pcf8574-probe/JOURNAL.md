@@ -8462,3 +8462,41 @@ Reading:
 be heard working. The reservation about the 9 V in this entry and in
 entry 231 is lifted: all 74 batches of the loop (7400 trials) and
 both runs of this entry (1700 trials) count.
+
+## 233. 2026-11-27 21:17 — The UMW datasheet does ask for a 10 µF capacitor at the supply pin
+
+*Read with pdftotext from [datasheets/umw-pcf8574.pdf](datasheets/umw-pcf8574.pdf) and [datasheets/ti-pcf8574.pdf](datasheets/ti-pcf8574.pdf). No board involved.*
+
+The user pointed out that the PCF8574 datasheet calls for 10 µF. It
+does, and I missed it when I went through the UMW datasheets
+(entry 209) and when advising on the value today.
+
+- UMW PCF8574, pin description table, VCC: "Supply voltage pin. It is
+  recommended to add a 10uF decoupling capacitor". No other mention
+  of capacitors, of placement or of supply glitches in that
+  datasheet.
+- TI PCF8574 gives no value, only the general advice of a larger and
+  a smaller capacitor as close to the device as possible. It does
+  give a figure the UMW one lacks: the supply may glitch down to
+  1.2 V for 1 µs without functional disruption (Table 1, VCC_GH).
+- This board: U3 has 100 nF (C6), 76 mm of track from its supply pin;
+  the only larger capacitor on the 5 V rail is C1, 1 µF, elsewhere.
+  So it has a hundredth of what UMW recommend, and far away.
+
+What this does and does not change:
+
+- The measured burst, down to 3.5 V for about 10 ns, is far inside
+  what TI promise their part survives. That the UMW part resets on it
+  fits the reports that TI parts do not show the problem, and UMW's
+  unusual 10 µF recommendation may be their way of covering a chip
+  that is more sensitive to its supply.
+- Tonight's test does not say whether the value or the place matters.
+  100 nF at the pins cured it. Whether 10 µF would cure it at C6's
+  position, where the board has a footprint, is not known; my
+  estimate is that 76 mm of track defeats any capacitor at 40 MHz,
+  but that is an estimate and this is cheap to test.
+- Proposed test: capacitor off the pins, 10 µF ceramic on C6's pads
+  (in place of or on top of the 100 nF), same loop and tables. If it
+  resets again, place is what matters and the fix has to be at the
+  pins; if not, following the datasheet at the existing footprint is
+  enough, which would be the easier fix for boards in the field.
