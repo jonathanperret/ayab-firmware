@@ -8346,3 +8346,56 @@ Not yet a result: I cannot see from here whether the 9 V is on. The
 same zeros appeared at 18:12 this evening with the 9 V off
 (entry 225). To be confirmed by the user before this is read as the
 capacitor's effect.
+
+18:57 — The user: 9 V is on, the capacitor is 100 nF, probe 1 is back on
+the pin 16 and pin 8 wires. Supply captures started: channel 1 only
+(1.25 GSa/s), 1 V/div, falling-edge trigger stepped up from 4.3 V
+until it fires, full set-up sent before each capture.
+
+18:58 — Results with the 100 nF capacitor on U3, 9 V on.
+
+Loop: 0 resets and 0 unacknowledged writes in every batch of 100
+since 18:53:56, without exception (count in the log at the time of
+writing: see the line above this entry's commit; over 50 batches).
+The user confirmed the 9 V at about 18:57; I do not know when
+exactly it came on, so the batches that certainly count are those
+from 18:57 on, more than ten (over 1000 trials) so far. Before the
+capacitor the same sequence reset 100 times in 100, for 205 batches
+in a row.
+
+Supply across the chip, same probe position, same scale as before.
+Trigger at 4.3 V: did not fire in 15 s (before the capacitor it fired
+within seconds down to 3.5 V). Trigger at 4.5 V: fired.
+
+![Supply with the capacitor, trigger 4.5 V, 100 ns/div](journal/dho814-cap-5v-4.5.png)
+
+- With the capacitor: a bump up to 5.27 V, then down to 4.50 V, a
+  few shallow ripples; about 0.4 V either side of the resting 4.87 V.
+- Without it (entries 225 to 230): 3.5 to 6.7 V, that is 1.4 V down
+  and 1.8 V up.
+- That there is a disturbance at all at the switch-on shows the coils
+  are being switched (the 9 V is on).
+
+Reading:
+
+- The capacitor at the pins cuts the swing of the supply across the
+  chip to about a quarter, and with it the six-coil sequence no
+  longer resets the expander. This is the first change of any kind
+  that stops this sequence from resetting on this board.
+- It points at the supply across the chip as the way in, even though
+  that supply never came near the datasheet's reset level without
+  the capacitor (lowest seen 3.47 V; 2.4 V at most by the datasheet).
+  Either the chip is far more sensitive to a fast swing than its
+  datasheet's static level says, or the swing upwards (6.7 V) is
+  what matters, or the real dip at the chip is deeper than a 100 MHz
+  scope shows.
+- Not shown: that the reset is gone for every sequence. Only pattern
+  7E in mode 1 has run. The harder cases (seven and eight outputs,
+  the three-byte writes, the windows of entry 188) are still to run.
+- Not shown: whether the ground jump of entry 229 is changed by the
+  capacitor. If it is unchanged while the resets are gone, the ground
+  jump is cleared as a cause.
+- The simulations had predicted no effect of this capacitor unless
+  the clamp diodes' recovery ends abruptly (entries 207, 208, 211).
+  The measured burst without the capacitor matched the abrupt case in
+  size; this outcome goes the same way.
