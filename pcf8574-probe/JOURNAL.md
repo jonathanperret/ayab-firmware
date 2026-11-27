@@ -7997,3 +7997,67 @@ Reading:
   caused by the swing above the supply (6.4 V) or by something
   arriving on other pins at the same instant.
 - Still not known: which event of the trial the burst belongs to.
+
+## 228. 2026-11-27 18:27 — The supply burst against the reset itself: second probe on pin 12
+
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Started at 18:27, before any result. The user has put a second probe
+on the pin 12 wire (port bit 7: no coil, never written high by the
+loop's pattern 7E, so it rises only when the expander resets).
+Channel 1 as before (pin 16 against pin 8, 1 V/div, 0 V three
+divisions below centre). Channel 2: 10x, DC, 2 V/div, 0 V 3.5
+divisions below centre. Trigger: channel 2 rising through 2.0 V,
+normal sweep, single captures at 100 ns/div, 1 µs/div and 20 µs/div.
+Two channels on: 625 MSa/s each. Reset loop restarted.
+
+18:29 — Results. Loop: 100 resets of 100 in every batch from 18:27 to
+18:28:33 at least; script stopped by me afterwards. Settings read
+back after each capture and as sent. The first capture at 100 ns/div
+did not fire within 20 s (the loop was just starting); it was
+repeated after the two slower ones.
+
+Pictures first. In all of them yellow is the supply (pin 16 against
+pin 8, 1 V/div, 5 V two divisions above centre; the axis labels are
+channel 2's) and blue is pin 12 (2 V/div). Time zero is pin 12
+rising through 2 V.
+
+![Reset at 20 µs/div](journal/dho814-reset-2e-5.png)
+
+![Reset at 1 µs/div](journal/dho814-reset-1e-6.png)
+
+![Reset at 100 ns/div](journal/dho814-reset-1e-7.png)
+
+![Reset at 20 ns/div](journal/dho814-reset-2e-8.png)
+
+What they show:
+
+- **The burst is at the reset.** At 20 µs/div the supply shows one
+  large burst, at the instant pin 12 rises, and only a small mark at
+  the left edge, about 95 µs earlier, where the switch-off would be.
+  At 1 µs/div the burst and the rise of pin 12 cannot be separated.
+- **The burst starts first.** At 20 ns/div both traces start to move
+  about 60 ns before time zero. The supply dips to about 4.1 V at
+  -42 ns and -24 ns, peaks at about 6.7 V at -12 ns, dips again at
+  -4 ns, peaks at about 6.2 V at +5 ns and dies away. Pin 12 only
+  starts its final rise at about -12 ns and reaches 3.6 V at about
+  +20 ns, 3.9 V finally.
+- **Pin 12 is itself disturbed before it rises.** It goes up to
+  about 1.5 V at -45 ns, back down, and below the bottom of the
+  screen (below -1 V) between about -22 and -12 ns.
+- Extremes of the supply in these four captures: lowest 4.06 V,
+  highest 6.58 V (the scope's own measurements); with those of
+  entries 225 and 227 the lowest seen is 3.47 V.
+
+Not known, and it matters for the third point: where the second
+probe's ground is connected, and whether by spring or clip lead. If
+its ground is not at the chip, pin 12's excursions are partly the
+chip's ground moving against that point, which would itself be a
+finding but a different one. To be asked.
+
+Reading, with that reservation: the supply burst is the switch-on
+event and the chip lets go of its outputs some 40 to 50 ns into it.
+The order fits the burst (or something that comes with it) causing
+the reset. A port pin held low by the chip being taken more than a
+volt below ground just before would be the kind of injection
+entry 219's test B was meant to imitate.
