@@ -8310,3 +8310,39 @@ placed for entry 230, with 6 to 51 read-backs that were neither
 correct nor FF; and a last batch of 37 resets with 37 unacknowledged
 writes when the controller went away. So the baseline runs of
 entry 216 cannot be taken now without plugging it back in.
+
+## 231. 2026-11-27 18:53 — Ceramic capacitor fitted between U3 pins 16 and 8
+
+*Run with: a read-back check typed at the prompt, [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Started at 18:53, before any result. The user sent a photograph of the
+capacitor in place and plugged the controller back in. No baseline
+threshold runs were taken before fitting it (see the end of
+entry 230); the comparison is against the six-coil loop at 100 % and
+the supply burst of entries 225 to 230.
+
+![The capacitor on U3](journal/u3-capacitor-fitted.jpg)
+
+What the photograph shows: a yellow dipped ceramic capacitor lying on
+U3, one leg down to the top row of pins and the other curving across
+the chip to the bottom row; several fine wires on other pins of both
+rows. Value not stated yet. I cannot judge from the picture which
+pins the legs land on, nor exclude a solder bridge; hence the
+read-back check first: each expander written with 00, each single
+bit, and FF in turn (9 V state unknown to me), read back each time.
+
+18:54 — First results.
+
+Read-back check at 18:53:48: both expanders return exactly what was
+written for 00, each of the eight single bits, and 00 again; the
+other expander stays at 00 each time; controller supply 4979 mV. No
+short between neighbouring port pins and none that stops the bus.
+
+Reset loop started 18:53:56 (same sequence as all evening: pattern
+7E, mode 1, on for 5 ms): 0 resets, 0 unacknowledged writes in each
+of the first eight batches of 100.
+
+Not yet a result: I cannot see from here whether the 9 V is on. The
+same zeros appeared at 18:12 this evening with the 9 V off
+(entry 225). To be confirmed by the user before this is read as the
+capacitor's effect.
