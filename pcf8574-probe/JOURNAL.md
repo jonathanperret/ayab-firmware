@@ -8247,3 +8247,43 @@ Reading:
   burst comes.
 - Only one capture each at 100 ns and 2 µs/div shows the clock; the
   timing should be confirmed on more.
+
+18:44 — Second round started, probes reported still in place: the same
+set-up, time bases 20 ns, 20 ns, 20 ns, 100 ns, 100 ns, 2 µs per
+division (pictures dho814-scl-7 to 12).
+
+18:45 — Second round results. Loop resetting 100 of 100 (18:44:38).
+Settings read back as sent after each capture. All six captures show
+both probes in place.
+
+| Capture | Time base | Supply min / max | Clock pin min / max |
+|---|---|---|---|
+| 7 | 20 ns | 3.77 / 6.48 V | 3.13 / 4.66 V |
+| 8 | 20 ns | 3.86 / 6.52 V | 3.13 / 4.59 V |
+| 9 | 20 ns | 3.98 / 6.56 V | 3.27 / 4.46 V |
+| 10 | 100 ns | 3.95 / 6.53 V | -0.04 / 5.06 V |
+| 11 | 100 ns | 3.85 / 6.51 V | -0.03 / 5.06 V |
+| 12 | 2 µs | 3.93 / 6.49 V | -0.05 / 5.31 V |
+
+![Capture 7, 20 ns/div](journal/dho814-scl-7.png)
+
+![Capture 10, 100 ns/div](journal/dho814-scl-10.png)
+
+(Captures 8, 9, 11 and 12 are kept as pictures dho814-scl-8, 9, 11
+and 12; I looked at 7 and 10 and at the numbers of all six.)
+
+- The timing of the first round is confirmed: in captures 10 and 11
+  the clock leaves 0 V about 350 ns before the burst and is between
+  3.5 and 4 V when it starts.
+- Close-up (capture 7): during the burst the clock pin moves in step
+  with the supply but less: down to about 3.2 V when the supply is at
+  its lowest (3.8 V), up to about 4.6 V after the supply's peaks.
+
+The hypothesis of the first round, checked against these numbers:
+the clock as a fraction of the supply is 0.76 before the burst
+(3.7 / 4.88), and at the supply's first peak about 0.65 (4.2 / 6.48).
+That is a little under the 0.7 at which the chip must take a rising
+edge, but far above the 0.3 under which it must take a falling one.
+An input with the usual hysteresis would not see the clock go back
+low. The hypothesis is weakened, not excluded: the UMW part's actual
+thresholds are not known.
