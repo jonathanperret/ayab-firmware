@@ -7781,6 +7781,9 @@ The clear request is removed from dho.py and the recovery is written
 in its header.
 
 Tested after that, in this order, all answered: screen picture
-(67 kB), error queue empty, probe ratio of channel 1 set to 10x
+(67 kB), probe ratio of channel 1 set to 10x
 (the only setting changed today; the scale reads 0.5 V/div as a
 result), second screen picture, identification.
+The scope's error queue held a run of -110 "Command header err"
+entries left from the stuck period; read out until empty, after which
+a command leaves no error.
