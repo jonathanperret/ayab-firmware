@@ -7787,3 +7787,13 @@ result), second screen picture, identification.
 The scope's error queue held a run of -110 "Command header err"
 entries left from the stuck period; read out until empty, after which
 a command leaves no error.
+
+2026-11-27 17:59 — The user is soldering probe wires to IC pins (U3
+pins 8 and 16 done) and asked which others are worth having. Answer
+given, in order of use: U3 pin 12 (port pin without a coil: reset
+marker, and injection point of entry 219's test B); U3 pin 14 (SCL,
+the edge at which the reset happens); U5 pin 9 (driver ground) and
+U5 pin 10 (clamp rail); U3 pin 11 with U5 pin 12 (a port pin that has
+a coil, and its driver output); a ground point at the controller as
+the reference for a ground jump. Reminder given that the pin 8 wire
+should reach across the chip to beside pin 16.
