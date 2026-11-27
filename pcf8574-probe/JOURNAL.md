@@ -7797,3 +7797,27 @@ U5 pin 10 (clamp rail); U3 pin 11 with U5 pin 12 (a port pin that has
 a coil, and its driver output); a ground point at the controller as
 the reference for a ground jump. Reminder given that the pin 8 wire
 should reach across the chip to beside pin 16.
+
+## 225. 2026-11-27 18:12 — Reset loop for the first look with the new scope
+
+*Run with: [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest (the build with modes 5 to 8, 7038 bytes) on /dev/cu.usbserial-10, flashed 18:12.*
+
+Started at 18:12, before any result. The user has a probe on channel 1
+of the DHO814 and will hold its tip and ground clip against the wires
+on U3 pins 16 and 8. Asked for a firmware that resets in a loop.
+
+edgetest flashed on the bench board's controller (nothing else had
+the port open). reset_loop.py then repeats, for 10 minutes: pattern 7E
+(six coils) on for 5 ms, one two-byte write [00][7E], read-back, 30 ms
+rest; about 25 trials a second, reported per 100.
+
+Not checked by me: that the 9 V supply is on and the coils connected.
+The reset counts will tell.
+
+18:13 — First minute of the loop: 0 resets in every batch of 100, no
+unacknowledged writes, both expanders answering (state 0000 at
+start, controller supply 4979 mV). The bench supply is not among the
+Pi's USB devices, so I cannot read or switch the 9 V from here. Most
+likely the coils have no 9 V; the other possibility is that the board
+no longer resets since the wires were soldered on. Not decided.
+Loop left running.
