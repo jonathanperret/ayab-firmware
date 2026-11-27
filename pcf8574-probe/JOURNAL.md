@@ -7831,8 +7831,10 @@ wires on pins 8 and 16.
 Scope set by me over USB: channel 1 DC, 10x, 1 V/div, offset -3 V,
 bandwidth limit off; 100 ns/div; 1.25 GSa/s, 100 kpts; edge trigger
 on channel 1, falling, normal sweep. Probe held by the user: tip on
-the pin 16 wire, ground clip on the pin 8 wire (the ordinary clip
-lead, not a spring).
+the pin 16 wire, ground spring on the pin 8 wire, at most 1 cm between
+the spring's end and the tip, the user's hand on the probe's plastic
+body only. (Corrected the same evening: I had written "the ordinary
+clip lead, not a spring", an assumption.)
 
 Pictures first.
 
@@ -7871,7 +7873,7 @@ What they do not show:
   the reset itself); nothing else was on the scope.
 - Whether the swing is on the supply pin or in the probe. It is
   symmetric about the supply level and rings at one frequency, which
-  is also what a clip lead's loop does when a fast current passes
+  is also what a probe's ground loop does when a fast current passes
   near it. The control capture (tip and ground both on the pin 8
   wire) is needed before reading anything into it.
 - Even taken at face value, the lowest point (3.67 V) is far above
@@ -7887,7 +7889,7 @@ panel, which now covers the right edge of the screen pictures.
 
 Same loop still running (100 resets of 100 in every batch throughout,
 last checked 18:19:07). The user moved the probe tip onto the pin 8
-ground wire, ground clip still on that wire. Channel 1 offset set to
+ground wire, ground spring still on that wire. Channel 1 offset set to
 0 V, everything else as in entry 225. Single captures on a falling
 edge, normal sweep, at decreasing levels, waiting 15 to 25 s (some
 400 to 600 trials) at each:
@@ -7899,21 +7901,22 @@ edge, normal sweep, at decreasing levels, waiting 15 to 25 s (some
 | -0.2 V | did not fire |
 | -0.1 V | fired |
 
-![Control: tip and ground clip on the same wire, trigger -0.1 V](journal/dho814-control-fired.png)
+![Control: tip and ground spring on the same wire, trigger -0.1 V](journal/dho814-control-fired.png)
 
 The capture that fired: minimum -0.10 V, maximum +0.03 V, no burst
 visible at 1 V/div.
 
 Reading:
 
-- With tip and clip on the same wire the probe shows at most about
+- With tip and spring on the same wire the probe shows at most about
   0.1 V during these trials. The burst of entry 225, 1.2 V below and
   1.4 V above the resting level, is more than ten times that. It is
   therefore a voltage between the two wires, pin 16 against pin 8,
-  and not pickup in the clip lead.
-- Limits of the control: the clip lead was in the user's hand both
-  times, so its loop was not identical; and it shows what happened
-  in the 400 to 600 trials watched at each level, not in every trial.
+  and not pickup in the probe's ground connection.
+- Limit of the control: it shows what happened in the 400 to 600
+  trials watched at each level, not in every trial. (I had also
+  written that a hand-held clip lead made the two loops differ; the
+  probe was on its ground spring, so that does not apply.)
 - Not shown yet: how deep the largest dips go (the 4.0 V trigger
   catches the first one that crosses 4.0 V), at which event of the
   trial they occur, and whether they are what resets the chip. The
@@ -7922,3 +7925,10 @@ Reading:
   had the supply across the expander swinging between 3.75 and
   6.13 V (entry 208). That setting was one of three tried, so the
   agreement in size counts for little by itself.
+
+18:21 — Correction from the user: both captures (entries 225 and 226)
+were taken with the probe's ground spring, not the clip lead; at most
+1 cm between the spring's end and the tip; hand on the plastic body
+only. Both entries corrected above. This makes the result firmer: a
+spring leaves a loop of a few square millimetres, and the control
+confirms it picks up about 0.1 V here.
