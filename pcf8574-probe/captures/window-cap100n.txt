@@ -1,0 +1,12 @@
+100 nF on U3 pins 16-8 [18:59:40] OK r 0000
+0x21, resets out of 10, by extra gap before back-on (add about 0.2 ms for the write)
+                      0ms     0.1ms   0.3ms   0.6ms   1ms     1.5ms   2ms     3ms     5ms     10ms    
+03, on 5 ms           0       0       0       0       0       0       0       0       0       0       
+07, on 5 ms           0       0       0       0       0       0       0       0       0       0       
+0F, on 0.1 ms         0       0       0       0       0       0       0       0       0       0       
+0F, on 5 ms           0       0       0       0       0       0       0       0       0       0       
+0F, on 50 ms          0       0       0       0       0       0       0       0       0       0       
+7F, on 0.1 ms         0       0       0       0       0       0       0       0       0       0       
+7F, on 5 ms           0       0       0       0       0       0       0       0       0       0       
+7F, on 50 ms          0       0       0       0       0       0       0       0       0       0       
+all off: OK z OK r 0000

@@ -10,7 +10,7 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 
 - **The trigger is established** and reproduces every time on two boards, with the machine's solenoids and with a set of seven on the bench (entries 127, 145, 167).
 - **A firmware workaround exists:** writing single bytes never produces the trigger.
-- **How the event reaches the expander:** most likely through its supply pins. A capacitor directly across them stops the resets of the one sequence tried so far (2026-11-27, entry 231).
+- **How the event reaches the expander:** most likely through its supply pins. A 100 nF capacitor directly across them stops every reset sequence tried, on the bench board (2026-11-27, entries 231, 232). Still to do: the machine's board, and a longer run.
 - **The faster oscilloscope has arrived** and shows a real burst on the expander's supply at the time of the resets, too shallow by the datasheet to explain them (see below).
 - **Next steps are hardware and scope captures;** the capacitors and diodes are still awaited.
 
@@ -66,7 +66,7 @@ The Rigol DHO814 (100 MHz, 1.25 GSa/s) is in use, driven over USB from the Raspb
 - **It does not come near the datasheet's reset level.** In about 500 consecutive trials that all reset, the supply did not cross 3.0 V; the chip's reset level is 1 V typical, 2.4 V at most. A dip of a few nanoseconds would escape this scope.
 - **The burst is at the reset.** It belongs to the switch-on, starts about 60 ns before the chip lets go of its outputs, and the switch-off 95 µs earlier leaves only a small mark (entry 228).
 - **The expander's ground jumps against the rest of the board at the same instant:** 1 to 1.5 V in each direction against the I2C connector's ground, about three times what that probe's ground wire picks up by itself (entry 229). Seen from the chip, the bus lines move by that much.
-- **A 100 nF ceramic capacitor soldered across pins 16 and 8 of the expander stops the resets** of the six-coil sequence: 0 in over 1000 trials, against 100 in 100 before (entry 231). The swing of the supply across the chip drops from 3.5-6.7 V to 4.5-5.3 V. Other sequences not yet run with the capacitor.
+- **A 100 nF ceramic capacitor soldered across pins 16 and 8 of the expander stops the resets** of the six-coil sequence: 0 in over 1000 trials, against 100 in 100 before (entry 231). The swing of the supply across the chip drops from 3.5-6.7 V to 4.5-5.3 V. The harder sequences and the whole threshold table then gave no reset either: 1700 trials, covering every case that used to reset (entry 232).
 - **So the supply across the chip is the likely way in,** although without the capacitor it never came near the datasheet's reset level as far as this scope can see. Whether the ground jump is unchanged by the capacitor, which would clear it, is not measured yet.
 
 ## Ideas raised and withdrawn

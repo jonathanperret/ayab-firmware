@@ -8398,3 +8398,62 @@ Reading:
   the clamp diodes' recovery ends abruptly (entries 207, 208, 211).
   The measured burst without the capacitor matched the abrupt case in
   size; this outcome goes the same way.
+
+## 232. 2026-11-27 18:58 — Harder sequences with the 100 nF capacitor on U3
+
+*Run with: [tools/rate.py](tools/rate.py), then [tools/window_session.py](tools/window_session.py). Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Started at 18:58, before any result. Loop of entry 231 stopped at the
+user's request: 74 batches of 100 from 18:53:56 to 18:58:36, 0 resets
+in each.
+
+rate.py, 5 blocks of 20 trials of each sequence, interleaved, all on
+0x21 with the pattern on for 5 ms: two-byte write with six coils
+(7E) and with all seven coils (7F); three-byte writes of 7E in the
+stagings 4 then 2 (1E and 3C) and 3 then 3 (0E); the bit-banged
+two-byte write (mode 5) and the same in high-speed mode (mode 6) with
+7E and with 7F. Then window_session.py (its usual table of patterns,
+on-times and gaps), results to captures/window-cap100n.json.
+
+Before the capacitor, from earlier sessions: 7E and 7F two-byte and
+both 4-then-2 stagings reset every time on a rested board, 3 then 3
+never (entries 181, 186).
+
+19:00 — Results. No reset in any sequence.
+
+rate.py (18:58:52 to 18:59:33), resets out of 100 per sequence, 5
+blocks of 20, every block 0:
+
+| Sequence | Resets | Before the capacitor (earlier sessions) |
+|---|---|---|
+| two-byte write, six coils (7E) | 0/100 | every time |
+| two-byte write, seven coils (7F) | 0/100 | every time |
+| three-byte, 4 then 2 (1E) | 0/100 | every time when rested (entry 186) |
+| three-byte, 4 then 2 (3C) | 0/100 | every time when rested (entry 186) |
+| three-byte, 3 then 3 (0E) | 0/100 | never |
+| bit-banged, six coils | 0/100 | not run in this build |
+| bit-banged in high-speed mode, six coils | 0/100 | not run |
+| bit-banged, seven coils | 0/100 | not run |
+| bit-banged in high-speed mode, seven coils | 0/100 | not run |
+
+window_session.py (from 18:59:40): 0 resets out of 10 in all 80
+cells: patterns 03, 07, 0F and 7F; on for 0.1, 5 or 50 ms; gaps from
+0 to 10 ms. Before the capacitor the four- and seven-coil rows reset
+out to gaps of about 0.8 ms (0.1 ms on) and 2.2 ms (5 ms on)
+(entries 167, 179). Raw output in captures/rate-cap100n.txt,
+captures/window-cap100n.txt and captures/window-cap100n.json. Ports
+read 0000 at the end of both runs.
+
+Reading:
+
+- With 100 nF across pins 16 and 8 of U3, none of the sequences that
+  used to reset the expander does so: 1700 trials in these two runs,
+  7400 in the loop before them, no reset.
+- Reservations: the 9 V was confirmed on by the user at about 18:57
+  and I had no way to check it during these two runs (they followed
+  within three minutes; no probe capture was taken alongside). The
+  bit-banged and high-speed rows have no "before" on this build, so
+  they say nothing about high-speed mode (entry 210's question stays
+  open; it needs the capacitor off, or the other board).
+- One board, one evening, one capacitor. The machine's own board and
+  a longer run are the next checks before calling it a fix.
