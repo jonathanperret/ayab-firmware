@@ -7932,3 +7932,68 @@ were taken with the probe's ground spring, not the clip lead; at most
 only. Both entries corrected above. This makes the result firmer: a
 spring leaves a loop of a few square millimetres, and the control
 confirms it picks up about 0.1 V here.
+
+## 227. 2026-11-27 18:23 — How deep the supply dips go: trigger lowered step by step
+
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Started at 18:23, before any result. Probe tip back on the pin 16 wire,
+ground spring on the pin 8 wire (the user's report). Reset loop
+restarted for 10 minutes. Channel 1 offset back to -3 V; single
+captures on a falling edge at 3.5, 3.0, 2.5, 2.0, 1.5 and 1.0 V,
+waiting up to 20 s at each, stopping at the first level that does
+not fire.
+
+18:26 — Results. Loop: 100 resets of 100 in every batch from 18:23:44
+until I stopped the script at about 18:26 (the board finishes its
+batch and rests with everything off).
+
+A false start first: my first pass reported "3.5 V fired, 3.0 V did
+not", but the screen picture showed the scope at 50 mV/div, 5 ns/div,
+rising edge, auto sweep, none of which I had set. Someone or something
+had changed the settings at the instrument between my commands (an
+auto-set would give exactly these). That pass is discarded. All
+settings were sent again and read back after every capture in the
+second pass; they held.
+
+Second pass, single captures on a falling edge, 1 V/div, 100 ns/div,
+1.25 GSa/s, up to 20 s at each level:
+
+| Trigger level | Result |
+|---|---|
+| 4.0 V | fired (picture kept as dho814-5v-single-4.0.png) |
+| 3.5 V | fired: lowest point 3.47 V, highest about 6.4 V, same burst as before |
+| 3.0 V | did not fire in 20 s (about 500 trials, all of them resets) |
+
+![Single capture, trigger 3.5 V](journal/dho814-5v-single-3.5.png)
+
+The capture left armed at 3.0 V did fire some 20 to 40 s later, with
+a different picture:
+
+![The capture that fired at 3.0 V](journal/dho814-5v-single-3.0.png)
+
+This one starts at 4.4 V, not at the 4.88 V resting level, falls in
+about 40 ns to a lowest point of 1.98 V and then stays at about 3 V
+to the end of the window. A free-running picture at 5 ms/div a few
+seconds later is flat at 4.9 V again:
+
+![Free-running at 5 ms/div afterwards](journal/dho814-5v-auto-5ms-after.png)
+
+Reading:
+
+- The burst reaches down to about 3.5 V and up to about 6.4 V, and in
+  about 500 consecutive trials that all reset it did not cross 3.0 V.
+  As far as a 100 MHz scope can see, then, the expander resets
+  without its supply pins coming anywhere near the datasheet's reset
+  level (1 V typical, 2.4 V at most).
+- The 3.0 V capture is most likely the hand-held probe tip losing
+  contact: it is already off the resting level before the event, and
+  it ends on a steady 3 V that a supply with capacitors on it would
+  not hold. It is not counted as a supply dip. It should be repeated
+  with the probe fixed.
+- What this does not rule out: a dip much narrower than the scope's
+  bandwidth passes (a few nanoseconds); a difference between the
+  wires' ends and the chip itself behind its bond wires; and a reset
+  caused by the swing above the supply (6.4 V) or by something
+  arriving on other pins at the same instant.
+- Still not known: which event of the trial the burst belongs to.

@@ -1,6 +1,6 @@
 # PCF8574 expander resets: findings and status
 
-Last updated: 2026-11-26. The full record, run by run, is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
+Last updated: 2026-11-27. The full record, run by run, is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
 
 ## The problem
 
@@ -11,7 +11,8 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 - **The trigger is established** and reproduces every time on two boards, with the machine's solenoids and with a set of seven on the bench (entries 127, 145, 167).
 - **A firmware workaround exists:** writing single bytes never produces the trigger.
 - **How the event reaches the expander is not established.** The board layout suggests where to look; no measurement confirms it yet.
-- **Next steps are all hardware,** and wait for parts and a faster oscilloscope.
+- **The faster oscilloscope has arrived** and shows a real burst on the expander's supply at the time of the resets, too shallow by the datasheet to explain them (see below).
+- **Next steps are hardware and scope captures;** the capacitors and diodes are still awaited.
 
 ## What is established
 
@@ -56,6 +57,15 @@ Read from the layout file; these are facts about the copper, and their link to t
 
 Measurements so far cannot decide these. The oscilloscope used (20 MHz, 16 million samples per second) shows bursts of a few samples at the right instant, on the expander's supply pin, on its ground against the controller's, and on the driver's clamp rail, but they cannot be told apart from pickup in the probe leads (entries 169, 171, 183, 191).
 
+## First results with the faster oscilloscope (2026-11-27)
+
+The Rigol DHO814 (100 MHz, 1.25 GSa/s) is in use, driven over USB from the Raspberry Pi with `tools/dho.py`. Probe with its ground spring across wires soldered to pins 16 and 8 of the 0x21 expander, while the six-coil sequence resets it every time (entries 225 to 227).
+
+- **The supply across the expander really moves.** A burst about 150 ns long, ringing at about 40 MHz, takes it from its resting 4.88 V down to about 3.5 V and up to about 6.4 V.
+- **It is not probe pickup.** With tip and spring on the same wire the probe shows at most 0.1 V.
+- **It does not come near the datasheet's reset level.** In about 500 consecutive trials that all reset, the supply did not cross 3.0 V; the chip's reset level is 1 V typical, 2.4 V at most. A dip of a few nanoseconds would escape this scope.
+- **Not known yet:** which event of the trial the burst belongs to, and whether it has anything to do with the reset.
+
 ## Ideas raised and withdrawn
 
 - "The port pin goes 0.6 V below ground after a switch-off": an uncompensated probe (entries 172, 173).
@@ -80,7 +90,7 @@ In order, each followed by a rerun of the threshold table, which takes about a m
 11. Several driver outputs tied onto one coil, and all outputs tied onto all coils (entry 214): with the coil current fixed by the wiring, the pattern chooses how many outputs switch. With step 10 this separates the number of outputs from the current switched.
 12. Provoke the reset directly, without coils (entry 219): from a controller pin through a capacitor, pull a port pin below ground or above 5 V, and, with the supply pin fed through a resistor, dip the supply for a chosen time. Gives the shortest dip and the smallest injected current that reset the chip, so each candidate way in can be tested alone. The supply pin of the 0x21 expander can be isolated with one cut of the top-side track that feeds it (entry 221).
 
-Waiting on, all ordered: through-hole ceramic capacitors, Schottky diodes (1N5819) and the faster oscilloscope.
+Waiting on, both ordered: through-hole ceramic capacitors and Schottky diodes (1N5819).
 
 ## State of the equipment
 
