@@ -8081,3 +8081,34 @@ about 4.3 V) since it coincides with the reset:
    wire: shows the pickup alone.
 2. Second tip on the pin 8 wire: shows the chip's ground against the
    connector's ground, plus that pickup.
+
+## 229. 2026-11-27 18:31 — Controls for the second probe, grounded at the I2C connector
+
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Started at 18:31, before any result. At the user's request the reset
+loop now runs until they say stop (started with a limit of 10 hours).
+Channel 1 unchanged (pin 16 against pin 8, spring). Channel 2:
+1 V/div, 0 V two divisions below centre, its ground wire on the I2C
+connector's ground as before. Trigger: channel 1 falling through
+4.3 V, normal sweep, single captures at 20 ns/div and 100 ns/div.
+
+Control 1: second tip on the I2C connector's ground (the user's
+report), i.e. tip and ground wire on the same point: pickup alone.
+
+18:32 — Control 1 results. Loop resetting 100 of 100 (18:31:56).
+Settings read back as sent.
+
+![Control 1 at 20 ns/div: second tip on its own ground point](journal/dho814-ctl1-2e-8.png)
+
+![Control 1 at 100 ns/div](journal/dho814-ctl1-1e-7.png)
+
+Yellow: the supply burst as before (3.93 to 6.71 V in these two).
+Blue, 1 V/div: tip and ground wire on the same point, yet it shows
+the same 40 MHz ringing, between -0.54 V and +0.42 V in the
+100 ns/div capture.
+
+So the second probe with its ground wire picks up about half a volt
+either way. The excursions it showed on pin 12 (entry 228: up to
+1.5 V, then below -1 V) are two to three times that: not all pickup,
+but too close to it to be measured this way.
