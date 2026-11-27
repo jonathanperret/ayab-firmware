@@ -8287,3 +8287,16 @@ edge, but far above the 0.3 under which it must take a falling one.
 An input with the usual hysteresis would not see the clock go back
 low. The hypothesis is weakened, not excluded: the UMW part's actual
 thresholds are not known.
+
+18:48 — The user will fit the ceramic capacitor between pins 8 and 16
+as today's last test and asked which value between 10 pF and 10 µF.
+Advice given: 100 nF, or any ceramic from 100 nF to 1 µF; legs as
+short as possible, which matters more than the value. Reasons: the
+burst rings at 40 MHz, where a leaded capacitor of 10 nF or more is
+already limited by its legs' inductance (some 5 to 10 nH, 1 to 2.5 Ω)
+and not by its value; small values (below about 1 nF) hold too little
+charge and can resonate with the 76 mm supply track near the burst's
+own frequency. Also said: stop the loop and switch the 9 V off before
+soldering, and take the baseline of entry 216 (threshold runs without
+the capacitor) first, since today's only baseline is the six-coil
+loop at 100 %.
