@@ -8510,3 +8510,17 @@ against slow dips, below about a megahertz. So the recommendation
 either addresses something slower than the burst seen tonight, or is
 a blanket line in UMW's datasheets, or reflects a sensitivity they
 know of. I do not know which; it is a lead, not an explanation.
+
+21:23 — The user asked whether 10 µF per expander would exceed the
+capacitance allowed on USB VBUS. Answer given, from memory of the USB
+2.0 specification (section 7.2.4.1, not looked up tonight): a device
+may present at most 10 µF across VBUS when plugged in, and at least
+1 µF. The board's 5 V rail is the controller's USB supply (it reads
+4.98 V, so no diode in between; the controller's own schematic not
+checked) and already carries 1.3 µF plus whatever the controller
+board has. Two more 10 µF parts would put the total at 21 µF and
+more: over the limit by a factor of two or so. In practice the
+consequence is a larger inrush when plugging in, which most hosts
+tolerate; and ceramic 10 µF parts lose a third or more of their
+value at 5 V. Since 100 nF at the pins was enough, there is no need
+to go there.
