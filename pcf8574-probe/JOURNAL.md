@@ -7821,3 +7821,62 @@ Pi's USB devices, so I cannot read or switch the 9 V from here. Most
 likely the coils have no 9 V; the other possibility is that the board
 no longer resets since the wires were soldered on. Not decided.
 Loop left running.
+
+18:16 — The user: probe at 10x, 9 V on. Resets began at 18:15:33 (78
+of that batch, then 100 of 100 in every batch, each with its
+unacknowledged write, as in earlier sessions). So the zero counts
+before were the missing 9 V, and the board still resets with the
+wires on pins 8 and 16.
+
+Scope set by me over USB: channel 1 DC, 10x, 1 V/div, offset -3 V,
+bandwidth limit off; 100 ns/div; 1.25 GSa/s, 100 kpts; edge trigger
+on channel 1, falling, normal sweep. Probe held by the user: tip on
+the pin 16 wire, ground clip on the pin 8 wire (the ordinary clip
+lead, not a spring).
+
+Pictures first.
+
+Before the resets began, trigger at 4.0 V, normal sweep; this frame
+sat on the screen at about 4.1 V, most likely caught while the probe
+was being placed (the measurement afterwards in auto sweep read
+4.88 V steady):
+
+![Stale frame at about 4.1 V](journal/dho814-5v-trig4v-run.png)
+
+Auto sweep, 2 ms/div, still before the resets: 4.88 V, flat.
+
+![5 V at 2 ms/div, before the resets](journal/dho814-5v-auto-2ms.png)
+
+Single capture, falling through 4.5 V, armed at about the time the
+resets began:
+
+![Single capture, trigger 4.5 V](journal/dho814-5v-single-4v5.png)
+
+Single capture, falling through 4.0 V, during 100/100 resets; it
+fired within the 20 s I waited:
+
+![Single capture, trigger 4.0 V](journal/dho814-5v-single-4v0.png)
+
+What the pictures show:
+
+- 4.5 V capture: one dip to 4.44 V, then a ringing of about 25 ns
+  period dying out in about 100 ns, and a slower ripple after it.
+- 4.0 V capture: a burst about 150 ns long swinging between 3.67 V
+  and 6.24 V around the 4.88 V level, period about 25 ns (40 MHz),
+  growing over three cycles and then dying away.
+
+What they do not show:
+
+- Which event of the trial each belongs to (switch-off, switch-on or
+  the reset itself); nothing else was on the scope.
+- Whether the swing is on the supply pin or in the probe. It is
+  symmetric about the supply level and rings at one frequency, which
+  is also what a clip lead's loop does when a fast current passes
+  near it. The control capture (tip and ground both on the pin 8
+  wire) is needed before reading anything into it.
+- Even taken at face value, the lowest point (3.67 V) is far above
+  the level at which the datasheet says the chip resets (2.4 V at
+  most).
+
+Side effect: my measurement queries opened the scope's "Result"
+panel, which now covers the right edge of the screen pictures.
