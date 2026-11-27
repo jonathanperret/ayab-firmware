@@ -7758,3 +7758,12 @@ during test C. Answer given:
   breadboard (arrangement of A'), a cut otherwise.
 - U2 stays on the line in any case. Both expanders then receive the
   same injection, which makes a comparison rather than a flaw.
+
+## 223. 2026-11-27 17:43 — The new scope has arrived; not yet visible from the Pi
+
+The user reports the new scope is here and connected by USB to the
+Pi. Checked from the Mac over ssh: the Pi, booted four minutes
+earlier, lists only its own keyboard and hubs on USB, has no
+/dev/usbtmc device, and its kernel log shows no device being plugged
+in since boot. The 6022BE is not listed either. Neither pyusb nor
+pyvisa is installed on the Pi's system Python. Nothing else done.
