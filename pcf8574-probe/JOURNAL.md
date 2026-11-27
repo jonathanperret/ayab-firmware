@@ -7767,3 +7767,20 @@ earlier, lists only its own keyboard and hubs on USB, has no
 /dev/usbtmc device, and its kernel log shows no device being plugged
 in since boot. The 6022BE is not listed either. Neither pyusb nor
 pyvisa is installed on the Pi's system Python. Nothing else done.
+
+17:47 — Correction to the above, written before dho.py had been run as
+a whole: its first version sent the driver's "clear" request on
+opening, and with that every query timed out. Three attempts to keep
+a clear command working (a pause, a sacrificed query, closing and
+reopening) all failed and left the scope's USB interface stuck: plain
+queries timed out and the kernel log showed "Device sent reply with
+wrong MsgID / wrong bTag". Detaching and re-attaching the USB device
+in software on the Pi (unbind and bind of port 1-1 in
+/sys/bus/usb/drivers/usb) brought it back without touching the cable.
+The clear request is removed from dho.py and the recovery is written
+in its header.
+
+Tested after that, in this order, all answered: screen picture
+(67 kB), error queue empty, probe ratio of channel 1 set to 10x
+(the only setting changed today; the scale reads 0.5 V/div as a
+result), second screen picture, identification.

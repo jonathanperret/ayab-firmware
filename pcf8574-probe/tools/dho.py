@@ -10,19 +10,22 @@ of the plugdev group open it.
 
 Found on 2026-11-27 with firmware 00.01.04: a long answer must be read in pieces of 4096 bytes.
 Asking for more in one read returns only the first 24564 bytes and the next read times out.
+The driver's "clear" request (ioctl 0x5B02) is not used: after it, queries get no answer until
+the scope's USB connection is detached and attached again, which on the Pi can be done with
+  echo 1-1 | sudo tee /sys/bus/usb/drivers/usb/unbind; echo 1-1 | sudo tee /sys/bus/usb/drivers/usb/bind
+(1-1 is the port the scope was on; see "usb 1-1" in the kernel log).
 """
 
-import os, sys, fcntl
+import os, sys
 
 DEV = "/dev/usbtmc0"
 CHUNK = 4096  # bytes asked for per read; see the note above
-USBTMC_IOCTL_CLEAR = 0x5B02  # empties the scope's and the driver's buffers
 
 
 class Scope:
     def __init__(self, dev=DEV):
+        self.dev = dev
         self.fd = os.open(dev, os.O_RDWR)
-        fcntl.ioctl(self.fd, USBTMC_IOCTL_CLEAR)
 
     def write(self, cmd):
         """Send one command."""
