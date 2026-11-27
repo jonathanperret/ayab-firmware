@@ -7880,3 +7880,45 @@ What they do not show:
 
 Side effect: my measurement queries opened the scope's "Result"
 panel, which now covers the right edge of the screen pictures.
+
+## 226. 2026-11-27 18:19 — Control capture: the probe by itself picks up a tenth of a volt
+
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Same loop still running (100 resets of 100 in every batch throughout,
+last checked 18:19:07). The user moved the probe tip onto the pin 8
+ground wire, ground clip still on that wire. Channel 1 offset set to
+0 V, everything else as in entry 225. Single captures on a falling
+edge, normal sweep, at decreasing levels, waiting 15 to 25 s (some
+400 to 600 trials) at each:
+
+| Trigger level | Result |
+|---|---|
+| -0.88 V (as far below the resting level as 4.0 V was below 4.88 V) | did not fire |
+| -0.4 V | did not fire |
+| -0.2 V | did not fire |
+| -0.1 V | fired |
+
+![Control: tip and ground clip on the same wire, trigger -0.1 V](journal/dho814-control-fired.png)
+
+The capture that fired: minimum -0.10 V, maximum +0.03 V, no burst
+visible at 1 V/div.
+
+Reading:
+
+- With tip and clip on the same wire the probe shows at most about
+  0.1 V during these trials. The burst of entry 225, 1.2 V below and
+  1.4 V above the resting level, is more than ten times that. It is
+  therefore a voltage between the two wires, pin 16 against pin 8,
+  and not pickup in the clip lead.
+- Limits of the control: the clip lead was in the user's hand both
+  times, so its loop was not identical; and it shows what happened
+  in the 400 to 600 trials watched at each level, not in every trial.
+- Not shown yet: how deep the largest dips go (the 4.0 V trigger
+  catches the first one that crosses 4.0 V), at which event of the
+  trial they occur, and whether they are what resets the chip. The
+  lowest point seen, 3.67 V, is above the datasheet's reset level.
+- For comparison, the joined simulation with a 30 ns diode setting
+  had the supply across the expander swinging between 3.75 and
+  6.13 V (entry 208). That setting was one of three tried, so the
+  agreement in size counts for little by itself.
