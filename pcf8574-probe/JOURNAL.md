@@ -8500,3 +8500,13 @@ What this does and does not change:
   resets again, place is what matters and the fix has to be at the
   pins; if not, following the datasheet at the existing footprint is
   enough, which would be the easier fix for boards in the field.
+
+21:22 — The user: 10 µF is huge for a single IC. Agreed in chat: the
+usual figure is 100 nF per chip with one larger capacitor per board,
+and this chip draws microamperes, so it has no use for the charge.
+A 10 µF ceramic is also no better than a 100 nF one at 40 MHz, where
+both are limited by their connections; the larger value only helps
+against slow dips, below about a megahertz. So the recommendation
+either addresses something slower than the burst seen tonight, or is
+a blanket line in UMW's datasheets, or reflects a sensitivity they
+know of. I do not know which; it is a lead, not an explanation.
