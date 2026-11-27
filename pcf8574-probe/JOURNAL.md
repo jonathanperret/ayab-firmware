@@ -8355,8 +8355,7 @@ until it fires, full set-up sent before each capture.
 18:58 — Results with the 100 nF capacitor on U3, 9 V on.
 
 Loop: 0 resets and 0 unacknowledged writes in every batch of 100
-since 18:53:56, without exception (count in the log at the time of
-writing: see the line above this entry's commit; over 50 batches).
+since 18:53:56, without exception (65 batches by 18:58:02).
 The user confirmed the 9 V at about 18:57; I do not know when
 exactly it came on, so the batches that certainly count are those
 from 18:57 on, more than ten (over 1000 trials) so far. Before the
