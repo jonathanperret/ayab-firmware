@@ -8167,3 +8167,83 @@ Reading:
   move by the same amount in the opposite direction: a line held at
   0 V by the controller looks like -1.3 V and then +1.5 V to the
   chip.
+
+## 230. 2026-11-27 18:42 — The clock pin against the chip's own ground at the reset
+
+*Run with: [tools/reset_loop.py](tools/reset_loop.py) (still the run of entry 229), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+
+Started at 18:42, before any result. Asked of the user: channel 1 as
+before (tip on the pin 16 wire, spring on the pin 8 wire); channel 2
+with a ground spring too, tip on U3 pin 14 (SCL), spring on the pin 8
+wire. The user holds one probe in each hand and warned that getting
+them in place may take a few seconds, so several captures are taken
+in a row and the ones where a probe was not yet in place are to be
+set aside by their looks.
+
+The user also confirmed that they adjust the scope by hand between
+captures: from now on the whole set-up is sent before every capture
+and read back after it.
+
+Set-up sent each time: channel 1 10x DC 1 V/div, 0 V three divisions
+below centre; channel 2 10x DC 2 V/div, 0 V 3.5 divisions below
+centre; trigger channel 1 falling through 4.3 V, normal sweep,
+single; 100 kpts. Time bases in turn: 20 ns, 100 ns, 2 µs, 20 ns,
+100 ns, 2 µs per division.
+
+18:43 — Results. Loop resetting 100 of 100 throughout (last line
+18:43). Settings read back as sent after each of the six captures.
+
+Captures 1 to 3 (18:42:36 to 18:42:52) were taken while the probes
+were being placed: channel 1 flat at 4.3 V, or swinging from 0 to
+5.5 V. Set aside, pictures not kept. Captures 4 to 6:
+
+![Capture 6, 2 µs/div](journal/dho814-scl-6.png)
+
+![Capture 5, 100 ns/div](journal/dho814-scl-5.png)
+
+![Capture 4, 20 ns/div](journal/dho814-scl-4.png)
+
+Yellow: the supply, as before (1 V/div, 5 V two divisions above
+centre). Blue: channel 2, 2 V/div, 0 V 3.5 divisions below centre.
+
+- Capture 4: the supply burst is there (3.83 to 6.46 V), but channel
+  2 is flat at 0 V. Five seconds later it reads 3.7 V at the same
+  instant of the trial, so in capture 4 the second tip was most
+  likely not yet on pin 14. Set aside for channel 2.
+- Capture 6 (2 µs/div): the clock is low from -5.3 µs, starts to
+  rise at about -0.35 µs, and the supply burst sits on that rising
+  edge. A small bump on the supply at -5.3 µs coincides with the
+  clock's fall.
+- Capture 5 (100 ns/div): the clock leaves 0 V at about -350 ns and
+  rises slowly, as a line pulled up through a resistor does. It is
+  at about 3.6 to 3.7 V when the burst starts. During the burst it
+  shows only a small wiggle, about +0.3 / -0.2 V, and then carries on
+  rising to 4.8 V.
+
+Reading:
+
+- The reset happens on a rising edge of the clock, about 330 ns
+  after the clock starts to rise, when it has reached about 3.6 V.
+  That is where the chip takes the edge (its high threshold is
+  0.7 times the supply, 3.4 V at 4.88 V), applies the byte and
+  switches the outputs on; the burst follows within tens of
+  nanoseconds. This agrees with the earlier finding that the reset
+  comes at the clock edge that applies the byte (entries 164, 165).
+- Measured against the chip's own ground, the clock pin hardly moves
+  during the burst (a few tenths of a volt). The line is high through
+  its pull-up at that moment, not held by the controller, so this
+  says nothing yet about a line the controller holds low.
+- New and worth following: at the instant of the burst the clock is
+  still creeping through the chip's input threshold, at 3.6 to 3.7 V,
+  while the chip's supply swings between about 4 and 6.7 V. The
+  threshold is a fraction of the supply, so for the chip the clock
+  may cross it several times: at a supply of 6.5 V the high threshold
+  is about 4.5 V, above where the clock is. Whether its input filter
+  lets such 10 to 20 ns reversals through is not known (on the first
+  day it ignored 62 ns pulses in normal mode). This is a hypothesis,
+  not a finding. It could be tested by making the clock's rise fast,
+  for instance with a much smaller pull-up or a bit-banged clock
+  driven high, so that the line is well past the threshold when the
+  burst comes.
+- Only one capture each at 100 ns and 2 µs/div shows the clock; the
+  timing should be confirmed on more.
