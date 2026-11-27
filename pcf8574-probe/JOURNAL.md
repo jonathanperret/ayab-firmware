@@ -8457,3 +8457,8 @@ Reading:
   open; it needs the capacitor off, or the other board).
 - One board, one evening, one capacitor. The machine's own board and
   a longer run are the next checks before calling it a fix.
+
+19:01 — The user: the 9 V was on the whole time, and the solenoids could
+be heard working. The reservation about the 9 V in this entry and in
+entry 231 is lifted: all 74 batches of the loop (7400 trials) and
+both runs of this entry (1700 trials) count.
