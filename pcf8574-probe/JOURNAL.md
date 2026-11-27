@@ -8300,3 +8300,13 @@ own frequency. Also said: stop the loop and switch the 9 V off before
 soldering, and take the baseline of entry 216 (threshold runs without
 the capacitor) first, since today's only baseline is the six-coil
 loop at 100 %.
+The loop of entries 229 and 230 has ended by itself: the controller's
+serial port disappeared from the Mac at about 18:45:50 (unplugged, I
+take it, for the soldering) and the script stopped with a read
+error. Its record: started 18:31; 205 batches of 100 resets in 100;
+the two "no reply" and two "hung" batches of 18:37 (entry 229); four
+batches between 18:42:31 and 18:42:47, while the probes were being
+placed for entry 230, with 6 to 51 read-backs that were neither
+correct nor FF; and a last batch of 37 resets with 37 unacknowledged
+writes when the controller went away. So the baseline runs of
+entry 216 cannot be taken now without plugging it back in.
