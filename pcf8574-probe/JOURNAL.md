@@ -8701,3 +8701,31 @@ The programming guide has a command for this choice only for math
 traces (:MATH<n>:EXPand CENTer|GND), none for the input channels, so
 dho.py cannot set it. Sending both scale and offset, as dho.py's
 set-up already does, gives the same result whatever the setting.
+
+### 2026-11-28 14:25 — Note: the vertical expand setting, checked in the user guide
+
+The user asked me to check the user guide for the setting I gave
+from memory in the previous note. It is there as I described it.
+
+Rigol's DHO800 User Guide (266 pages, file dated 2024-12-17, from the
+"User Guide" link on Rigol North America's DHO800 page), section 21.2
+"Basic Settings", pages 229-230: "In the Utility menu, click or tap
+Setup to enter the basic setting menu." Among the items there:
+
+> Expand. The waveform display can be set to expand or compress about
+> the "Center" or "GND".
+> Center: When the vertical scale is changed, the displayed waveform
+> will expand or compress about the center of the display.
+> GND: When the vertical scale is changed, the displayed waveform will
+> expand or compress about the ground level position of the signal.
+
+So the path is Utility, then Setup, then Expand; the item is called
+"Expand", not "Vertical expand". This section does not say which is
+the default; the math chapters, which have the same choice per math
+trace, give GND as the default there.
+
+The guide is 21 MB; I did not add it to datasheets/.
+
+Seen in passing in section 21.1, of use for the network plan: the
+scope has an mDNS switch and a host name in its network settings, so
+it may be reachable by name once on the network.
