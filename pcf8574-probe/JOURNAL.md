@@ -9106,3 +9106,34 @@ Order for the session, as it now stands: F (capacitor on); capacitor
 off; 0 (baseline); A (from rest); E (across C6); B (coils unplugged);
 C (probe control repeated); D (supply by a wire) only if the others
 leave it open.
+
+### 2026-11-28 22:27 — Note: a resistor in series with U3's supply pin
+
+The user asked whether a resistor before the chip's supply would
+help. My answer, reasoning only, nothing simulated or tried.
+
+- Against ringing of the supply loop it would: the loop is about
+  98 nH against about 100 pF (assumed), and a series resistance of
+  2 sqrt(L/C), about 60 ohm, stops it ringing. The peaks above 6 V
+  would go. The chip draws at most a few milliamperes with all
+  outputs high, so 47 to 100 ohm costs 0.1 to 0.3 V at worst.
+- Against whatever arrives along the track from C6's side it would
+  also help a little: with the chip's 100 pF it is a filter of about
+  5 ns.
+- Against anything that enters on the chip's side of the resistor
+  (through the port pins, the ground pin, or the chip's own current
+  gulps) it would make things worse: the chip is left with only its
+  own 100 pF and a higher resistance to refill it. 10 mA of sudden
+  demand through 47 ohm is nearly half a volt.
+- So alone it is a gamble; with a capacitor at the pins behind it, it
+  is the standard supply filter (47 ohm and 100 nF: everything above
+  some tens of kilohertz coming along the track is removed, and the
+  capacitor's own ringing against the track, at about 1.6 MHz, is
+  damped). The capacitor alone already cures the reset on the bench,
+  so the resistor would be margin, for a board revision.
+
+As a test it is worth more than as a fix: the resistor alone, without
+the capacitor, at the cut of entry 221. If the resets stop, the
+disturbance comes along the 5 V track; if they go on or get worse, it
+enters at the chip. Offered to the user as a cheaper stand-in for
+capture D; not added to the plan unless asked.
