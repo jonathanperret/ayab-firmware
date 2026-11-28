@@ -8724,7 +8724,9 @@ So the path is Utility, then Setup, then Expand; the item is called
 the default; the math chapters, which have the same choice per math
 trace, give GND as the default there.
 
-The guide is 21 MB; I did not add it to datasheets/.
+The guide is 21 MB; I did not add it to datasheets/ at first. Added at
+the user's request the same day:
+[datasheets/rigol-dho800-user-guide.pdf](datasheets/rigol-dho800-user-guide.pdf).
 
 Seen in passing in section 21.1, of use for the network plan: the
 scope has an mDNS switch and a host name in its network settings, so
