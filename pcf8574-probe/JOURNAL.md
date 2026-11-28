@@ -8680,3 +8680,24 @@ cannot turn up in front of the next answer. The screen picture never
 met this case as far as I know.
 
 The copy of dho.py on the Pi (~/scope/dho.py) is still the old one.
+
+### 2026-11-28 14:15 — Note: zooming in vertically moves the trigger level off the screen
+
+The user, using the DHO814 by hand, zoomed in vertically and the
+trigger level went off the screen.
+
+My answer, from memory and not checked on the instrument: the scope
+stretches the trace around a fixed point when the vertical scale
+changes, and that point is either the channel's ground level or the
+middle of the screen. Around ground, anything far from 0 V (a 5 V
+supply, and a trigger level set near it) slides off as the scale gets
+finer. The trigger level itself keeps its voltage. Ways round it:
+choose the middle of the screen as the fixed point (a setting I
+believe is in the Utility menu, called something like "Vertical
+expand"); or turn the offset knob to bring the trace back; or, to
+look at ripple on a supply, switch the channel to AC coupling.
+
+The programming guide has a command for this choice only for math
+traces (:MATH<n>:EXPand CENTer|GND), none for the input channels, so
+dho.py cannot set it. Sending both scale and offset, as dho.py's
+set-up already does, gives the same result whatever the setting.
