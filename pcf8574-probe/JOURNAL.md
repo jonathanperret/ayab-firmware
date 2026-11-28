@@ -8915,3 +8915,48 @@ What each candidate predicts for the burst on channel 1:
 A is the cheapest and splits the list in two. If the burst is as large
 from rest, where the chip never resets, then the burst by itself is
 not what resets it, and the size of the dip is not the whole story.
+
+### 2026-11-28 15:16 — Note: trigger from a controller pin; probe points drawn
+
+*Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (built, 16254 bytes in all sections; not flashed, the board is not connected today). New: [tools/pcb_probe_points.py](tools/pcb_probe_points.py).*
+
+The user proposed triggering the scope on a controller pin instead of
+on a driver output, and asked for pictures of the probe points.
+
+The controller pin is the better trigger: one set-up serves every
+capture, including the one with the coils unplugged, and channel 2
+no longer touches the driver. edgetest now drives D12 (free on the
+interface board; the knitting firmware uses D2 to D9, A0, A1 and the
+bus pins): high just before the write that switches the pattern on
+from rest, low again just before the switching event. So:
+
+- rising edge of D12: the switch-on from rest follows (capture A);
+- falling edge of D12: the switch-off and the switch-on that resets
+  follow (baseline, B, C, D).
+
+The switching comes when the write's bytes have gone out: at 100 kHz
+about 190 us after the edge for the first data byte, about 280 us for
+the second (the switch-on of the two-byte write). Those figures are
+computed, not measured; first thing at the bench is one wide capture
+(100 us/div) to read the real delay, then the scope's trigger delay
+is set to it and the time base brought down. The delay will vary a
+little from trial to trial (the I2C hardware is served by interrupts);
+if that is more than the screen is wide, capture wider and cut from
+the samples.
+
+Probe points, from the layout file (component side):
+
+![Probe points](journal/probe-points.png)
+
+- Channel 1 tip on U3 pin 16, ground spring on U3 pin 8 (the two
+  soldered wires), 10x, 1 V/div, as on 2026-11-27.
+- Channel 2 tip on the controller's D12, ground on its GND pin, 10x,
+  2 V/div; trigger on channel 2 at 2.5 V, rising for capture A,
+  falling for the others.
+- Control C: channel 1's tip and spring both on the pin 8 wire, the
+  same distance apart.
+- D's cut is the one drawn in entry 221.
+
+The controller is drawn as the layout file has it; I have not checked
+its orientation against the board, so the Metro Mini's own pin labels
+are the ones to go by.

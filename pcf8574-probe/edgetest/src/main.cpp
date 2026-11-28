@@ -71,6 +71,16 @@
 // write is a quick succession of port states one byte time apart. At the
 // Wire library's default 100 kHz, one byte and its acknowledge take 90 us.
 //
+// Trigger output for an oscilloscope: pin D12
+//   During every trial of the t command, D12 goes high just before the write
+//   that switches the pattern on from rest (step 4) and low again just
+//   before the switching event (step 5). So a rising edge of D12 comes
+//   before a switch-on from rest and a falling edge before the event. The
+//   switching itself follows when the write's bytes have gone out on the
+//   bus: with the I2C hardware at 100 kHz, roughly 190 us after the edge
+//   for the first data byte and 90 us more for each further byte (to be
+//   measured on the scope). D12 is not used by the interface board.
+//
 // The script tools/edge_session.py drives this sketch.
 #include <Arduino.h>
 #include <Wire.h>
@@ -239,6 +249,8 @@ static uint16_t vccMv() {
 
 // Switches everything off, then opens the serial port and prints READY.
 void setup() {
+  // D12 (port B bit 4): trigger output for the oscilloscope, low at rest.
+  DDRB |= _BV(PB4);
   // ADC on, clock prescaler 128 (125 kHz ADC clock from the 16 MHz crystal).
   ADCSRA = _BV(ADEN) | 7;
   Wire.begin();
@@ -335,11 +347,13 @@ void loop() {
           }
         }
         // Step 4: switch the pattern on and leave it on for onUs.
+        PORTB |= _BV(PB4); // trigger output high: switch-on from rest follows
         wr1(addr, pat);
         waitUs(onUs);
         // Step 5: the switching event. "expect" is what the port should
         // read afterwards.
         uint8_t expect = pat;
+        PORTB &= (uint8_t)~_BV(PB4); // trigger output low: the event follows
         if (mode == 0) {
           // Off, and stay off.
           wr1(addr, off);
