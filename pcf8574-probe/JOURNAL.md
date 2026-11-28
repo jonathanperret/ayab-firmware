@@ -9100,3 +9100,15 @@ packages or as leaded or electrolytic parts, with more inductance;
 the turnover frequency is lower for a larger value, which reads as
 "stops working earlier"; and two different values side by side can
 resonate against each other and make a peak in between.
+
+### 2026-11-28 22:16 — Note: above its turnover a capacitor is an inductor, not a short
+
+The user: so beyond some frequency any 0603 capacitor is a short? No,
+the other way round. Its impedance is lowest at the turnover (there
+only its resistance is left, some 10 to 50 milliohm) and rises again
+above it, as that of the inductance: with 1 nH, 0.25 ohm at 40 MHz,
+0.6 ohm at 100 MHz, 6 ohm at 1 GHz. Beyond the turnover of the
+largest value all 0603 parts are the same small inductor. Whether
+that counts as a short depends on what it stands against: at 40 MHz
+the 90 nH of the 76 mm track is about 23 ohm, a hundred times the
+capacitor at the pins.
