@@ -9408,3 +9408,7 @@ the lower edge.
 
 Not re-derived on G: the ground-return lengths of entries 194 and
 195 and the track cut of entry 221; they lie in the unchanged area.
+
+2026-11-28 23:12 — The user: both Metro Minis are the same, V2. So the schematic
+read in the note on C1 and C2 applies to the bench board's module as
+well as the machine's; the open point there is closed.
