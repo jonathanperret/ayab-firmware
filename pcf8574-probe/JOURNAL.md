@@ -9137,3 +9137,41 @@ the capacitor, at the cut of entry 221. If the resets stop, the
 disturbance comes along the 5 V track; if they go on or get worse, it
 enters at the chip. Offered to the user as a cheaper stand-in for
 capture D; not added to the plan unless asked.
+
+### 2026-11-28 22:28 — Note: straight wires from C6 to U3's supply pins
+
+*Run with: a one-off variant of the simulation of entry 234 typed at the prompt (not kept). No board involved.*
+
+The user asked what straight wires from C6 to the chip's pins would
+do. From the layout: C6's 5 V pad to pin 16 is 16 mm in a straight
+line, against 76 mm by the track; the ground side is already 10 mm.
+A 16 mm wire is about 15 nH (taken as 1 nH per mm, a round figure),
+so the supply loop falls from about 98 nH to about 20 nH.
+
+By reasoning: C6 then stands about five times closer, electrically.
+At 40 to 50 MHz it would be about 5 ohm from the chip, against the
+chip's own 100 pF at about 35 ohm, so C6 would begin to hold the
+pins, where today it does not. The loop's own ringing would move up
+to about 110 MHz, beyond what the scope shows faithfully. I would
+expect the swing to shrink by a factor of two to five; the 100 nF at
+the pins (1 nH) remains far better.
+
+Simulation, six coils at 40 mA, a 15 nH wire added from C6's 5 V side
+to pin 16 (the track left in place):
+
+| Reverse recovery | as the board is | with the 5 V wire | with 100 nF at the pins |
+|---|---|---|---|
+| none | 4.93 to 5.03 V | 4.88 to 5.14 V | 4.97 to 5.00 V |
+| 30 ns | 3.75 to 6.13 V | 4.17 to 5.69 V | 4.86 to 5.12 V |
+| 40 ns | 3.16 to 6.58 V | 3.78 to 6.04 V | 4.84 to 5.16 V |
+
+So the simulation gives a reduction of about a third only. It is a
+weak guide here, since entry 234 showed it does not have the right
+path for the excitation. A second wire on the ground side was also
+tried and gave nonsense (two inductors in parallel with nothing
+between them, which the simulator cannot start from); not pursued,
+the ground side being short already.
+
+As a test it is close to capture D without cutting anything: if the
+wire alone stops the resets, the length of the 5 V route is what
+matters.
