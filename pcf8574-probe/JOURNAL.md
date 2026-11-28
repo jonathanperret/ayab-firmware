@@ -9239,3 +9239,22 @@ apart for tip and spring. Offered to the user, not yet in the plan.
 
 The other way to separate the two readings is to swap the two chips,
 which is more work and risk than a capture.
+
+### 2026-11-28 22:56 — Correction from the user: two boards behave alike, so it is not the individual chip
+
+The user: the behaviour is the same on two distinct boards, so chip
+variation can be excluded. Right, and already on record: entry 145
+found the bench board "cell for cell the same as the machine's board",
+resets only at 0x21, same threshold of four, never at 0x20, and
+concluded "this is not a defect of one board". My "chip" reading in
+the previous note ignored that. Four chips, two boards, the same
+position and the same threshold on both: an accident of individual
+chips is not a serious candidate. It is the position.
+
+What capture G is then for: not chip against position, but what it
+is about the position. If the supply across U2 swings clearly less
+than across U3, the supply burst is where the two positions differ.
+If it swings as much and U2 still does not reset, the burst is not
+what decides, and the difference is elsewhere in U3's surroundings
+(its driver's ground return, the address pin at 5 V, the port pins'
+routing to U5). Swapping the chips is dropped.
