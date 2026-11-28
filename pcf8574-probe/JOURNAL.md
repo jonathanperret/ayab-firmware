@@ -9024,3 +9024,26 @@ and the chip (candidates 1 and 2, and 4); if C6 shows it too, it
 comes in from further back (candidate 3, or the 5 V feed from the
 controller). Needs two short stubs on C6's pads. Added to the list as
 capture E.
+
+### 2026-11-28 15:36 — Note: capture E on C6's pads directly, one probe at a time
+
+The user: C6's pads can probably be probed directly, without stubs.
+Agreed: C6 is a 1206 part, its pads about 3 mm apart, which a tip and
+its spring span. Two things to add.
+
+- Which pad: the ground spring goes on C6's ground pad, the one on
+  the side towards U3; the tip on the 5 V pad, the one away from U3
+  (positions from the layout file: 5 V pad at x = 3770 mil, ground pad
+  at 3880, U3 further on at 4180). The scope's ground is tied to the
+  board's ground through the other probe, so the spring on the 5 V
+  pad would short the 5 V supply. To be checked with a meter against
+  pin 8 before probing, since I have this from the layout only.
+- No need to hold two probes at once. With the trigger now coming
+  from the controller (D12), the burst sits at the same place on the
+  screen in every trial. So: one capture with the probe across pins
+  16 and 8, then the same probe moved to C6, same settings, same
+  trigger; the two are overlaid afterwards from the samples.
+
+Picture of the probe points redrawn with C6
+([journal/probe-points.png](journal/probe-points.png), same file as in
+the note on the trigger above).

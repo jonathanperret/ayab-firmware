@@ -57,12 +57,18 @@ for raw in open(fn):
 
 SURF, INK, SEC, TOP, BOT, PAD = "#fcfcfb", "#0b0b0b", "#52514e", "#eb9a6a", "#9dbfe8", "#8a8a84"
 CH1, CH2, GNDC = "#c9a400", "#1c5cab", "#2b2d33"
+CH3 = "#b0307a"
+# C6's two pads: the one on the 5 V bus is the one further from U3 (entry 194); told apart by position
+C6_5V, C6_GND = sorted(["C6-1", "C6-2"], key=lambda k: pads[k]["x"])
+print("C6: 5 V pad", C6_5V, pads[C6_5V]["x"], pads[C6_5V]["y"], "; ground pad", C6_GND, pads[C6_GND]["x"], pads[C6_GND]["y"])
 # name, box (xmin, xmax, ymin, ymax in mil), elements whose pads are drawn and numbered,
 # marks: (pad, colour, text, text offset in mil)
 PANELS = [
-    ("Channel 1: the supply across the expander U3", (3550, 5250, -80, 1050), ["U3", "U5", "C6", "RN4"],
+    ("Channel 1 across the expander U3; for capture E, a probe across C6", (3550, 5250, -80, 1050), ["U3", "U5", "C6", "RN4"],
      [("U3-16", CH1, "channel 1 tip:\nU3 pin 16 (5 V)", (60, 260)),
-      ("U3-8", GNDC, "channel 1 ground spring:\nU3 pin 8 (ground)", (-60, -330))]),
+      ("U3-8", GNDC, "channel 1 ground spring:\nU3 pin 8 (ground)", (160, -330)),
+      (C6_5V, CH3, "capture E, tip:\nC6's 5 V pad", (-10, -330)),
+      (C6_GND, GNDC, "capture E, ground spring:\nC6's ground pad\n(never on the 5 V pad)", (-70, 330))]),
     ("Channel 2: the trigger from the controller (Metro Mini, U1)", (250, 2250, 200, 1750), ["U1"],
      [("U1-27", CH2, "channel 2 tip:\nD12 (trigger output)", (380, 0)),
       ("U1-5", GNDC, "channel 2 ground:\nGND", (-380, 0))]),
@@ -90,7 +96,7 @@ for ax, (title, box, elems, marks) in zip(axes, PANELS):
         ax.text(cx, cy, el, ha="center", va="center", fontsize=12, color=INK, zorder=4, fontweight="bold")
     for key, col, txt, (dx, dy) in marks:
         p = pads[key]
-        ax.add_patch(Circle((p["x"], p["y"]), 48, fill=False, ec=col, lw=3.5, zorder=6))
+        ax.add_patch(Circle((p["x"], p["y"]), 40 if key.startswith("C6") else 48, fill=False, ec=col, lw=3.5, zorder=6))
         ax.annotate(txt, (p["x"], p["y"]), (p["x"] + dx, p["y"] + dy), fontsize=10.5, color=col, fontweight="bold", zorder=7, ha="center", va="center",
                     arrowprops=dict(arrowstyle="-", color=col, lw=1.8, shrinkB=11), bbox=dict(fc=SURF, ec=col, lw=1.2, boxstyle="round,pad=0.3"))
     ax.set_title(title, loc="left", color=INK, fontsize=11.5)
