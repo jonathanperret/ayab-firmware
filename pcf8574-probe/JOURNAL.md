@@ -9277,3 +9277,23 @@ still returns its ground the long way.
 
 Suggested order if the user tries it: wire alone first (nothing
 cut), reset table; cut only if the result is unclear.
+
+### 2026-11-28 22:59 — Plan: for the wire test, the hardest sequence only
+
+The user: no full reset table for the wire test, just the hardest
+sequence. Agreed. The hardest on record is the two-byte write with
+all seven coils (pattern 7F, on for 5 ms), which reset every time
+before the capacitor (entry 232's table). It is what reset_loop.py
+runs when given 7F, about 25 trials a second.
+
+Sequence at the bench, capacitor off:
+
+1. Without the wire, one minute of the loop with 7F: expect 100 of
+   100 in every batch. This shows the board still resets with the
+   capacitor gone, so that the next result means something.
+2. Wire from C6's 5 V pad to pin 16, the same minute.
+
+A clear result either way (every batch 100, or every batch 0) needs
+nothing more. Something in between would call for the six-coil
+pattern and a rested board, since in-between cases drift with use
+(entry 186).
