@@ -9047,3 +9047,35 @@ its spring span. Two things to add.
 Picture of the probe points redrawn with C6
 ([journal/probe-points.png](journal/probe-points.png), same file as in
 the note on the trigger above).
+
+### 2026-11-28 19:19 — Note: where the 40 MHz comes from, and how well it is known
+
+The user asked where the 40 MHz comes from.
+
+As a measurement: from entry 225, where I read a period of about
+25 ns off the screen picture, and I have repeated "40 MHz" since.
+Entry 228's own times do not quite agree with it: dips at -42, -24
+and -4 ns, peaks at -12 and +5 ns, which is a period of 17 to 20 ns,
+50 to 59 MHz. So the measured figure is "40 to 55 MHz, read off
+pictures", and the first thing the samples will give is a proper
+value. The comparison in entry 234 ("50 MHz simulated against about
+40 measured") is to be read with that in mind: the simulation may be
+closer than it looked.
+
+As physics, in my model: the chip's supply pin is fed through a long
+thin track, and between its supply and ground pins the chip is a
+small capacitance. A track is an inductance; inductance and
+capacitance in a loop ring at f = 1 / (2 pi sqrt(L C)). The loop is
+C6 (1 uF, a short circuit at these frequencies), the 5 V track from
+C6 to pin 16 (76 mm, 90 nH estimated from its length and width), the
+chip (100 pF, assumed; no datasheet gives it and it has not been
+measured), and the ground track back to C6 (10 mm, 8 nH). 98 nH with
+100 pF gives 51 MHz. 40 MHz would need 160 pF, or 150 nH, or a bit
+of both; the probe's tip adds 10 to 15 pF.
+
+This is an identification by plausibility, not a demonstrated one:
+the numbers fit a loop I had in mind, with one of the two values
+assumed. Two checks: with 100 nF across the pins the same loop should
+ring at about 1.6 MHz and well damped (not looked for in entry 231's
+pictures); and capture E across C6 says whether the ringing lives
+between C6 and the chip at all.
