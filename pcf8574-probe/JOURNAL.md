@@ -9341,3 +9341,30 @@ for "on").
 
 Consequence to keep in mind: with this firmware the coils start
 clicking as soon as the controller has power and 9 V is on.
+
+### 2026-11-28 23:09 — Checked: the interface board's C1 and C2 duplicate capacitors on the Metro Mini
+
+The user asked whether the controller's decoupling capacitors on the
+interface board are redundant, then told me to check the Metro Mini's
+schematic instead of guessing (and, in general, to check what I can
+before answering).
+
+From Adafruit's design files (github.com/adafruit/Adafruit-METRO-328-PCB,
+"Metro Mini 328 V2 - STEMMA QT.sch", read as XML), the module carries:
+10 µF on its 5 V rail (its C2), 100 nF on AREF (its C4), two 100 nF on
+the microcontroller's supply (C6, C10), 10 µF on VIN and on 3.3 V.
+The V2 is the version with the CP2102N converter, which is what the
+machine's module has (entry of 2026-11-22); the bench module's
+version is not on record.
+
+From the interface board's layout: its C1 (1 µF) and C2 (100 nF) both
+sit between the net that joins the controller's AREF and 5 V pins
+(21 mm of bottom copper between the two pins) and ground, C2 9 mm
+from the AREF pin.
+
+So yes: on that net the module already has 10 µF and 100 nF of its
+own, a few millimetres from the same pins. The interface board's C1
+and C2 add a tenth as much again and nothing the module lacks. They
+would matter only with a controller module that had no capacitors of
+its own. No bearing on the reset: all of this is at the far end of
+the 5 V run from U3.
