@@ -8960,3 +8960,21 @@ Probe points, from the layout file (component side):
 The controller is drawn as the layout file has it; I have not checked
 its orientation against the board, so the Metro Mini's own pin labels
 are the ones to go by.
+
+### 2026-11-28 15:25 — Note: control C needs no longer wire; it is entry 226 again
+
+The user pointed out that control C, as I described it, would need a
+longer pin 8 wire. It does not, and my description was wrong-headed.
+The pin 8 wire already runs about 13 mm across the chip to beside
+pin 16 (entry 217), precisely so that the spring sits next to the
+tip; the probe spans at most 1 cm from spring to tip. In the real
+measurement the two contacts are therefore side by side, not a
+pin-row apart as I wrote in the note on the candidates. And the
+control with tip and spring both on the pin 8 wire was done on
+2026-11-27 (entry 226): at most 0.1 V. That stands as the answer to
+"is it probe pickup". The objection I raised against it in the
+candidates note (that the control did not have the measurement's
+loop) is withdrawn.
+
+Control C is reduced to repeating entry 226 as it was done, once, for
+the sake of having samples of it; no change to the wires.
