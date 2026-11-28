@@ -9258,3 +9258,22 @@ If it swings as much and U2 still does not reset, the burst is not
 what decides, and the difference is elsewhere in U3's surroundings
 (its driver's ground return, the address pin at 5 V, the port pins'
 routing to U5). Swapping the chips is dropped.
+
+### 2026-11-28 22:58 — Note: the wire from C6 would make U3's supply path shorter than U2's
+
+The user: would the direct wire from C6 supply U3 the way U2 is
+supplied? On length, more than that: U2 has 39 mm of track from its
+capacitor to pin 16 and 8 mm on the ground side; U3 with the wire
+would have 16 mm and 10 mm. So as a test of "the supply route is what
+differs between the two positions" it is a good one: if U3 still
+resets with a shorter supply path than U2 has, the route is not the
+difference.
+
+Two things would still not be like U2: the old 76 mm track stays
+attached to pin 16 and still passes over the driver (cutting it at
+the place of entry 221 removes that; pin 1 and the pull-up array then
+hang on the wire with pin 16, which is harmless); and U3's driver
+still returns its ground the long way.
+
+Suggested order if the user tries it: wire alone first (nothing
+cut), reset table; cut only if the result is unclear.
