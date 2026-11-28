@@ -8639,3 +8639,44 @@ What this adds to the investigation: neither UMW part was ever shown
 to behave like the TI part it replaces. "Why the UMW parts and
 reportedly not the TI ones" stays open, with no evidence so far on
 either side beyond the two datasheets.
+
+2026-11-28 11:47 — Sample download added to
+[tools/dho.py](tools/dho.py), at the user's request. Not tried on
+the scope: the Pi does not answer on the network today.
+
+*Changed: [tools/dho.py](tools/dho.py). Reference added: [datasheets/rigol-dho800-900-programming-guide.pdf](datasheets/rigol-dho800-900-programming-guide.pdf) (Rigol's DHO800/DHO900 programming guide, 452 pages, file dated 2025-04-22, from the link on Rigol North America's DHO800 page).*
+
+New command: `dho.py wav <out.csv> [channel ...]`. It refuses unless
+the scope is stopped, then reads every sample in the scope's memory
+for each displayed channel (or the channels named) and writes one
+CSV file: a few comment lines with what the scope reports about the
+capture, then one row per sample with the time and each channel in
+volts. It follows section 3.28 of the guide: reading mode RAW, two
+bytes per sample, a range of sample numbers per request, and volts =
+(sample - yorigin - yreference) × yincrement.
+
+Two things the guide does not state, assumed in the code and marked
+there:
+
+- the order of the two bytes of a sample (taken as low byte first,
+  unsigned);
+- how many samples one request may ask for (50000 at a time is
+  used).
+
+To catch a wrong assumption on first use, the command prints each
+channel's lowest, highest and mean value next to the scope's own
+measurements of the same. A wrong byte order would give values far
+outside the screen. Each batch's byte count is also checked against
+what was asked for.
+
+Checked without the scope: the code run against a stand-in that
+answers like the guide's examples (120000 samples, three batches)
+gives back the voltages put in. That tests my arithmetic and the
+batching, not the scope's behaviour.
+
+Also changed: after a block answer that happens to end exactly at a
+4096-byte boundary, the closing newline is now read too, so that it
+cannot turn up in front of the next answer. The screen picture never
+met this case as far as I know.
+
+The copy of dho.py on the Pi (~/scope/dho.py) is still the old one.
