@@ -8731,3 +8731,82 @@ the user's request the same day:
 Seen in passing in section 21.1, of use for the network plan: the
 scope has an mDNS switch and a host name in its network settings, so
 it may be reachable by name once on the network.
+
+## 234. 2026-11-28 14:55 — Do the simulations predict the burst measured on the 5 V across U3?
+
+*Run with: [tools/sim_vs_scope.py](tools/sim_vs_scope.py). No board involved.*
+
+The user asked whether the simulations predict the burst observed on
+the 5 V rail. The joined simulation of entry 208 was run before the
+DHO814 captures and never set against them. Plan: run it again for six
+coils at 40 mA with the clamp diodes' reverse recovery (the one free
+value) stepped from none to 100 ns, with and without 100 nF directly
+across the expander's supply pins, and put next to it what the scope
+showed (entries 227 to 231): supply across U3 4.88 V at rest, down to
+about 3.5 V and up to 6.2 to 6.7 V, about 40 MHz for about 150 ns;
+U3's ground 1 to 1.5 V against the I2C connector's ground (of which
+about 0.5 V may be pickup); with the capacitor, 4.50 to 5.27 V.
+
+Results (six coils at 40 mA each, driver switching on in 20 ns; the
+simulation's supply is 5.00 V at rest, the board's 4.88 V):
+
+![Simulation against the scope's readings](journal/sim-vs-scope.png)
+
+| Reverse recovery assumed | 5 V across the expander | ringing | beyond 0.2 V for | expander ground against controller | supply with 100 nF across the pins |
+|---|---|---|---|---|---|
+| none | 4.93 to 5.03 V | none | 0 | +1.6 / -2.0 V | 4.97 to 5.00 V |
+| 10 ns | 4.83 to 5.18 V | none | 0 | +1.6 / -4.4 V | 4.97 to 5.02 V |
+| 20 ns | 4.36 to 5.64 V | 51 MHz | 51 ns | +1.9 / -7.0 V | 4.92 to 5.08 V |
+| 30 ns | 3.75 to 6.13 V | 50 MHz | 74 ns | +2.0 / -8.9 V | 4.86 to 5.12 V |
+| 40 ns | 3.16 to 6.58 V | 50 MHz | 94 ns | +2.1 / -10.6 V | 4.84 to 5.16 V |
+| 100 ns | 0.24 to 8.82 V | 50 MHz | 115 ns | +2.1 / -18.5 V | 4.83 to 5.21 V |
+| **measured** | 3.47 to 6.2-6.7 V (rest 4.88) | about 40 MHz | about 150 ns | 1 to 1.5 V, 0.5 V of it perhaps pickup | 4.50 to 5.27 V |
+
+The capacitor in the simulation is 100 nF with 1 nH and 20 milliohm in
+series (assumed), from the supply pin to the ground pin. Circuit with
+it ([sim/pulse_from_driver_cap.svg](sim/pulse_from_driver_cap.svg),
+drawn by [tools/sim_fast_schematic.py](tools/sim_fast_schematic.py)
+with the argument "pulse-cap"):
+
+![Circuit of the joined simulation with the capacitor](journal/sim-pulse-from-driver-cap-circuit.png)
+
+Reading:
+
+1. Not predicted in the strict sense. The simulation has one value
+   nothing fixes, the clamp diodes' reverse recovery, and its answer
+   for the supply runs from "hundredths of a volt" to "absurd"
+   depending on it. Entry 207 predicted outright that a capacitor
+   across the pins would change nothing; that was wrong. Entry 208
+   withdrew it and listed a 30 ns row (3.75 to 6.13 V, about 50 MHz)
+   among four, with the remark that the rows showed a tendency, not
+   sizes.
+2. That one row, or one between 30 and 40 ns, does match the measured
+   burst on the supply: same size both ways, a frequency of 50 MHz
+   against about 40, a length of 75 to 95 ns against about 150. The
+   frequency is set by the 76 mm track against the capacitance at the
+   pins (100 pF assumed; the probe adds some 10 pF more), and the
+   length by the losses, for which the model has only a placeholder.
+   The same rows give 4.84 to 5.16 V with the capacitor: the cure is
+   reproduced, the remaining ripple is about a third of the measured
+   one (which includes about 0.1 V of pickup, entry 226).
+3. The same row fails on the ground. It needs the expander's ground
+   to go 9 to 10 V below the controller's; the scope saw 1 to 1.5 V
+   (against the I2C connector's ground, not the controller's pad, but
+   that cannot hide 8 V). The measured ground jump fits the rows with
+   little or no reverse recovery (+1.6 / -2.0 V), and those leave the
+   supply within 0.1 V.
+4. So no single setting gives both measurements. The simulation gets
+   the supply swing only by way of a ground pulse several times
+   larger than the real one. The pulse in the driver's loop is
+   probably about what the no-reverse-recovery case says, and
+   something the model leaves out carries it into the 76 mm supply
+   loop more strongly than conduction through the shared ground
+   branch does. Left out, and candidates: magnetic coupling between
+   tracks (the 76 mm runs over the driver; my rough estimate in entry
+   207 was tens of millivolts, for a 22 mm stretch only), and the
+   expander's own current when its outputs switch.
+5. What the simulation did get right before the measurement: that the
+   loop made by the 76 mm track and the chip rings at some tens of
+   megahertz, and that it can swing well beyond the rails from a
+   modest excitation. What it cannot tell is where the excitation
+   comes from.

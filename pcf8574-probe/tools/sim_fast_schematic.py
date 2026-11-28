@@ -1,6 +1,8 @@
 """Draw the circuit of the fast what-if simulation (sim/fast_whatif.cir) as sim/fast_whatif.svg.
 
 usage: sim_fast_schematic.py [pulse]       (run from the probe folder)
+With the argument "pulse-cap": the joined circuit below plus the 100 nF capacitor across the expander's
+supply pins, to sim/pulse_from_driver_cap.svg.
 Without argument: the what-if circuit with an assumed pulse, to sim/fast_whatif.svg.
 With "pulse": the joined circuit of sim_pulse.py (sim/pulse_from_driver.cir), in which the coils, the
 clamp diodes and the driver's switch produce the pulse, to sim/pulse_from_driver.svg.
@@ -11,7 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim_fast import LVAL, TRACKS
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JOINED = len(sys.argv) > 1 and sys.argv[1] == "pulse"
+CAP = len(sys.argv) > 1 and sys.argv[1] == "pulse-cap"   # the joined circuit with 100 nF across the expander
+JOINED = CAP or (len(sys.argv) > 1 and sys.argv[1] == "pulse")
 BX = 1320 if JOINED else 1220          # where the bulk capacitors are drawn
 out = []
 W = 'stroke="#2b2d33" stroke-width="2" fill="none"'
@@ -77,6 +80,11 @@ text(520, 232, "expander U3", "t"); text(520, 250, "100 pF, 5 kΩ", "s"); text(5
 text(520, 168, "supply pin", "s"); text(520, 322, "ground pin", "s")
 wire((520, 330), (520, 400)); ind_h(520, 760, 400, "LB2", above=False); dot(760, 400)
 ind_h(760, 1000, 400, "LB1", above=False); dot(1000, 400)
+if CAP:
+    # the capacitor fitted on 2026-11-27, directly from the supply pin to the ground pin
+    wire((520, 140), (625, 140), (625, 300)); wire((625, 322), (625, 372), (520, 372)); dot(520, 140); dot(520, 372)
+    out.append('<path stroke="#eb6834" stroke-width="3" fill="none" d="M603 300 H647 M603 322 H647"/>')
+    text(655, 308, "100 nF added", "v", "start"); text(655, 324, "(with 1 nH, 20 mΩ)", "s", "start")
 # the driver
 if not JOINED:
     source_v(1000, 200, 400, "driver U5:", "assumed pulse", arrow=True)
@@ -119,7 +127,8 @@ text(650, 640, "Every pin of the expander that a bus line reaches has 10 pF and 
 text(650, 660, "Each track is an inductance, estimated from its length and width; 150 Ω across each stands in for its losses. Coupling between tracks is not modelled.", "s")
 if JOINED:
     text(650, 680, "Each output also has 30 pF to the driver's ground (assumed). The coils are a constant current because the event is too short for it to change.", "s")
-    text(650, 710, "Circuit of the joined simulation (sim/pulse_from_driver.cir): the coils, clamp diodes and driver produce the pulse.", "t")
+    text(650, 710, "Circuit of the joined simulation (sim/pulse_from_driver.cir): the coils, clamp diodes and driver produce the pulse."
+         + (" Here with the 100 nF fitted across the expander (tools/sim_vs_scope.py)." if CAP else ""), "t")
 else:
     text(650, 690, "Circuit of the fast what-if simulation (sim/fast_whatif.cir). The pulse is assumed, not measured.", "t")
 
@@ -129,6 +138,6 @@ svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -20 %d %d" font-f
 %s
 </svg>
 ''' % (1610 if JOINED else 1510, 750 if JOINED else 730, 1610 if JOINED else 1510, 750 if JOINED else 730, "\n".join(out))
-name = "pulse_from_driver.svg" if JOINED else "fast_whatif.svg"
+name = "pulse_from_driver_cap.svg" if CAP else "pulse_from_driver.svg" if JOINED else "fast_whatif.svg"
 open(os.path.join(HERE, "sim", name), "w").write(svg)
 print("wrote sim/" + name)
