@@ -9201,3 +9201,8 @@ It stays worth trying because it is cheap, already on the list
 (summary, "whether the value or the place of the capacitor
 matters"), it is what UMW's datasheet asks for, and if it did stop
 the resets my model of the supply loop would be wrong.
+
+2026-11-28 22:53 — The user: JLCPCB will have fitted what is on the parts list, on
+both boards. So C6 is 1 µF on the bench board and on the machine's
+board, as far as the assembly goes; the open point at the end of the
+correction above is closed that way (not by measuring the part).
