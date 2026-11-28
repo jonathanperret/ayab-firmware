@@ -9175,3 +9175,29 @@ the ground side being short already.
 As a test it is close to capture D without cutting anything: if the
 wire alone stops the resets, the length of the 5 V route is what
 matters.
+
+### 2026-11-28 22:30 — Correction: C6 is 1 µF, not 100 nF; and would a larger C6 help
+
+The user asked whether increasing C6 could work. Looking up its
+present value I found entry 233 wrong: it says "U3 has 100 nF (C6)
+... the only larger capacitor on the 5 V rail is C1, 1 µF". The
+layout file has C6 as 1 µF in a 1206 package, and the assembly parts
+list (ayab-hardware, ayab_rs_jlcpcb_bom.csv) has "1uF 50V X7R" for C1,
+C4, C5 and C6; the 100 nF part is C2. The simulations have used 1 µF
+throughout. The summary repeated the error and is corrected. Not
+checked: what is actually soldered at C6 on the bench board.
+
+So the comparison in entry 233 changes: UMW asks for 10 µF at the
+supply pin; this board has 1 µF, 76 mm of track away.
+
+On the question, by my model: no. At the speed of the burst C6 is
+already a steady point, and what stands between it and the chip is
+the 76 mm of track (about 23 ohm at 40 MHz, against well under an
+ohm for C6 itself). Ten times the capacitance at the same place
+changes neither. A one-off run of the simulation with C6 at 10 µF
+was not made; the model cannot say otherwise by construction.
+
+It stays worth trying because it is cheap, already on the list
+(summary, "whether the value or the place of the capacitor
+matters"), it is what UMW's datasheet asks for, and if it did stop
+the resets my model of the supply loop would be wrong.
