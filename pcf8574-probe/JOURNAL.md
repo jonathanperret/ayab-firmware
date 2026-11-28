@@ -9434,3 +9434,13 @@ Reason to keep them: a different controller module with little or no
 capacitance of its own on 5 V. With the V2 on both boards, none.
 
 Nothing to do with the reset either way.
+
+2026-11-28 23:18 — Follow-up on C1 and C2. Both earlier Metro Mini revisions
+(Rev A with FT231X, Rev B with CP2104; same Adafruit repository) also
+have 10 µF on 5 V, 100 nF on AREF and two 100 nF at the
+microcontroller, so C1 and C2 are redundant with any Metro Mini. The
+user: they can stay if they add no cost. Checked on JLCPCB's part
+pages: C14663 (100 nF, C2) and C1848 (1 µF, C1 and C4 to C6) are both
+"Basic" parts, so neither carries the Extended part fee; they cost
+their own price only, cents per board. They stay; parts list
+unchanged.
