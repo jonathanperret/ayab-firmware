@@ -9079,3 +9079,30 @@ assumed. Two checks: with 100 nF across the pins the same loop should
 ring at about 1.6 MHz and well damped (not looked for in entry 231's
 pictures); and capture E across C6 says whether the ringing lives
 between C6 and the chip at all.
+
+### 2026-11-28 22:24 — Plan: one capture with the capacitor still on, before it comes off
+
+The user asked whether I think something kicks the supply loop
+without oscillating itself. I had assumed so. It is not shown: the
+second probe's ground wire picked up ringing at the same rate with
+tip and ground on one point (entry 229), and in the simulation the
+driver's own loop (9 V and ground tracks against the outputs'
+capacitance) rings at about 45 MHz, too close to the supply loop's
+estimated 51 MHz to tell them apart by frequency.
+
+Test, added to the plan at the user's request, as the first capture
+of the next session, before the 100 nF is removed:
+
+- Capture F: capacitor still fitted, channel 1 across pins 16 and 8
+  as usual, trigger from D12 (falling edge), baseline loop, samples
+  saved. One capture at the fast setting and one at 1 us/div.
+- With 100 nF at the pins the supply loop's own rate falls to about
+  1.6 MHz. If what remains of the ripple (4.50 to 5.27 V in entry
+  231) is slow, around 1.6 MHz, the loop was struck once and rang by
+  itself. If it is still at 40 to 55 MHz, the source oscillates and
+  the chip's supply was being driven by it.
+
+Order for the session, as it now stands: F (capacitor on); capacitor
+off; 0 (baseline); A (from rest); E (across C6); B (coils unplugged);
+C (probe control repeated); D (supply by a wire) only if the others
+leave it open.
