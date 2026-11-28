@@ -8552,3 +8552,14 @@ with the user; nothing run.
   quirks. Not checked: that this scope accepts such a dongle, and its
   network port for commands (5555 on other Rigol scopes, from
   memory).
+
+2026-11-28 11:18 — The user, after reading the walkthrough of
+yesterday's captures: it does sound like the supply swing was the
+cause of the reset. Agreed as the leading reading, with two things
+still unseparated. First, the capacitor at the pins may also have
+changed the chip's ground jump (entry 229), which has not been
+captured with the capacitor on; if the jump is unchanged while the
+resets are gone, the supply swing stands alone. Second, how a swing
+that stays above 3.4 V resets the chip is not known. The direct test
+of entry 221 (a dip of chosen depth on U3's supply alone, nothing
+else switching) would show the first without the coils.
