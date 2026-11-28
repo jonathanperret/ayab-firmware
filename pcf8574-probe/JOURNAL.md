@@ -9412,3 +9412,25 @@ Not re-derived on G: the ground-return lengths of entries 194 and
 2026-11-28 23:12 — The user: both Metro Minis are the same, V2. So the schematic
 read in the note on C1 and C2 applies to the bench board's module as
 well as the machine's; the open point there is closed.
+
+### 2026-11-28 23:14 — Note: C1 and C2 could be left off the parts list
+
+The user: so C1 and C2 could be omitted from the BOM. Checked on the
+revision G layout: both are between the board's single 5 V net and
+ground. That net is the one the Metro Mini's 5 V pin feeds, and it
+serves the sensor connectors, the lights, the buzzer's resistor, the
+pull-ups and the two expanders. The Metro Mini V2 has 10 µF on that
+same net at its pin (and its own 100 nF at the microcontroller), so
+with that module C1 (1 µF) and C2 (100 nF) can be left off without
+loss. Nothing on the board is closer to them than to the module
+except the controller itself.
+
+What it saves: C2 is the only 100 nF part on the board, so one line
+of the parts list goes; C1 is one placement fewer of a part still
+needed for C4, C5 and C6. A matter of cents. The parts list's
+"minimal" variant (S1, Q1, R1, R4 left out) does not omit them today.
+
+Reason to keep them: a different controller module with little or no
+capacitance of its own on 5 V. With the V2 on both boards, none.
+
+Nothing to do with the reset either way.
