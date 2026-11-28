@@ -9206,3 +9206,36 @@ the resets my model of the supply loop would be wrong.
 both boards. So C6 is 1 µF on the bench board and on the machine's
 board, as far as the assembly goes; the open point at the end of the
 correction above is closed that way (not by measuring the part).
+
+### 2026-11-28 22:55 — Note: why the other expander does not reset; a capture on U2 proposed
+
+The user is still wondering why the expander at 0x20 (U2) never
+resets. Nothing measured answers it. The supply across U2 has never
+been captured, on either scope.
+
+What is known to differ (layout, entries 182, 194, 195): U2's 5 V
+path from its capacitor C5 is 39 mm and runs under the chip, U3's is
+76 mm and passes over its driver; U2's driver returns its ground
+straight to the ground bus (about 150 mm), U3's goes past the
+controller's ground point (about 200 mm); U3 has one address pin at
+5 V, fed through the same via as its supply pin, U2 has all three at
+ground. And they are two individual chips.
+
+Two readings, which predict different things:
+
+- Position: U2's supply loop is half as long and away from its
+  driver, so the same switching makes a smaller burst across U2.
+  Predicts: the supply across U2 swings clearly less than across U3
+  for the same pattern.
+- Chip: the burst is about the same on both and U3's chip is simply
+  the more sensitive one. Predicts: the same swing on U2, with no
+  reset. That would also mean the burst alone does not decide.
+
+Proposed capture G: the same measurement on U2, pins 16 and 8, with
+the six-coil pattern on 0x20 (reset_loop.py is fixed on 0x21 and
+would get an address argument). Needs two stubs on U2 like those on
+U3: pins 16 and 8 are at opposite corners of the package, too far
+apart for tip and spring. Offered to the user, not yet in the plan.
+
+The other way to separate the two readings is to swap the two chips,
+which is more work and risk than a capture.
