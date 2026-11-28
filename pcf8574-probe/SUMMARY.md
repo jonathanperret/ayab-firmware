@@ -1,6 +1,6 @@
 # PCF8574 expander resets: findings and status
 
-Last updated: 2026-11-27. The full record, run by run, is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
+Last updated: 2026-11-28. The full record, run by run, is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
 
 ## The problem
 
@@ -11,8 +11,8 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 - **The trigger is established** and reproduces every time on two boards, with the machine's solenoids and with a set of seven on the bench (entries 127, 145, 167).
 - **A firmware workaround exists:** writing single bytes never produces the trigger.
 - **How the event reaches the expander:** most likely through its supply pins. A 100 nF capacitor directly across them stops every reset sequence tried, on the bench board (2026-11-27, entries 231, 232). Still to do: the machine's board, and a longer run.
-- **The faster oscilloscope has arrived** and shows a real burst on the expander's supply at the time of the resets, too shallow by the datasheet to explain them (see below).
-- **Next steps are hardware and scope captures;** the capacitors and diodes are still awaited.
+- **The faster oscilloscope has arrived** and shows a real burst on the expander's supply at the time of the resets. Its dips stay well above the reset voltage listed in the datasheet, and its peaks exceed the part's absolute maximum supply voltage (see below).
+- **Next steps are hardware and scope captures;** the diodes are still awaited.
 
 ## What is established
 
@@ -62,13 +62,15 @@ Measurements so far cannot decide these. The oscilloscope used (20 MHz, 16 milli
 
 The Rigol DHO814 (100 MHz, 1.25 GSa/s) is in use, driven over USB from the Raspberry Pi with `tools/dho.py`. Probe with its ground spring across wires soldered to pins 16 and 8 of the 0x21 expander, while the six-coil sequence resets it every time (entries 225 to 229).
 
-- **The supply across the expander really moves.** A burst about 150 ns long, ringing at about 40 MHz, takes it from its resting 4.88 V down to about 3.5 V and up to about 6.4 V.
+- **The supply across the expander really moves.** A burst about 150 ns long, ringing at about 40 MHz, takes it from its resting 4.88 V down to about 3.5 V and up to 6.2 to 6.7 V.
 - **It is not probe pickup.** With tip and spring on the same wire the probe shows at most 0.1 V.
-- **It does not come near the datasheet's reset level.** In about 500 consecutive trials that all reset, the supply did not cross 3.0 V; the chip's reset level is 1 V typical, 2.4 V at most. A dip of a few nanoseconds would escape this scope.
+- **Its dips stay above the reset voltage listed in the datasheet.** In about 500 consecutive trials that all reset, the supply did not cross 3.0 V; the UMW datasheet lists a power-on reset voltage of 1 V typical, 2.4 V at most. That row has no conditions: the datasheet says nothing about fast or short dips and does not promise that the chip keeps its state above 2.4 V, so the comparison holds for a slow supply only (journal note of 2026-11-28). A dip of a few nanoseconds would also escape this scope.
+- **Its peaks exceed the part's absolute maximum.** The UMW datasheet gives 6 V as the absolute maximum supply voltage; the peaks of 6.2 to 6.7 V are above it for about 10 ns at a time, at every reset. With the capacitor below fitted the peak is 5.27 V.
 - **The burst is at the reset.** It belongs to the switch-on, starts about 60 ns before the chip lets go of its outputs, and the switch-off 95 µs earlier leaves only a small mark (entry 228).
 - **The expander's ground jumps against the rest of the board at the same instant:** 1 to 1.5 V in each direction against the I2C connector's ground, about three times what that probe's ground wire picks up by itself (entry 229). Seen from the chip, the bus lines move by that much.
 - **A 100 nF ceramic capacitor soldered across pins 16 and 8 of the expander stops the resets** of the six-coil sequence: 0 in 7400 trials, against 100 in 100 before (entry 231; the 9 V supply confirmed on throughout by the user, who could hear the solenoids). The swing of the supply across the chip drops from 3.5-6.7 V to 4.5-5.3 V. The harder sequences and the whole threshold table then gave no reset either: 1700 trials, covering every case that used to reset (entry 232).
-- **So the supply across the chip is the likely way in,** although without the capacitor it never came near the datasheet's reset level as far as this scope can see. Whether the ground jump is unchanged by the capacitor, which would clear it, is not measured yet.
+- **So the supply across the chip is the likely way in.** How it resets the chip is open: a fast dip to 3.5 V, which the datasheet does not rule out as a cause; the swing above the 6 V absolute maximum; or a dip narrower and deeper than this scope shows. Whether the ground jump is unchanged by the capacitor, which would clear it, is not measured yet.
+- **Limit of these captures:** they were kept as screen pictures with the scope's own minimum and maximum readings; no sample data was downloaded, so they cannot be re-analysed. Samples are to be saved with every capture from now on. The scope will probably be on the network next time, not on the Pi's USB.
 
 ## Ideas raised and withdrawn
 
@@ -81,11 +83,11 @@ The Rigol DHO814 (100 MHz, 1.25 GSa/s) is in use, driven over USB from the Raspb
 
 In order, each followed by a rerun of the threshold table, which takes about a minute:
 
-1. (First at the next bench session; procedure in entry 216.) A ceramic capacitor directly between pins 16 and 8 of the 0x21 expander. Tests the supply-collapse idea; would also be a one-part fix. The simulations predict no effect unless the clamp diodes' reverse recovery ends abruptly (entries 207, 208, 211), so the outcome says which it is.
+1. (Done on 2026-11-27 with 100 nF: no reset since, entries 231, 232. Still to do: the machine's board, a longer run, and the ground jump captured with the capacitor on.) A ceramic capacitor directly between pins 16 and 8 of the 0x21 expander. Tests the supply-collapse idea; would also be a one-part fix. The simulations predict no effect unless the clamp diodes' reverse recovery ends abruptly (entries 207, 208, 211), so the outcome says which it is.
 2. A wire from the driver's ground pin straight to the ground pad by the supply jack, twisted with one from its clamp pin to the 9 V pad. Tests the ground-return idea.
 3. Schottky diodes across the coils. Tests whether the driver's own clamp diodes are the source.
 4. Coil current measured with a current-sense amplifier in the coils' common supply wire: replaces the calculated currents with measured ones and settles the inductance. Hold five coils on throughout and pulse a sixth, so the amplifier works inside its specified range (entry 203).
-5. With the faster oscilloscope and short probe grounds: the expander's supply pin, its ground against the controller's, and a port pin, in the microsecond around a reset.
+5. (Partly done on 2026-11-27, entries 225 to 230; a port pin measured at the chip and the data pin remain.) With the faster oscilloscope and short probe grounds: the expander's supply pin, its ground against the controller's, and a port pin, in the microsecond around a reset.
 6. Tell a real disturbance on the expander's supply pin from pickup in the probe leads. Three coils are switched off, then back on after a gap; the run repeats this for seven gaps from 0.2 to 3.2 ms while the scope watches the supply pin. With three coils the short gaps (large coil current) never reset and the middle gaps (small current) always do (entry 188). Pickup should shrink as the current shrinks; if the burst is instead largest at the gaps that reset, it is real and tied to the reset (entry 191).
 7. Re-measure, after a fixed rest, the earlier observation that coils left off make a reset less likely.
 8. Compare reset rates with the expander in its high-speed mode, where its bus input filters are at their fast setting (entry 210). Needs no parts; firmware and script are ready. More resets in that mode would implicate the bus inputs.
