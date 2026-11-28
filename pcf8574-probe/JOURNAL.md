@@ -8590,3 +8590,52 @@ supply voltage 6 V, pin voltage -0.5 to 6 V. The measured peaks of
 the UMW part's absolute maximum, for some 10 ns at a time, at every
 reset. I had not compared the two before. With the capacitor the peak
 is 5.27 V.
+
+2026-11-28 11:38 — How the UMW parts came to be on these boards.
+Asked by the user; read from the transcripts of the earlier sessions
+in the ayab-hardware project (bill of materials work of 2026-10-26)
+and from that repository's `bom-update` branch. Nothing run on the
+bench.
+
+The UMW expander was chosen for availability and package fit. Its
+datasheet was not compared with TI's before the boards were ordered.
+Three steps, all on 2026-10-26:
+
+1. 16:23, as the alternate in the main bill of materials. The
+   existing alternate (NXP PCF8574T) was obsolete. The assistant
+   proposed UMW's PCF8574DWR as "a straight copy of the same TI part
+   in the same 16-pin wide SOIC, like the UMW ULN2803A", and said in
+   the same message: "I haven't checked its datasheet against the TI
+   one". The user answered that the UMW part is a drop-in
+   replacement. It went in as the alternate, TI remaining the main
+   part.
+2. 17:53, the LCSC column. TI's part was on backorder at LCSC
+   (C2652271); UMW's was in stock (C22396383, 1313 pieces). The
+   assistant proposed the UMW number, on the reasoning "put the
+   number that has stock".
+3. 18:27, the bill of materials for JLCPCB assembly. The user had
+   asked for one that works for JLCPCB, substituting Western brands
+   "as long as the component values and footprints are respected",
+   with "the best (stocked, cheap) compatible parts from LCSC". The
+   assistant picked C22396383 for U2 and U3, "checked for value,
+   rating, package and JLC stock". The boards were built from that
+   file (ayab_rs_jlcpcb_bom.csv on `bom-update`).
+
+The UMW driver (ULN2803A, C845537) was chosen the same way, earlier
+the same day: TI's and Toshiba's 18-pin surface-mount versions are
+obsolete, UMW's was stocked at DigiKey, and the TAEJIN alternative
+carried an 89 dollar shipping fee. The assistant described it as "a
+generic copy of the original Darlington part, so it behaves
+identically to what has always been fitted". That was assumed, not
+checked.
+
+The first look at the UMW expander's datasheet came on 2026-11-16,
+after the boards had arrived, when the user asked whether the 1 kΩ
+pull-up arrays suit it. That question was about output current; the
+datasheet's recommendation of a 10 µF capacitor at the supply pin
+(entry 233) and its 6 V absolute maximum did not come up.
+
+What this adds to the investigation: neither UMW part was ever shown
+to behave like the TI part it replaces. "Why the UMW parts and
+reportedly not the TI ones" stays open, with no evidence so far on
+either side beyond the two datasheets.
