@@ -8584,3 +8584,9 @@ So "resets although the dip stays above the datasheet's level" holds
 as a comparison with a slow supply. For a 40 MHz swing the UMW
 datasheet promises nothing, and nothing in it covers a supply taken
 above 5.5 V (its stated maximum operating voltage; 6.7 V was seen).
+Also read while there, UMW section 6, absolute maximum ratings:
+supply voltage 6 V, pin voltage -0.5 to 6 V. The measured peaks of
+6.2 to 6.7 V across the chip (entries 225 to 230) are therefore above
+the UMW part's absolute maximum, for some 10 ns at a time, at every
+reset. I had not compared the two before. With the capacitor the peak
+is 5.27 V.
