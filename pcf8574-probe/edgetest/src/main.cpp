@@ -71,6 +71,19 @@
 // write is a quick succession of port states one byte time apart. At the
 // Wire library's default 100 kHz, one byte and its acknowledge take 90 us.
 //
+// Automatic loop at start-up
+//   From start-up until the first character arrives on the serial line, the
+//   sketch runs the hardest known sequence by itself, about 25 times a
+//   second: all seven coils of 0x21 on for 5 ms, then one two-byte write
+//   [00][7F], read-back, 30 ms rest (the same as "t 21 7F 00 1 0 5000 N 30").
+//   After each trial the lights show its outcome: the yellow light (D6) and
+//   the controller's own light (D13) for a reset, the green light (D5) for
+//   none. Every 100 trials one line is printed: "AUTO resets R of 100".
+//   Any character received stops the loop until the next start-up, switches
+//   everything off, and the commands below then work as before. A script
+//   should therefore send its first command within 4 s of the READY line,
+//   or be prepared to skip an AUTO line.
+//
 // Trigger output for an oscilloscope: pin D12
 //   During every trial of the t command, D12 goes high just before the write
 //   that switches the pattern on from rest (step 4) and low again just
@@ -247,10 +260,18 @@ static uint16_t vccMv() {
   return 1125300L / ADC;
 }
 
+// The lights used by the automatic loop: the board's green (D5) and yellow
+// (D6) ones, and the controller's own (D13).
+static const uint8_t LED_GREEN = _BV(PD5), LED_YELLOW = _BV(PD6); // D5, D6
+static const uint8_t LED_BOARD = _BV(PB5);                        // D13
+
 // Switches everything off, then opens the serial port and prints READY.
 void setup() {
   // D12 (port B bit 4): trigger output for the oscilloscope, low at rest.
   DDRB |= _BV(PB4);
+  // The three lights used by the automatic loop, off at rest.
+  DDRD |= LED_GREEN | LED_YELLOW;
+  DDRB |= LED_BOARD;
   // ADC on, clock prescaler 128 (125 kHz ADC clock from the 16 MHz crystal).
   ADCSRA = _BV(ADEN) | 7;
   Wire.begin();
@@ -274,7 +295,115 @@ void setup() {
   Serial.println();
 }
 
-// Collects characters into a line and executes the line when it ends.
+// Runs one trial (steps 3 to 7 of the t command, described at the top of the
+// file and in the comments below) on the expander at address addr.
+//   pat, off, mode, gap, onUs, cool, back: as the fields of the t command.
+// Returns a set of bits: 1 = the port read FF although something else was
+// written (a reset), 2 = any other wrong read-back, 4 = the trial did not
+// start from a clean all-off state.
+static uint8_t trial(uint8_t addr, uint8_t pat, uint8_t off, uint8_t mode,
+                     uint32_t gap, uint32_t onUs, uint16_t cool,
+                     uint8_t back) {
+  uint8_t r = 0;
+  // Step 3: make sure the trial starts with everything off. If the
+  // port does not read 00, count the trial as dirty, write 00 and
+  // rest; if it still does not read 00, write 00 and rest once more.
+  if (rd1(addr) != 0) {
+    r |= 4;
+    wr1(addr, 0);
+    delay(cool);
+    if (rd1(addr) != 0) {
+      wr1(addr, 0);
+      delay(cool);
+    }
+  }
+  // Step 4: switch the pattern on and leave it on for onUs.
+  PORTB |= _BV(PB4); // trigger output high: switch-on from rest follows
+  wr1(addr, pat);
+  waitUs(onUs);
+  // Step 5: the switching event. "expect" is what the port should
+  // read afterwards.
+  uint8_t expect = pat;
+  PORTB &= (uint8_t)~_BV(PB4); // trigger output low: the event follows
+  if (mode == 0) {
+    // Off, and stay off.
+    wr1(addr, off);
+    expect = off;
+  } else if (mode == 1) {
+    // Off and back on within one transaction.
+    wr2(addr, off, pat);
+  } else if (mode == 2) {
+    // Off, wait, on again (pattern "back"), as two transactions.
+    wr1(addr, off);
+    waitUs(gap);
+    wr1(addr, back);
+    expect = back;
+  } else if (mode == 4) {
+    // Off, intermediate stage "back", full pattern, in one
+    // transaction.
+    wr3(addr, off, back, pat);
+  } else if (mode == 5 || mode == 6) {
+    // As mode 1, bit-banged; mode 6 in high-speed mode.
+    const uint8_t bytes[2] = {off, pat};
+    bbWrite(addr, bytes, 2, mode == 6);
+  } else if (mode == 7 || mode == 8) {
+    // As mode 4, bit-banged; mode 8 in high-speed mode.
+    const uint8_t bytes[3] = {off, back, pat};
+    bbWrite(addr, bytes, 3, mode == 8);
+  } else {
+    // Mode 3 (and any other number): switch off, one solenoid per
+    // write starting from bit 0, each solenoid that is on in the
+    // pattern and off in the "off" byte, waiting "gap" after each
+    // write.
+    uint8_t cur = pat;
+    for (uint8_t b = 0; b < 8; b++) {
+      uint8_t m = _BV(b);
+      if ((pat & m) && !(off & m)) {
+        cur &= ~m;
+        wr1(addr, cur);
+        waitUs(gap);
+      }
+    }
+    expect = cur;
+  }
+  // Step 6: 2 ms after the event, read the port and classify the
+  // result. FF where something else was expected counts as a reset;
+  // any other difference counts as "other".
+  delay(2);
+  uint8_t got = rd1(addr);
+  if (got != expect) {
+    if (got == 0xFF)
+      r |= 1;
+    else
+      r |= 2;
+  }
+  // Step 7: everything off, and rest before the next trial.
+  wr1(addr, 0);
+  delay(cool);
+  return r;
+}
+
+// Automatic loop: from start-up until the first character arrives on the
+// serial line, the sketch runs trials by itself (see the top of the file).
+static bool autoRun = true;
+
+// Shows the outcome of the last automatic trial on the lights: yellow and
+// the controller's own light for a reset, green for none; all off if show
+// is false.
+static void lights(bool show, bool wasReset) {
+  PORTD &= (uint8_t)~(LED_GREEN | LED_YELLOW);
+  PORTB &= (uint8_t)~LED_BOARD;
+  if (!show)
+    return;
+  if (wasReset) {
+    PORTD |= LED_YELLOW;
+    PORTB |= LED_BOARD;
+  } else
+    PORTD |= LED_GREEN;
+}
+
+// Collects characters into a line and executes the line when it ends;
+// until the first character arrives, runs the automatic loop.
 void loop() {
   static char buf[64];  // the command line being received
   static uint8_t n = 0; // number of characters in buf so far
@@ -282,6 +411,13 @@ void loop() {
     // Gather characters until a line end (CR or LF). Characters beyond 63
     // are dropped. Empty lines are ignored.
     char c = Serial.read();
+    if (autoRun) {
+      // Anything received ends the automatic loop for good (until the next
+      // start-up): everything off, lights off.
+      autoRun = false;
+      wr1(0x21, 0);
+      lights(false, false);
+    }
     if (c != '\n' && c != '\r') {
       if (n < sizeof(buf) - 1)
         buf[n++] = c;
@@ -334,81 +470,13 @@ void loop() {
       wnak = 0;
       wr1(other, 0);
       for (uint16_t i = 0; i < N; i++) {
-        // Step 3: make sure the trial starts with everything off. If the
-        // port does not read 00, count the trial as dirty, write 00 and
-        // rest; if it still does not read 00, write 00 and rest once more.
-        if (rd1(addr) != 0) {
+        uint8_t r = trial(addr, pat, off, mode, gap, onUs, cool, back);
+        if (r & 1)
+          resets++;
+        if (r & 2)
+          wrong++;
+        if (r & 4)
           dirty++;
-          wr1(addr, 0);
-          delay(cool);
-          if (rd1(addr) != 0) {
-            wr1(addr, 0);
-            delay(cool);
-          }
-        }
-        // Step 4: switch the pattern on and leave it on for onUs.
-        PORTB |= _BV(PB4); // trigger output high: switch-on from rest follows
-        wr1(addr, pat);
-        waitUs(onUs);
-        // Step 5: the switching event. "expect" is what the port should
-        // read afterwards.
-        uint8_t expect = pat;
-        PORTB &= (uint8_t)~_BV(PB4); // trigger output low: the event follows
-        if (mode == 0) {
-          // Off, and stay off.
-          wr1(addr, off);
-          expect = off;
-        } else if (mode == 1) {
-          // Off and back on within one transaction.
-          wr2(addr, off, pat);
-        } else if (mode == 2) {
-          // Off, wait, on again (pattern "back"), as two transactions.
-          wr1(addr, off);
-          waitUs(gap);
-          wr1(addr, back);
-          expect = back;
-        } else if (mode == 4) {
-          // Off, intermediate stage "back", full pattern, in one
-          // transaction.
-          wr3(addr, off, back, pat);
-        } else if (mode == 5 || mode == 6) {
-          // As mode 1, bit-banged; mode 6 in high-speed mode.
-          const uint8_t bytes[2] = {off, pat};
-          bbWrite(addr, bytes, 2, mode == 6);
-        } else if (mode == 7 || mode == 8) {
-          // As mode 4, bit-banged; mode 8 in high-speed mode.
-          const uint8_t bytes[3] = {off, back, pat};
-          bbWrite(addr, bytes, 3, mode == 8);
-        } else {
-          // Mode 3 (and any other number): switch off, one solenoid per
-          // write starting from bit 0, each solenoid that is on in the
-          // pattern and off in the "off" byte, waiting "gap" after each
-          // write.
-          uint8_t cur = pat;
-          for (uint8_t b = 0; b < 8; b++) {
-            uint8_t m = _BV(b);
-            if ((pat & m) && !(off & m)) {
-              cur &= ~m;
-              wr1(addr, cur);
-              waitUs(gap);
-            }
-          }
-          expect = cur;
-        }
-        // Step 6: 2 ms after the event, read the port and classify the
-        // result. FF where something else was expected counts as a reset;
-        // any other difference counts as "other".
-        delay(2);
-        uint8_t got = rd1(addr);
-        if (got != expect) {
-          if (got == 0xFF)
-            resets++;
-          else
-            wrong++;
-        }
-        // Step 7: everything off, and rest before the next trial.
-        wr1(addr, 0);
-        delay(cool);
       }
       // Step 8: report the totals.
       Serial.print(F("OK t resets "));
@@ -426,5 +494,21 @@ void loop() {
       Serial.println();
     } else
       Serial.println(F("ERR unknown command"));
+  }
+  if (autoRun) {
+    // One automatic trial: all seven coils of 0x21 on for 5 ms, then one
+    // two-byte write [00][7F] (off and back on about 90 us later), 30 ms
+    // rest. Every 100 trials, one line with the number of resets.
+    static uint8_t count = 0, autoResets = 0;
+    bool wasReset = trial(0x21, 0x7F, 0x00, 1, 0, 5000, 30, 0x7F) & 1;
+    lights(true, wasReset);
+    if (wasReset)
+      autoResets++;
+    if (++count == 100) {
+      Serial.print(F("AUTO resets "));
+      Serial.print(autoResets);
+      Serial.println(F(" of 100"));
+      count = autoResets = 0;
+    }
   }
 }

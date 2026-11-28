@@ -9306,3 +9306,38 @@ scope for a single shot, the user holds the probe, the capture fires
 within a trial or two (under a second), and the probe can come off
 at once; the scope is stopped and the samples are read out
 afterwards.
+
+### 2026-11-28 23:04 — edgetest runs the reset loop by itself from start-up
+
+*Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (builds, 7434 bytes of program; NOT flashed and not run: no controller is connected to this computer today).*
+
+The user asked for the test firmware to run the reset loop by default
+at start-up, so that things can be tried at the bench without me
+driving it.
+
+What it now does: from start-up until the first character arrives on
+the serial line, it repeats the hardest known sequence on 0x21, about
+25 times a second: all seven coils on for 5 ms, one two-byte write
+[00][7F], read-back, 30 ms rest (the same as the command
+"t 21 7F 00 1 0 5000 N 30"). After each trial the lights show its
+outcome: the board's yellow light (D6) and the controller's own
+(D13) for a reset, the board's green light (D5) for none. Every 100
+trials it prints "AUTO resets R of 100". The trigger output on D12
+works as in commanded trials.
+
+Any character received stops the loop until the next start-up and
+switches everything off; the commands then work as before, so the
+scripts are unaffected as long as they send their first command
+within 4 s of the READY line (they do; otherwise an AUTO line could
+be taken for a reply).
+
+Inside, the body of one trial was moved out of the t command into a
+function used by both; the t command should behave as before. That
+is to be checked on the board at flashing: one "threshold"-style
+command compared with an earlier result, and the lights against the
+printed counts. Not known to me: that the board's two lights light
+on a high level (taken from the knitting firmware, which writes HIGH
+for "on").
+
+Consequence to keep in mind: with this firmware the coils start
+clicking as soon as the controller has power and 9 V is on.
