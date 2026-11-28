@@ -8810,3 +8810,54 @@ Reading:
    megahertz, and that it can swing well beyond the rails from a
    modest excitation. What it cannot tell is where the excitation
    comes from.
+
+### 2026-11-28 15:03 — Note: candidates for what disturbs the 5 V across U3, if the disturbance is real
+
+The user asked what the candidates are for the 5 V disturbance, "if
+it exists". My answer, none of it tested.
+
+Is it real? For: the control with tip and spring on the same wire
+showed at most 0.1 V (entry 226), and 100 nF across the pins brought
+the reading from 3.5-6.7 V to 4.50-5.27 V (entry 231), which a
+capacitor could not do to something picked up in the probe. Against:
+no samples, only screen pictures; and the control was not repeated
+with the tip and spring a pin-row apart on one conductor, which is
+the loop the real measurement had. So: very probably real at the
+pins, its exact size less sure.
+
+What all candidates share: the 76 mm track from C6 to pin 16, the
+chip's capacitance and the 10 mm back to C6 form a loop that rings at
+about 40 MHz when kicked. The question is what kicks it at switch-on.
+
+1. Capacitive coupling from the driver's outputs. At switch-on, four
+   to six outputs fall by about 9 V in some tens of nanoseconds, and
+   the 76 mm track passes over the driver. A few picofarads from them
+   to the track, against about 100 pF at the chip, would give a step
+   of a few tenths of a volt to a volt, which the ringing then
+   doubles. Counts outputs that actually swing, so it fits "outputs
+   with no coil do not count" and "from rest never" only if an output
+   at rest swings as much; it does (9 V to 0.7 V), so this candidate
+   has trouble with "from rest never". Not in the simulation.
+2. Magnetic coupling from the current pulse in the driver's 9 V and
+   ground loop into the 76 mm loop. Needs the coils' current to be
+   flowing (fits "from rest never" and "coil-less outputs do not
+   count"). My rough figure in entry 207 was tens of millivolts for
+   one 22 mm stretch; the track over the driver itself was not
+   estimated. Not in the simulation.
+3. Conduction through the ground branch the driver and C6 share: the
+   simulation's mechanism. Gives the measured supply swing only with
+   a ground jump six times the measured one (entry 234), so probably
+   not the main path.
+4. The expander's own current as its outputs switch on, drawn through
+   the 76 mm track. A few milliamperes in a few nanoseconds through
+   90 nH is about 0.1 V; and it would happen from rest too. Small.
+5. Charge injected into the chip through its port pins (wired
+   straight to the driver's inputs) and out through its supply pin.
+   The second probe saw pin 12 move before the reset, but against a
+   distant ground (entries 228, 229), so this is not established.
+
+Tests that would separate them: the same capture from rest (outputs
+swing, no coil current: candidate 1 predicts the burst is still
+there, candidate 2 that it is gone); the same with coil-less outputs
+only; and the 5 V taken to pin 16 by a wire away from the driver
+instead of the 76 mm track.
