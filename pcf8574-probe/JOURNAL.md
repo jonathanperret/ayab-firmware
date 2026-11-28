@@ -8563,3 +8563,24 @@ resets are gone, the supply swing stands alone. Second, how a swing
 that stays above 3.4 V resets the chip is not known. The direct test
 of entry 221 (a dip of chosen depth on U3's supply alone, nothing
 else switching) would show the first without the coils.
+
+2026-11-28 11:20 — Asked by the user whether the datasheet
+actually says the chip only resets below 2.4 V. Checked in both
+files with pdftotext. It does not say that; I had overstated it.
+
+- UMW ([datasheets/umw-pcf8574.pdf](datasheets/umw-pcf8574.pdf),
+  section 9): one row, "Power-on reset voltage, VPOR", at 5 V:
+  typical 1 V, maximum 2.4 V. No conditions, no note, nothing about
+  how fast or how short a dip may be, and no promise that the chip
+  keeps its state above that level.
+- TI ([datasheets/ti-pcf8574.pdf](datasheets/ti-pcf8574.pdf)): the
+  same row (1.3 V typical, 2.4 V maximum) with the note that the
+  reset circuit resets the bus logic "with VCC < VPOR"; and, in
+  section 10.1, trip points of 0.77 to 1.14 V falling and a glitch
+  down to 1.2 V for 1 µs that causes no disruption. That last line is
+  the only statement in either file about short dips, and it is TI's.
+
+So "resets although the dip stays above the datasheet's level" holds
+as a comparison with a slow supply. For a 40 MHz swing the UMW
+datasheet promises nothing, and nothing in it covers a supply taken
+above 5.5 V (its stated maximum operating voltage; 6.7 V was seen).
