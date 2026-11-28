@@ -8524,3 +8524,31 @@ consequence is a larger inrush when plugging in, which most hosts
 tolerate; and ceramic 10 µF parts lose a third or more of their
 value at 5 V. Since 100 nF at the pins was enough, there is no need
 to go there.
+
+2026-11-28 10:33 — Three notes from a review of yesterday's captures
+with the user; nothing run.
+
+- **Screen pictures, not samples.** Every DHO814 capture of entries
+  225 to 231 was kept as a picture of the screen plus the scope's own
+  minimum and maximum readings. No sample data was downloaded. There
+  was no technical reason: dho.py was written at first contact with
+  only commands, queries and the screen picture, and I never went
+  back to add the download while the session was running. Cost: the
+  captures cannot be overlaid or re-analysed, the readings are
+  coarser than the scope's 12 bits, and each single capture was
+  overwritten by the next. From the next capture on, the samples are
+  to be saved alongside each picture; the download command
+  (`:WAV:DATA?`) is standard for this family but has not been tried
+  on this unit.
+- **Why answers are read 4096 bytes at a time.** Found by trial, not
+  diagnosed. The one clue: the 24564 bytes returned by a large read
+  are exactly 6 × 4096 less the 12-byte header of the USB instrument
+  protocol, so the trouble is at a boundary between pieces of the
+  scope's answer. Whether the scope's firmware or the Pi's driver is
+  at fault is not known; the USB traffic was not looked at.
+- **Plan of the user:** next time the scope will probably be on the
+  network through a TP-Link Wi-Fi dongle. It could then be reached
+  from the Mac directly, without the Pi's USB driver and its two
+  quirks. Not checked: that this scope accepts such a dongle, and its
+  network port for commands (5555 on other Rigol scopes, from
+  memory).
