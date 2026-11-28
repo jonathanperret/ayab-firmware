@@ -9079,36 +9079,3 @@ assumed. Two checks: with 100 nF across the pins the same loop should
 ring at about 1.6 MHz and well damped (not looked for in entry 231's
 pictures); and capture E across C6 says whether the ringing lives
 between C6 and the chip at all.
-
-### 2026-11-28 19:28 — Note: larger capacitors in the same package are not worse at high frequencies
-
-The user asked why, for a given package, larger capacitors are less
-effective at high frequencies. My answer (general knowledge, nothing
-measured here): they are not; they are about equal there. A real
-capacitor is its capacitance in series with a small inductance set
-mostly by the package and how it is mounted (about 0.5 to 1 nH for a
-0603 with its pads and vias) and a small resistance. Below the
-frequency where the two cancel, the capacitance decides the impedance
-and a larger value is better; above it the inductance decides, and
-that is the same for the same package. With 1 nH: 100 nF turns over
-at 16 MHz, 10 uF at 1.6 MHz, and at 40 MHz both are about 0.25 ohm.
-This is what entry 233 meant by "a 10 uF ceramic is no better than a
-100 nF one at 40 MHz": no better, not worse.
-
-Where the belief comes from: larger values used to come in larger
-packages or as leaded or electrolytic parts, with more inductance;
-the turnover frequency is lower for a larger value, which reads as
-"stops working earlier"; and two different values side by side can
-resonate against each other and make a peak in between.
-
-### 2026-11-28 22:16 — Note: above its turnover a capacitor is an inductor, not a short
-
-The user: so beyond some frequency any 0603 capacitor is a short? No,
-the other way round. Its impedance is lowest at the turnover (there
-only its resistance is left, some 10 to 50 milliohm) and rises again
-above it, as that of the inductance: with 1 nH, 0.25 ohm at 40 MHz,
-0.6 ohm at 100 MHz, 6 ohm at 1 GHz. Beyond the turnover of the
-largest value all 0603 parts are the same small inductor. Whether
-that counts as a short depends on what it stands against: at 40 MHz
-the 90 nH of the 76 mm track is about 23 ohm, a hundred times the
-capacitor at the pins.
