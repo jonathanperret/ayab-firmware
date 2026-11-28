@@ -8978,3 +8978,23 @@ loop) is withdrawn.
 
 Control C is reduced to repeating entry 226 as it was done, once, for
 the sake of having samples of it; no change to the wires.
+
+### 2026-11-28 15:28 — Correction from the user: how the stubs and the probe sit
+
+The previous note has the geometry wrong again. The user: the stub on
+pin 8 and the stub on pin 16 both reach to the top of the chip, and
+that is where the probe's tip and ground spring are placed for the
+measurement. For the control of entry 226, the ground spring had to
+be bent a little so that both it and the tip fitted on the pin 8 wire.
+
+So the control's loop was not identical to the measurement's: same
+probe, same place, spring bent to bring the two contacts onto one
+wire, hence a slightly smaller loop. A longer pin 8 wire would allow
+the control with the spring unbent.
+
+My view: worth doing only if it is easy. The control read at most
+0.1 V against a burst of 1.2 to 1.8 V either way; pickup grows with
+the loop's area, and unbending the spring cannot change that area
+tenfold. The capacitor result (entry 231) says the same independently.
+If the pin 8 stub is redone anyway, a few millimetres more on it
+settles the point.
