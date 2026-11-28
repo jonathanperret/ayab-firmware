@@ -8998,3 +8998,29 @@ the loop's area, and unbending the spring cannot change that area
 tenfold. The capacitor result (entry 231) says the same independently.
 If the pin 8 stub is redone anyway, a few millimetres more on it
 settles the point.
+
+### 2026-11-28 15:34 — Note: controller 5 V against expander 5 V was never measured
+
+The user asked whether we ever measured the controller's 5 V against
+the expander's. Checked the journal: no. What was measured: the supply
+across U3, pin 16 against pin 8 (slow scope, entries 169 and 171; fast
+scope, 225 to 228 and 231); U3's ground against the controller's
+ground (slow scope, 183) and against the I2C connector's ground (fast
+scope, 229); the clock pin against U3's ground (230). Nothing along
+the 5 V conductor itself, and nothing across C6.
+
+What it would tell: on which conductor the burst arises. The supply
+burst is a difference between pin 16 and pin 8; either can be the one
+that moves.
+
+How I would measure it: not directly between the controller's 5 V pin
+and pin 16. The two are some 200 mm of track apart, the probe's
+ground lead would have to span that, and the same arrangement on the
+ground side picked up about 0.5 V by itself (entry 229). Instead a
+second probe with its own spring across C6's two pads, while channel 1
+stays across pins 16 and 8. If C6 is quiet during the burst, the
+burst arises in the 76 mm of 5 V track and 10 mm of ground between C6
+and the chip (candidates 1 and 2, and 4); if C6 shows it too, it
+comes in from further back (candidate 3, or the 5 V feed from the
+controller). Needs two short stubs on C6's pads. Added to the list as
+capture E.
