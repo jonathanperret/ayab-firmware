@@ -8861,3 +8861,57 @@ swing, no coil current: candidate 1 predicts the burst is still
 there, candidate 2 that it is gone); the same with coil-less outputs
 only; and the 5 V taken to pin 16 by a wire away from the driver
 instead of the 76 mm track.
+
+### 2026-11-28 15:11 — Note: the captures proposed in the previous note, in detail
+
+The user asked for the captures to be explained again in detail.
+Refined while writing it out; this replaces the three tests listed at
+the end of the previous note.
+
+Common set-up. The 100 nF across U3 pins 16 and 8 has to come off
+first, since it removes what is to be looked at. Channel 1 as on
+2026-11-27: tip on pin 16, ground spring on pin 8, 10x, 1 V/div.
+Channel 2 on a driver (U5) output that has a coil, 10x, 5 V/div, its
+ground wherever convenient: it only marks the instant of switch-on,
+which is when that output falls from 9 V. Trigger on channel 2, not
+on the burst, so that "no burst" shows as a flat trace and not as a
+scope that never fires. reset_loop.py with pattern 7E as before; each
+trial has two switch-ons: the first from rest (after 30 ms with
+everything off), the second 5 ms later, about 90 us after the
+switch-off, with the coils' current still in the clamp diodes. Samples
+saved with dho.py wav, settings sent and read back before each.
+
+0. Baseline: the second switch-on of each trial, the one that resets.
+   Trigger: channel 2 high for less than 1 ms, at the end of that
+   pulse (the 90 us off-gap). Expected: the burst as before. Checks
+   the new trigger and gives the first samples of it.
+A. From rest: the first switch-on of each trial, same loop, nothing
+   changed on the board. Trigger: channel 2 falling, hold-off 20 ms
+   (which settles on the first of the two edges). Same outputs fall
+   by the same 9 V, the expander does the same thing, but there is no
+   coil current to move from the diodes to the driver.
+B. Coils unplugged, 9 V still on, same loop. The expander switches
+   the same six outputs but the driver's outputs neither swing nor
+   carry current. Channel 2 then has nothing to show, so trigger on
+   the clock line instead (or on channel 1 itself, low level, and
+   accept that a flat result means no trigger).
+C. Probe control: tip and spring both on the pin 8 wire, held as far
+   apart as in the measurement, during the baseline loop. Shows what
+   the probe's own loop picks up from the field around it.
+D. Later, and it means cutting copper: the 5 V brought to pin 16 by
+   a wire kept away from the driver, the 76 mm track cut. Baseline
+   loop.
+
+What each candidate predicts for the burst on channel 1:
+
+| | A: from rest | B: coils unplugged | D: supply by a wire |
+|---|---|---|---|
+| 1. capacitive, from the outputs' swing | still there, same size | gone | gone or much smaller |
+| 2. magnetic, from the current pulse | gone or much smaller | gone | gone or much smaller |
+| 3. shared ground branch | gone or much smaller | gone | still there |
+| 4. the expander's own current | still there | still there | changed in frequency, not gone |
+| 5. charge through the port pins | uncertain | gone | still there |
+
+A is the cheapest and splits the list in two. If the burst is as large
+from rest, where the chip never resets, then the burst by itself is
+not what resets it, and the size of the dip is not the whole story.
