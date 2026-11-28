@@ -38,7 +38,7 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 
 ## What the board layout shows
 
-Read from the layout file; these are facts about the copper, and their link to the reset is inference (entries 182, 194, 195).
+Read from the layout file; these are facts about the copper, and their link to the reset is inference (entries 182, 194, 195). The file read was revision F (branch `bom-update` of ayab-hardware); the boards are revision G (branch `interface-910-fix`). Compared on 2026-11-28: the two differ only by the controller (AREF no longer joined to 5 V) and along the lower edge; nothing around the expanders, their drivers or their capacitors changed, and the lengths below are the same in both.
 
 | | Expander at 0x21 (resets) | Expander at 0x20 (never resets) |
 |---|---|---|

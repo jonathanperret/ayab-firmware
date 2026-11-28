@@ -9368,3 +9368,43 @@ and C2 add a tenth as much again and nothing the module lacks. They
 would matter only with a controller module that had no capacitors of
 its own. No bearing on the reset: all of this is at the far end of
 the 5 V run from U3.
+
+### 2026-11-28 23:11 — Correction: the boards are revision G (the user's branch); I had been reading revision F's layout
+
+The user: these boards are built from their branch, which among other
+changes does not connect AREF to 5 V. So my statement in the previous
+note, that AREF and 5 V are joined on the interface board, is wrong
+for both boards. Worse, every layout figure in this journal was read
+from the file checked out in ayab-hardware, which is on the branch
+`bom-update` and holds the older copper (revision F); the boards'
+layout is on the branch `interface-910-fix` (revision G,
+ayab-interface/layout/ayab_rs.pcb there).
+
+Checked now, revision G against the file used so far:
+
+- Tracks: 1080 in F, 1103 in G; 4 only in F, 27 only in G; three
+  vias added. All the changed tracks lie at y of 920 mil or more,
+  that is in the lower half of the board: the cut between AREF and
+  5 V by the controller, and the new connection of D7 and D8 to pin 7
+  of J5A, which runs along the lower edge. Nothing changed around
+  U2, U3, U4, U5, C5 or C6.
+- The routes this investigation rests on are identical in both: U3
+  pin 16 to C6 76 mm, U3 pin 8 to C6 10 mm, U2 pin 16 to C5 39 mm,
+  U2 pin 8 to C5 8 mm.
+- In G the controller's AREF pin goes to its header pin and nothing
+  else. C1 and C2 are between 5 V and ground only (19 and 23 mm from
+  the 5 V pin).
+- D12, used for the scope trigger, goes to its header pin and nothing
+  else in G. D7 and D8 are joined and go to J5A pin 7; they were not
+  considered for the trigger.
+
+So the layout findings stand, by luck and not by care. The answer on
+C1 and C2 stands in substance (the module has its own 10 µF on 5 V)
+and loses its AREF part: on these boards they have nothing to do with
+AREF. From here on the layout is read from the revision G file; the
+drawings made so far (journal/layout-*.png, probe-points.png) show
+revision F copper, which differs only by the controller and along
+the lower edge.
+
+Not re-derived on G: the ground-return lengths of entries 194 and
+195 and the track cut of entry 221; they lie in the unchanged area.
