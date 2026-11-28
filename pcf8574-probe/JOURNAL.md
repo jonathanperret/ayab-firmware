@@ -9297,3 +9297,12 @@ A clear result either way (every batch 100, or every batch 0) needs
 nothing more. Something in between would call for the six-coil
 pattern and a rested board, since in-between cases drift with use
 (entry 186).
+
+2026-11-28 23:01 — The user: with probes to hold, tests should be short. The
+minute in the plan above had no good reason. Revised: the wire test
+is one batch of 100 (4 s) without the wire and three batches (12 s)
+with it, and needs no probe at all. For the captures: I arm the
+scope for a single shot, the user holds the probe, the capture fires
+within a trial or two (under a second), and the probe can come off
+at once; the scope is stopped and the samples are read out
+afterwards.
