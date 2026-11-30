@@ -9769,3 +9769,19 @@ dark, the controller's D13 dark. To be confirmed by the user.
 Side note for the knitting firmware, not looked into: its comments
 say that writing HIGH to these pins switches the lights on; on this
 board revision it is the other way round.
+
+2026-11-30 13:07 — The user asked me to check the schematic too. Netlist of the
+schematic on the boards' branch (interface-910-fix,
+ayab-interface/schematic/ayab_rs.net): net 5V has D5-1 and D6-1;
+D5-2 goes to R5-2 and D6-2 to R6-2; R5-1 is on net D5 with the
+controller's pin 20 (D5), R6-1 on net D6 with pin 21 (D6). Pin 1 of
+the light symbol is the anode (the +5V supply light D2 has its pin 2
+on ground). So: 5 V, light, resistor, controller pin; lit while the
+pin is low. Schematic, layout and photo agree.
+
+On the original schematic (branch main) the wiring is the same except
+that pad 1 of D5 and D6 is on the net called AREF, which was joined
+to 5 V there; revision G moved them to 5 V when AREF was separated.
+So these lights have always been lit by a low level, and the knitting
+firmware's comments ("LOW ... LED off") have it the wrong way round
+for every revision.
