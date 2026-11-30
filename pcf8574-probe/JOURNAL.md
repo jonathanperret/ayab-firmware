@@ -10499,3 +10499,61 @@ point it should vanish.
 2026-11-30 22:19 — The user: the burst's amplitude clearly varies with the 9 V
 level. (Seen by the user while varying the supply; which pickup they
 were watching, the ungrounded probe or other, not stated.)
+
+### 2026-11-30 22:21 — The burst against the 9 V level, picked up by the ungrounded probe on the knitting machine's bed
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py), [tools/psu](tools/psu) through the Pi. Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3.*
+
+Started before any result. The user: channel 1's probe is on the
+largest metal object, the knitting machine's needle bed, with no
+ground lead; it probably also picks up 50 Hz hum. Plan: one capture
+first at 9 V to see the hum and choose the scale; then the supply
+stepped 5 to 12 V, plus off, with one capture on each D12 edge at
+each step; the burst's size taken as the spread of the samples from
+600 to 1000 ns after D12's edge, measured from their own level just
+before, so that the hum, slow at that scale, drops out. Supply back
+to 9 V at the end.
+
+2026-11-30 22:25 — Results. First capture at 9 V, 1 V/div: the hum moves the
+probe's level by about 3 V within the 1.6 ms, and the trace clipped,
+so the sweep was taken at 2 V/div (range -8.7 to +8.7 V). Sweep
+22:2x, supply set and read back through the Pi at each step, back to
+9 V and on at the end.
+
+| supply set (read back) | burst with coil current, spread | from rest, spread | supply current |
+|---|---|---|---|
+| off (0.02 V) | 0.10 V | 0.09 V | 0 |
+| 5 V (5.005) | 3.11 V | 2.64 V | 0.07 A |
+| 6 V (6.001) | 3.67 V | 3.34 V | 0.10 A |
+| 7 V (7.003) | 4.30 V | 3.96 V | 0.10 A |
+| 8 V (8.001) | 4.79 V | 4.52 V | 0.09 A |
+| 9 V (9.001) | 5.21 V | 5.18 V | 0.10 A |
+| 10 V (9.998) | 5.58 V | 5.93 V | 0.15 A |
+| 11 V (10.998) | 5.94 V | 6.62 V | 0.13 A |
+| 12 V (11.999) | 6.25 V | 7.22 V | 0.18 A |
+
+(Spread = highest minus lowest sample from 600 to 1000 ns after D12's
+edge; the peak departure from the level before the edge gives nearly
+the same figures, in captures/sweep-bed.json. The captures
+themselves were deleted after measurement, 18 MB. Supply currents
+are single readings while the loop runs, so they catch it at
+different moments.)
+
+![Burst size against the coils' supply](journal/sweep-bed.png)
+
+- No 9 V, no burst (0.1 V, the noise). The burst comes from the
+  9 V side, as the user saw.
+- From rest it is close to proportional: 0.655 V per volt of supply,
+  minus 0.65 V (fit from 5 to 12 V, within 0.08 V). That is what the
+  outputs' 9 V swing coupling into the aerial would give.
+- With coil current it grows more slowly: 0.448 V per volt plus
+  1.05 V (within 0.18 V). Larger than from rest below 9 V, smaller
+  above, equal at 9 V. Two parts would explain that shape (one that
+  scales with the swing and one roughly fixed) but I have no basis
+  for saying which.
+- What it measures is what the bench as a whole radiates at the
+  switch-on, seen from one place; not the supply across U3.
+
+The user has meanwhile plugged an SDR dongle into the Mac: it shows
+as Realtek "RTL2838UHIDIR" (USB 0bda:2838, an RTL-SDR). No SDR
+software is installed here yet.
