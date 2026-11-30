@@ -10761,3 +10761,40 @@ does not reset (three coils at full current, entry 188 and the
 summary's table). If the large swing is there without a reset, it is
 not the reset's doing, and it is not enough by itself to reset the
 chip.
+
+### 2026-11-30 23:00 — Three coils with current (no reset), against seven (reset)
+
+*Run with: edgetest command "t 21 07 00 9 0 5000 400 30" (three coils, mode 9) sent over serial while [tools/scope_shot.py](tools/scope_shot.py) captured with CH3=1. No capacitor, 9 V on.*
+
+The user held the third probe on pin 12 and asked to be told as soon
+as it could come off. The command restarted the controller and ran
+400 trials: "OK t resets 0 other 0 wnak 0 dirty 0". Capture at
+22:59:28; the user told at once. Controller restarted afterwards so
+the automatic loop runs again.
+
+![Three coils, D12 falling](journal/p12-three-fall1.png)
+
+![Three against seven, from the samples](journal/p12-three-vs-seven.png)
+
+| switch-on after the gap, no capacitor | supply across U3 | its peak | pin 12 |
+|---|---|---|---|
+| seven coils (resets) | 3.80 to 6.63 V | 713.6 ns | rises to 3.8 V |
+| three coils (never resets) | 4.55 to 5.52 V | 704 ns | stays low (bumps to 0.55 V at 683 ns, back to 0.13 V) |
+| seven coils from rest (never resets) | 4.53 to 5.13 V | 675 ns | stays low |
+
+So without a reset the large swing is not there: three coils with
+current give a swing of 1 V peak to peak, a third of the seven-coil
+one, peaking at 704 ns where the seven-coil trace first goes its own
+way. That does not decide the question as I hoped: three coils carry
+less current than seven, so the smaller swing can come from the
+smaller current as well as from the absence of a reset.
+
+The cleaner comparison needs the same number of coils, resetting and
+not: three coils at a small current reset and three at full current
+do not (entries 188, 204: about 7 to 16 mA reset, 22 to 40 mA do
+not). If the swing is larger in the non-resetting full-current case,
+the swing alone does not decide the reset; if it is larger only when
+the chip resets, the reset makes part of it. The small current is
+obtained by switching the coils back on later after the switch-off
+(a gap of 1 to 1.5 ms), which mode 9 cannot do as it stands (its
+gap is one byte time); to be added.
