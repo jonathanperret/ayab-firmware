@@ -10044,3 +10044,29 @@ Samples: [captures/dho814-reseat-fall.npz](captures/dho814-reseat-fall.npz),
   The control (tip and spring on the same leg) says.
 
 Scope left running; loop running; 9 V on as far as I know.
+
+### 2026-11-30 19:58 — Scope set for the user to watch the burst live; it reads large again
+
+*Run with: [tools/dho.py](tools/dho.py). Loop running, 9 V on.*
+
+The user wants to see the burst on the scope and could not isolate
+it by hand. A delay after D12's edge will not hold it on a fast
+screen: the switch-on came 306.5, 302.4 and 307.2 us after D12 fell
+in three captures today, so it wanders by several microseconds from
+trial to trial. Set the scope to trigger on the burst itself instead
+(sent in full, read back as sent): channel 1 0.5 V/div about 5 V;
+channel 2 (D12) 5 V/div, moved to the top of the screen; 50 ns/div,
+trigger point 150 ns left of centre; edge trigger on channel 1,
+rising through 5.3 V, normal sweep, hold-off 20 ms so that the
+display stays on one of the two switch-ons of a trial instead of
+alternating; 10000 samples. Left running like this.
+
+![Live view triggered on the burst](journal/dho814-live-burst.png)
+
+In this picture the burst leaves the screen both ways again (above
+7 V, below 3 V), as before the reseating and unlike the captures of
+13:58. D12 is low, so this is the switch-on with coil current. So
+the reading has changed again without my doing anything; which of
+the two sizes is the true one I cannot say. Both keep the same rest
+level (4.87 V), so both contacts conduct in both cases. The live
+view is the way to find out: watch the size while moving the probe.
