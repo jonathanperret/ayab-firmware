@@ -68,7 +68,7 @@ Each is followed by a rerun of the threshold table (about a minute). Numbers are
 
 1. Capacitor across pins 16 and 8 of the 0x21 expander: **done** on the bench board. Remaining: the machine's board, a longer run, the ground jump with the capacitor on.
 2. Driver ground wired straight to the supply jack, twisted with a wire from its clamp pin to 9 V.
-3. Schottky diodes across the coils (awaited).
+3. Schottky diodes (1N5819, in hand) across the coils, with the 100 nF capacitor taken off: do the resets stop?
 4. Coil current measured with a current-sense amplifier (entry 203).
 5. Fast-scope captures around a reset: **partly done**; a port pin at the chip and the data pin remain.
 6. Three coils at seven gaps, scope on the supply pin: is the burst largest at the gaps that reset? (entries 188, 191)
@@ -79,8 +79,6 @@ Each is followed by a rerun of the threshold table (about a minute). Numbers are
 11. Several driver outputs on one coil (entry 214).
 12. Provoke the reset without coils, by injecting into a port pin or dipping the supply (entries 219, 221).
 13. Captures to find what excites the burst, triggered from D12: first with the capacitor on, then without (journal notes of 2026-11-28).
-
-Waiting on: Schottky diodes (1N5819).
 
 ## State of the equipment
 
