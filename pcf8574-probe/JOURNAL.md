@@ -10899,3 +10899,12 @@ does not rest at the supply. The trials started on the controller
 at 0.0 to 0.12 V afterwards). None of the three reset: the edge has
 moved with use, as in entry 186. Next: 15 captures at 2100 us and 15
 at 2150 us, to get both kinds of trial.
+
+2026-11-30 23:18 — Asked by the user whether channel 3 is really on pin 12 (it had
+been put back since 22:57, and no capture since had shown a reset).
+Run at 2100 us stopped after 8 captures (23:16:23 to 23:17:34), none
+resetting, supply 3.75 to 6.26 V. Two captures at a 100 us gap
+(23:18:00, 23:18:10): both reset, pin 12 at 3.86 V afterwards, supply
+3.68 to 6.79 V. So channel 3 is right. And 2100 us, 300 of 300 resets
+earlier this evening, now gives none in 8: the edge has moved. Next:
+captures at shorter gaps to find it.
