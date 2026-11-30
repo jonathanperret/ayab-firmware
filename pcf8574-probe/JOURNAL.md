@@ -10709,3 +10709,55 @@ Not yet seen: whether the chip lets go of its outputs before, during
 or after that large swing. Entry 228 (hand-held, 2026-11-27) had
 pin 12 starting to rise about 12 ns before the largest peak. With
 channel 2 on D12 that needs a third channel on pin 12.
+
+### 2026-11-30 22:56 — Supply across U3 and pin 12 together, without the capacitor
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py) (CH3=1: channel 3 on as well). Firmware: edgetest, loop in mode 9, bench board, 9 V on, no capacitor.*
+
+Started before any result. The user: a third probe on pin 12 (port
+bit 7, no coil; it rises only when the expander resets). Channel 1
+on the signal pair as before, channel 2 on D12, channel 3 on pin 12
+at 1 V/div, 10x, 2.5 V at mid-screen (probe setting and where its
+ground is not stated; assumed 10x and pin 8). Two captures triggered
+on D12 falling (resets) and one on D12 rising (should show pin 12
+staying low).
+
+2026-11-30 22:57 — Results. Set-ups read back as sent; with three channels on the
+scope samples every 3.2 ns. A naming slip of mine overwrote the first
+of the three captures (22:56:16); kept: p12-fall1 (22:56:27),
+p12-rise1 (22:56:38), p12-fall2 (22:57:01), captures/p12-*.npz.
+
+![Supply, D12 and pin 12, resetting switch-on](journal/p12-fall1.png)
+
+![Switch-on from rest](journal/p12-rise1.png)
+
+![Supply and pin 12 from the samples](journal/p12-vs-supply.png)
+
+- Pin 12: 0.13 V before, 3.84 V from 5 us after the resetting
+  switch-on (the reset, every time), and 0.12 V throughout the
+  switch-on from rest (no reset). So channel 3 sees the reset as
+  intended.
+- Supply, resetting switch-on, both captures: first movement at
+  672 ns after D12's edge; up to 6.63 and 6.46 V at 713.6 ns; down to
+  3.80 and 3.77 V at 723.2 ns.
+- Pin 12: leaves its rest level at about 707 ns (0.3 V), passes 1.1 V
+  at 713.6 ns, 1.6 V at 717 ns, 3.3 V at 732 ns. Identical in both
+  captures to within a sample.
+- The switch-on from rest follows the same supply trace as the
+  resetting one for the first 20 to 25 ns (672 to about 695 ns); the
+  two part company from about 695 to 700 ns, when the resetting one
+  dips to 4.4 V before its large peak.
+
+So the large supply swing and the release of pin 12 happen together:
+pin 12 starts some 5 to 7 ns before the supply's largest peak, inside
+the swing, not after it has passed. From this timing alone it cannot
+be said whether the swing resets the chip or the chip's reset (all
+eight outputs driven high at once with their brief strong pull-ups)
+makes part of the swing. What is new and solid: the two cases are the
+same for the first 20 to 25 ns and differ only afterwards.
+
+A test that would separate the two: a sequence with coil current that
+does not reset (three coils at full current, entry 188 and the
+summary's table). If the large swing is there without a reset, it is
+not the reset's doing, and it is not enough by itself to reset the
+chip.

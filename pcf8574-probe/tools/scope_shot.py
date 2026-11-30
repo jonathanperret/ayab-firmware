@@ -26,9 +26,10 @@ edge = sys.argv[2] if len(sys.argv) > 2 else "fall"
 vdiv = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 tdiv = float(sys.argv[4]) if len(sys.argv) > 4 else 100e-6
 centre = float(sys.argv[5]) if len(sys.argv) > 5 else 5.0
+CH3 = os.environ.get("CH3") == "1"   # channel 3 on as well (1 V/div, 10x, 2.5 V at mid-screen), saved as ch3
 
 s = Scope()
-SETUP = [":RUN", ":CHAN3:DISP OFF", ":CHAN4:DISP OFF",
+SETUP = [":RUN", ":CHAN4:DISP OFF"] + ([":CHAN3:DISP ON", ":CHAN3:COUP DC", ":CHAN3:BWL OFF", ":CHAN3:PROB 10", ":CHAN3:SCAL 1", ":CHAN3:OFFS -2.5"] if CH3 else [":CHAN3:DISP OFF"]) + [
          ":CHAN1:DISP ON", ":CHAN1:COUP DC", ":CHAN1:BWL OFF", ":CHAN1:PROB 10", ":CHAN1:SCAL %g" % vdiv, ":CHAN1:OFFS %g" % (0.0 - centre),
          ":CHAN2:DISP ON", ":CHAN2:COUP DC", ":CHAN2:BWL OFF", ":CHAN2:PROB 10", ":CHAN2:SCAL 2", ":CHAN2:OFFS 4",
          ":ACQ:TYPE NORM", ":ACQ:MDEP 1M", ":TIM:MAIN:SCAL %g" % tdiv, ":TIM:MAIN:OFFS %g" % (4 * tdiv),
@@ -51,9 +52,11 @@ print("captured at", time.strftime("%H:%M:%S"))
 open(os.path.join(HERE, "journal", name + ".png"), "wb").write(s.query_block(":DISP:DATA? PNG"))
 t, v1 = s.waveform(1)
 _, v2 = s.waveform(2)
+v3 = np.array(s.waveform(3)[1]) if CH3 else None
 s.write(":RUN"); s.close()
 t, v1, v2 = np.array(t), np.array(v1), np.array(v2)
-np.savez_compressed(os.path.join(HERE, "captures", name + ".npz"), t0=t[0], dt=t[1] - t[0], ch1=v1.astype(np.float32), ch2=v2.astype(np.float32))
+extra = {"ch3": v3.astype(np.float32)} if CH3 else {}
+np.savez_compressed(os.path.join(HERE, "captures", name + ".npz"), t0=t[0], dt=t[1] - t[0], ch1=v1.astype(np.float32), ch2=v2.astype(np.float32), **extra)
 lim = (centre - 4.369 * vdiv, centre + 4.369 * vdiv)   # where the samples stop at this setting
 rest = np.median(v1)
 print("channel 1: %d samples %.2f ns apart, %.0f to %.0f us; rest %.3f V; lowest %.3f, highest %.3f (range ends near %.2f and %.2f V)"
