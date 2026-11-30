@@ -10587,3 +10587,7 @@ at 100 MHz, and not at all without the 9 V; and the switch-off at the
 end of a trial radiates too, at a level not far below the switch-ons,
 although switch-offs never reset the chip. The raw recordings were
 not kept.
+
+2026-11-30 22:27 — At the user's request, Gqrx 2.17.7 installed (Homebrew cask
+"gqrx") and opened, for watching the dongle live. While Gqrx holds
+the dongle, rtl_sdr cannot use it.
