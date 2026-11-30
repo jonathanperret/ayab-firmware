@@ -9983,3 +9983,64 @@ So the question "what does the supply across the chip do" is open
 again, and today's probe arrangement cannot answer it. Needed first:
 the control in today's arrangement, tip and spring on the same leg,
 holder and spring otherwise untouched.
+
+### 2026-11-30 13:58 — Probe reseated; the same two captures again
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop 7F, bench board.*
+
+Started before any result. The user: I misread the photo; the wire I
+described as the ground spring running out 15 to 20 mm as a hairpin
+is not that. So my description of the probe's loop in the previous
+entry is withdrawn, and with it the comparison with the 2026-11-27
+arrangement; what the wire is, I do not know. The argument from the
+capacitor (4 V across 100 nF is not possible) does not depend on it.
+The user has reseated the probe and asks for another try: same two
+captures, falling then rising edge of D12, 1 V/div.
+
+2026-11-30 13:59 — Results, probe reseated. Both set-ups read back as sent.
+
+![After reseating: trigger on D12 falling](journal/dho814-reseat-fall.png)
+
+![After reseating: trigger on D12 rising](journal/dho814-reseat-rise.png)
+
+![Before and after reseating, from the samples](journal/capF-reseated.png)
+
+| reading across the capacitor's legs | before reseating (13:51) | after reseating (13:58) |
+|---|---|---|
+| switch-on with coil current | 2.31 to 8.78 V | 4.38 to 5.79 V |
+| switch-on from rest | 0.93 to 8.29 V | 4.38 to 5.56 V |
+| switch-off | 4.54 to 5.66 V | within 0.3 V of rest |
+
+Samples: [captures/dho814-reseat-fall.npz](captures/dho814-reseat-fall.npz),
+[captures/dho814-reseat-rise.npz](captures/dho814-reseat-rise.npz).
+
+- The large readings of the previous entry came from how the probe
+  sat, not from the board: reseated, the same events read four to
+  eight times smaller. Most likely one of its two contacts was poor
+  (I have no way to tell which). The absurd figures are gone, and
+  with them most of my alarm about 2026-11-27: today's 4.38 to 5.79 V
+  with the capacitor is of the same order as that day's 4.50 to
+  5.27 V (six coils then, seven now).
+- What I take from the episode all the same: this measurement is very
+  sensitive to the probe's contact, a bad contact reads large, and a
+  hand-held reading of 2026-11-27 without the capacitor (3.5 to
+  6.7 V) could have been inflated in the same way. It should be
+  repeated with the holder once the capacitor is off.
+- The burst with the capacitor on is the same from rest as with coil
+  current, within a quarter of a volt: a rise of 0.7 to 0.9 V in the
+  first 8 ns, a dip of 0.5 V, then swings of 0.2 to 0.4 V some 15 to
+  30 ns apart, gone after about 200 ns. With coil current the level
+  then sits about 50 mV low for half a microsecond.
+- Capture F's question: what remains with the capacitor is fast
+  (tens of megahertz). There is no ring near 1.6 MHz: from 0.5 us
+  after the burst the trace is as quiet as at rest (12 mV rms). So
+  the supply loop is not ringing by itself against the capacitor;
+  what the probe shows is driven from outside for 200 ns, or picked
+  up. It occurs whenever the outputs switch on, with or without coil
+  current, so it follows the outputs' 9 V swing (candidate 1) and
+  not the coils' current pulse.
+- Still not separated: how much of this remainder is a voltage across
+  the pins and how much the capacitor's legs and the probe pick up.
+  The control (tip and spring on the same leg) says.
+
+Scope left running; loop running; 9 V on as far as I know.
