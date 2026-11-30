@@ -9674,3 +9674,57 @@ be checked on the picture, and sent last.
 ![After sending the trigger level again](journal/dho814-d12-check-after.png)
 
 Scope left running with this set-up.
+
+### 2026-11-30 12:27 — Second try of the new edgetest: the expanders had been shorted by two wire stubs
+
+*Run with: a serial listener typed at the prompt, then [tools/dho.py](tools/dho.py). Firmware: edgetest on /dev/cu.usbserial-110 (flashed today).*
+
+Started before any result. The user: two of the wire stubs on U3 were
+shorting each other, which explains "state FFFF"; fixed, try again.
+So the Metro Mini is on the bench board. Listening to the serial line
+for 14 s from a fresh start (opening the port restarts the
+controller; nothing is sent, so the automatic loop keeps running).
+Not known to me: whether the 9 V is on, and whether the 100 nF is
+still across U3's pins (if it is, the loop should count no resets).
+
+2026-11-30 12:28 — Results. The user, meanwhile: the 9 V is not on.
+
+Serial line from a fresh start, nothing sent:
+
+    1.5 s  READY edgetest serial 423233303738FF191804 vcc 4979 state 0000
+    5.4 s  AUTO resets 0 of 100
+    9.2 s  AUTO resets 0 of 100
+   13.0 s  AUTO resets 0 of 100
+
+Both expanders answer now (state 0000), and the automatic loop runs
+at its intended pace: 100 trials in 3.8 s. "0 resets" says nothing
+about the board: without 9 V there is no coil current and it never
+resets. So the loop and its counting work; that it reports a reset
+when there is one, and that the lights follow, is still to be seen
+with the 9 V on and the capacitor off.
+
+Scope: same set-up as in the previous entry sent again in full and
+read back as sent, except 5 ms/div (1.25 MSa/s) and the trigger point
+15 ms left of centre; trigger level sent last. Single capture.
+
+![One trial of the automatic loop on D12](journal/dho814-d12-trial.png)
+
+The trigger level reads 2.50 V on the picture this time.
+
+Samples ([captures/dho814-d12-trial.csv](captures/dho814-d12-trial.csv),
+100000 samples 800 ns apart, from -25 to +55 ms: the memory holds
+more than the 50 ms the screen shows):
+
+- D12 rises at 0, falls at 5.261 ms, rises again at 38.290 ms, falls
+  at 43.550 ms. High for 5.26 ms (the 5 ms the pattern is left on
+  plus the write that switches it on), one trial every 38.29 ms
+  (26 a second). As designed.
+- High level 4.945 V, low 0.002 V; the controller says 4.979 V for
+  its supply (0.7 % apart, as before).
+- My mean (0.6515 V) differs from the scope's (0.6904 V) because mine
+  is over the 80 ms in memory and the scope's over the 50 ms on
+  screen; worked out over the screen's span the samples give 0.689 V.
+
+So the trigger output behaves as intended and the download holds up
+on a second signal, with edges away from the join between the two
+requests. Scope left running on this set-up.
