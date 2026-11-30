@@ -10353,3 +10353,21 @@ protoboard some 15 to 20 cm away, where the probe stands in its
 holder. The 100 nF capacitor is still on U3. Channel 1 reads about
 0 V on average at this moment (-0.08 V), so the probe is still on the
 control pair. 9 V on (8.998 V, 0.12 A).
+
+### 2026-11-30 21:04 — Signal pair: the supply across U3 with the capacitor on, against the control pair
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on (supply read through the Pi).*
+
+Started before any result. The user: the probe is on the signal pair.
+Two captures on each D12 edge at 0.2 V/div about 4.9 V (range 4.03
+to 5.77 V), to compare with the control pair's at the same scale.
+
+2026-11-30 21:05 — No result. The four captures (21:04:38 to 21:05:00) show
+channel 1 flat at the bottom of its range (below 4.03 V), and on a
+wide range the channel reads about 0 V (average -0.07 V, between
+-0.19 and +0.02 V) where the signal pair should carry 4.9 V. 9 V on
+(8.998 V, 0.15 A), D12 toggling. Captures deleted. Either the probe
+is on the control pair's pads after all, or the signal pair's wire
+from pin 16 is not connected at one end, or the two pairs are the
+other way round from what the user believes. Asked the user to check
+with a meter for 5 V between the signal pair's two pads.
