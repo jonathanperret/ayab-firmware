@@ -10485,3 +10485,13 @@ the capacitor's legs and on the signal pair, with coil current only.
 To be confirmed once more with the spring known to be in contact: a
 first check is that the rest level reads the supply (4.9 V) and that
 touching the spring changes nothing.
+
+2026-11-30 22:17 — The user: with the ungrounded probe on various metal objects on
+the bench, all show some form of the fast burst. So it is not
+particular to the board's ground: the probe without its ground lead
+acts as an aerial, and the switch-on puts out enough at tens of
+megahertz to be picked up across the bench. It confirms that a fast
+reading means nothing unless the ground connection is known to be
+good, and it gives a simple test for that: with the ground spring
+lifted the burst appears, with the spring in contact on a ground
+point it should vanish.
