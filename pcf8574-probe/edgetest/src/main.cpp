@@ -47,6 +47,10 @@
 //               9 = as mode 5, with the first switch-on of the trial
 //                   bit-banged as well and the trigger output D12 marking
 //                   the two switch-ons exactly (see "Trigger output")
+//              10 = as mode 9, but the switch-off and the switch-on are two
+//                   separate bit-banged writes, G us apart, so that the
+//                   coils' current can be let decay before the switch-on;
+//                   D12 marks the two switch-ons as in mode 9
 //     G   gap in microseconds (modes 2 and 3)
 //     U   time the pattern is left on before the event, microseconds
 //     N   number of trials
@@ -97,7 +101,7 @@
 //   and 305 us (switch-on) after the falling edge, varying by several
 //   microseconds from trial to trial because that hardware is served by
 //   interrupts.
-//   Mode 9: both writes are bit-banged and D12 changes immediately before
+//   Modes 9 and 10: the writes are bit-banged and D12 changes immediately before
 //   the clock edge on which the expander puts the byte on its port: D12
 //   rises at the switch-on from rest and falls at the switch-on that ends
 //   the event, a fixed fraction of a microsecond before the outputs move.
@@ -344,7 +348,7 @@ static uint8_t trial(uint8_t addr, uint8_t pat, uint8_t off, uint8_t mode,
     }
   }
   // Step 4: switch the pattern on and leave it on for onUs.
-  if (mode == 9) {
+  if (mode == 9 || mode == 10) {
     // Bit-banged, D12 rising at the clock edge that switches the pattern on.
     bbWrite(addr, &pat, 1, false, 1);
   } else {
@@ -355,9 +359,14 @@ static uint8_t trial(uint8_t addr, uint8_t pat, uint8_t off, uint8_t mode,
   // Step 5: the switching event. "expect" is what the port should
   // read afterwards.
   uint8_t expect = pat;
-  if (mode != 9)
+  if (mode != 9 && mode != 10)
     PORTB &= (uint8_t)~_BV(PB4); // trigger output low: the event follows
-  if (mode == 9) {
+  if (mode == 10) {
+    // Off, wait G us, back on; D12 falling at the clock edge of the switch-on.
+    bbWrite(addr, &off, 1, false, 0);
+    waitUs(gap);
+    bbWrite(addr, &pat, 1, false, 2);
+  } else if (mode == 9) {
     // As mode 5, D12 falling at the clock edge that switches back on.
     const uint8_t bytes[2] = {off, pat};
     bbWrite(addr, bytes, 2, false, 2);

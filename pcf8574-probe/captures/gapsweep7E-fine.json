@@ -1,0 +1,72 @@
+[
+ {
+  "gap_us": 2000,
+  "resets_of_300": 300,
+  "low": 3.782172203063965,
+  "high": 6.319308757781982,
+  "reply": "OK t resets 300 other 0 wnak 300 dirty 0"
+ },
+ {
+  "gap_us": 2100,
+  "resets_of_300": 300,
+  "low": 3.75723934173584,
+  "high": 6.289175987243652,
+  "reply": "OK t resets 300 other 0 wnak 300 dirty 0"
+ },
+ {
+  "gap_us": 2200,
+  "resets_of_300": 270,
+  "low": 3.7471063137054443,
+  "high": 6.2066450119018555,
+  "reply": "OK t resets 270 other 0 wnak 270 dirty 0"
+ },
+ {
+  "gap_us": 2300,
+  "resets_of_300": 0,
+  "low": 3.8072381019592285,
+  "high": 6.1941118240356445,
+  "reply": "OK t resets 0 other 0 wnak 0 dirty 0"
+ },
+ {
+  "gap_us": 2400,
+  "resets_of_300": 0,
+  "low": 3.774705648422241,
+  "high": 6.1691789627075195,
+  "reply": "OK t resets 0 other 0 wnak 0 dirty 0"
+ },
+ {
+  "gap_us": 2000,
+  "resets_of_300": 300,
+  "low": 3.744706392288208,
+  "high": 6.32930850982666,
+  "reply": "OK t resets 300 other 0 wnak 300 dirty 0"
+ },
+ {
+  "gap_us": 2100,
+  "resets_of_300": 300,
+  "low": 3.717107057571411,
+  "high": 6.286776065826416,
+  "reply": "OK t resets 300 other 0 wnak 300 dirty 0"
+ },
+ {
+  "gap_us": 2200,
+  "resets_of_300": 20,
+  "low": 3.7045741081237793,
+  "high": 6.174112319946289,
+  "reply": "OK t resets 20 other 0 wnak 20 dirty 0"
+ },
+ {
+  "gap_us": 2300,
+  "resets_of_300": 0,
+  "low": 3.7071073055267334,
+  "high": 6.086514472961426,
+  "reply": "OK t resets 0 other 0 wnak 0 dirty 0"
+ },
+ {
+  "gap_us": 2400,
+  "resets_of_300": 0,
+  "low": 3.7247068881988525,
+  "high": 6.079048156738281,
+  "reply": "OK t resets 0 other 0 wnak 0 dirty 0"
+ }
+]

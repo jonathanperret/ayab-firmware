@@ -10798,3 +10798,70 @@ the chip resets, the reset makes part of it. The small current is
 obtained by switching the coils back on later after the switch-off
 (a gap of 1 to 1.5 ms), which mode 9 cannot do as it stands (its
 gap is one byte time); to be added.
+
+### 2026-11-30 23:01 — Three coils at small and at full current, resetting and not: the supply swing compared
+
+*Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp), new mode 10 (7636 bytes). Run with: serial commands, [tools/scope_shot.py](tools/scope_shot.py) with CH3=1. No capacitor, 9 V on.*
+
+Started before any result. Mode 10: as mode 9 but the switch-off and
+the switch-on are two separate bit-banged writes G us apart, so the
+coils' current decays before the switch-on; D12 marks the switch-ons
+as in mode 9. First, with no probe held, three coils (07) on 5 ms at
+gaps from 100 to 3000 us, 50 trials each, to find a gap that resets
+every time and one that never does. Then one capture of each with
+the pin 12 probe held.
+
+2026-11-30 23:05 — Gap search, three coils (07), mode 10, 50 trials per gap: 0
+resets at 100, 300, 500, 700, 900, 1100, 1300, 1600, 2000 and
+3000 us. After a 70 s rest with everything off: 0 of 10 at 1200,
+1400, 1600, 1800, 2000 and 100 us. With the original two hardware
+writes (mode 2) at 1200 and 1600 us: 0 of 10. Six coils (7E) in mode
+10: 10 of 10 at 100 us and 10 of 10 at 1600 us. 9 V on throughout.
+So mode 10 works, and the three-coil resets at small current of
+entries 167 and 188 do not happen today in any mode (0 of 170). The
+planned comparison is not possible. Instead, with no probe held:
+six coils, gap stepped until the resets stop, one capture of the
+supply at each step ([tools/gap_sweep.py](tools/gap_sweep.py)).
+
+2026-11-30 23:10 — Results of the gap sweep (six coils, 7E, on 5 ms, mode 10, 300
+trials and one capture per gap; captures measured then deleted,
+figures in captures/gapsweep7E.json and gapsweep7E-fine.json):
+
+| gap, us | resets of 300 | supply across U3, lowest to highest |
+|---|---|---|
+| 100 | 300 | 3.68 to 6.81 V |
+| 1000 | 300 | 3.65 to 6.56 V |
+| 1600 | 300 | 3.70 to 6.50 V |
+| 2000 | 300, 300, 300 | 3.75 to 6.32, 3.78 to 6.32, 3.74 to 6.33 V |
+| 2100 | 300, 300 | 3.76 to 6.29, 3.72 to 6.29 V |
+| 2200 | 270, 20 | 3.75 to 6.21, 3.70 to 6.17 V |
+| 2300 | 0, 0 | 3.81 to 6.19, 3.71 to 6.09 V |
+| 2400 | 0, 0, 0 | 3.72 to 6.14, 3.77 to 6.17, 3.72 to 6.08 V |
+| 2800 | 0 | 3.85 to 5.87 V |
+| 3200 | 0 | 4.16 to 5.37 V |
+| 3600 | 0 | 4.36 to 5.13 V |
+| 4500 | 0 | 4.32 to 5.12 V |
+
+![Supply swing and resets against the gap](journal/gapsweep7E.png)
+
+- The resets stop abruptly between 2100 and 2300 us, with 2200 us on
+  the edge (270, then 20 of 300: the borderline drift of entry 186).
+  The swing changes only a little across that edge.
+- The large swing is there without any reset: at 2300 and 2400 us the
+  supply goes from 3.7 to 6.1 V and the chip does not reset in 1500
+  trials. So the swing is not the reset's doing, which answers the
+  question of the previous entries.
+- The dip does not decide: it reaches 3.70 to 3.81 V whether the chip
+  resets or not, the same within the scatter.
+- The peak is the only part of the swing that differs: 6.29 to 6.33 V
+  in every resetting case, 6.08 to 6.19 V in every non-resetting one,
+  6.17 to 6.21 V on the edge. That fits a threshold on the peak of
+  about 6.2 V, just above the 6 V absolute maximum. But the peak also
+  just follows the coils' current, like everything else here, and one
+  capture per gap does not tell a threshold on the peak apart from a
+  threshold on something else that grows with the current.
+
+The test that would: at a gap on the edge (2200 us), where the same
+sequence sometimes resets and sometimes not, capture many single
+trials with pin 12 and see whether the trials that reset are those
+with the higher peak. The user reports channel 3 back on pin 12.
