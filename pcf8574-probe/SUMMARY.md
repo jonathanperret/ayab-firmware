@@ -85,8 +85,7 @@ Waiting on: Schottky diodes (1N5819).
 ## State of the equipment
 
 - Bench board: 100 nF fitted on the 0x21 expander; its controller runs the edge-test sketch. The machine's controller runs the AYAB firmware (entry 187).
-- Scope (Rigol DHO814): on Wi-Fi at 192.168.0.159 since 2026-11-30, through a TP-Link dongle (RTL8188EUS) in its USB socket; works with the Ethernet cable out. Driven from the Mac with `tools/dho.py` over the network (the Pi is no longer needed for it). Screen pictures and the download of samples both work; the samples' scale is still to be checked on a signal of known height. Not yet known: whether it rejoins the Wi-Fi by itself after a power cycle. Its Android system has no on-screen keyboard; `tools/scope_type.py` types into it from the Mac.
-- The yellow probe overshoots by about 7 %; the blue one is good.
+- Scope (Rigol DHO814): on the network over Wi-Fi, driven with `tools/dho.py`.
 
 ## Where things are
 
