@@ -10426,3 +10426,11 @@ side of the chip, laid along the same untwisted path as the signal
 wire and soldered to pin 8 there by a short jumper across, or
 simpler, solder the signal pair's two wires to the capacitor's own
 two legs, so that there is no untwisted stretch at all.
+
+2026-11-30 21:39 — The user asked whether U2 (0x20) still answers on I2C. Checked
+by command (nothing else had the port open): "w 20 01", "w 20 80",
+"w 20 55", "w 20 00" each acknowledged and read back as written
+(0001, 0080, 0055, 0000); both ports read 0000 before and after;
+controller supply 4979 mV. Each pattern stayed on only until the
+next command, well under a second. Controller restarted afterwards
+so that the automatic loop runs again ("READY ... state 0000").
