@@ -9792,3 +9792,43 @@ kicad-cli): its green and yellow lights are wired +5 V, resistor,
 light, controller pin as well, so they too are lit by a low level.
 The knitting firmware's "LOW = LED off" comments in src/ayab/fsm.cpp
 match neither board.
+
+### 2026-11-30 13:29 — Capture F prepared: the supply across U3 with the capacitor still on
+
+*Run with: [tools/dho.py](tools/dho.py) over Wi-Fi. Firmware: edgetest (automatic loop, lights corrected) on /dev/cu.usbserial-110, flashed today.*
+
+The user asked what we wanted to measure while the capacitor is still
+there. From the plan of 2026-11-28: capture F, the supply across U3
+(pin 16 against pin 8) at the switch-on that used to reset, to see
+whether the ripple that remains is slow (about 1.6 MHz: the supply
+loop was struck once and rang by itself) or still at 40 to 55 MHz
+(the source itself oscillates). And, from the summary's list, the
+jump of U3's ground against the controller's with the capacitor on,
+never captured.
+
+Simplification now that samples can be downloaded: no search for the
+delay after D12's edge and no second capture at another time base.
+One capture with a million samples at 625 MSa/s holds 1.6 ms at
+1.6 ns per sample, which covers the whole write after D12 falls; the
+burst is then found in the samples.
+
+Set-up sent in full and read back as sent: channel 1 DC, 10x, no
+bandwidth limit, 0.5 V/div, offset -5 V (5 V at mid-screen, range 3
+to 7 V); channel 2 (D12) DC, 10x, 2 V/div, offset +4 V; normal
+acquisition, 1,000,000 samples, 100 us/div, trigger point 400 us left
+of centre (the screen shows -100 to +900 us), 625 MSa/s; edge trigger
+on channel 2, falling, 2.5 V (sent last; reads 2.50 V on the
+picture), normal sweep.
+
+![Set-up for capture F, before the probe is on](journal/dho814-capF-setup.png)
+
+When this picture was taken the scope was waiting and D12 was flat at
+0 V: the automatic loop was not running, for a reason I do not know
+(it had been running when I last listened to it, some minutes
+before; nothing of mine sent it a character). Restarting the
+controller by opening its serial port brought the loop back, and it
+then kept running after the port was closed (checked on the scope for
+8 s). To be watched.
+
+Needed from the user: 9 V on, channel 1's tip on pin 16 and spring on
+pin 8 for a second or two.
