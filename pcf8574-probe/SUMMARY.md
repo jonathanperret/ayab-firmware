@@ -38,9 +38,9 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 | Supply swing at the switch-on (rest 4.88 V) | 3.5 V to 6.2-6.7 V, about 150 ns at 40 MHz | 4.5 V to 5.3 V |
 | Resets, six-coil sequence | 100 in 100 | 0 in 7400 |
 
-- The burst is real, not probe pickup (at most 0.1 V with tip and spring on one wire), and starts about 60 ns before the chip releases its outputs (entries 226, 228).
-- **With the capacitor on (2026-11-30, samples, trigger fixed to the event):** at the switch-on a spike of 0.1 to 0.25 V for 50 ns, the same from rest as with coil current and absent without 9 V; then, only with coil current, the supply loop rings by itself at 2.3 MHz, 60 mV at first. So what strikes the loop needs the coils' current.
-- **Caution:** the size of the fast spike depends strongly on how the probe sits (the same event read 4 V, 0.9 V and 0.2 V the same day). The hand-held figures without the capacitor are to be repeated with the probe in its holder.
+- On 2026-11-27 a control with tip and spring on one wire showed at most 0.1 V, and the burst started about 60 ns before the chip released its outputs (entries 226, 228); see the caution below.
+- **With the capacitor on (2026-11-30, samples, trigger fixed to the event):** the only thing on the supply at the switch-on is the supply loop ringing by itself at 2.3 MHz, 60 mV at first, and only when the coils' current is flowing; nothing from rest. So what strikes the loop needs the coils' current.
+- **The fast bursts are not trustworthy as measured.** With the capacitor on, a fast spike of anything from 0.2 to 4 V came and went with the probe's position alone: it is picked up by the probe. The figures without the capacitor in the table above were taken hand-held in the same frequency range and are to be repeated with the probe in its holder and a control at the same position.
 - Its dips stay above the datasheet's power-on reset voltage (2.4 V at most), which is given for a slow supply only. Its peaks exceed the 6 V absolute maximum.
 - The expander's ground jumps 1 to 1.5 V against the I2C connector's ground at the same instant (entry 229). Not yet measured with the capacitor on.
 - These captures are screen pictures only; samples are saved from now on.

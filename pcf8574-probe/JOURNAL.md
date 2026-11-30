@@ -10225,3 +10225,55 @@ instead, and what strikes it with coil current would then make a
 much larger swing: that is the picture of 2026-11-27 again, now with
 the cause of the ringing tied to the coils' current. To be measured
 once the capacitor is off, with the holder.
+
+### 2026-11-30 20:28 — The burst again, after the user moved the probe
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on as far as I know.*
+
+Started before any result. The user: look at the burst now, has it
+changed; it seems very sensitive to the probe's position. Two
+captures on each D12 edge, same set-up as the previous entry.
+
+2026-11-30 20:29 — Results. Set-ups read back as sent; captures 20:28:21 to
+20:28:45; samples kept (captures/dho814-moved-fall1, -fall2, -rise1,
+-rise2 .npz). The user, meanwhile: the Pi is back up and controlling
+the 9 V supply.
+
+![After the probe was moved: D12 falling](journal/dho814-moved-fall1.png)
+
+![After the probe was moved: D12 rising](journal/dho814-moved-rise1.png)
+
+![Before and after the probe was moved](journal/moved-probe.png)
+
+| supply across U3, from its rest level | 20:13, before | 20:28, after the probe was moved |
+|---|---|---|
+| fast spike, switch-on with coil current | +130 to +200 mV | none upward (+5 to +15 mV); the trace goes straight into the slow dip |
+| fast spike, switch-on from rest | +80 to +260 mV | none (-33 to +45 mV, the noise) |
+| slow swing with coil current: dips at | 1149, 1584, 1997 ns: 61, 34, 23 mV | 1118, 1587, 2016 ns: 66, 36, 21 mV |
+| slow swing from rest | none | none |
+
+Yes, it has changed, and in the most useful way:
+
+- The fast spike is gone in both cases, with nothing altered but the
+  probe's position. So the fast spike was the probe: something it
+  picks up from the driver's outputs swinging, more or less according
+  to where it sits. That settles today's 4 V, 0.9 V and 0.2 V
+  readings of "the same event": none of them was a voltage across
+  the capacitor. It also means the switch-on from rest does nothing
+  measurable to U3's supply with the capacitor on.
+- The slow swing is unchanged to within a few millivolts and a few
+  tens of nanoseconds, before and after. That one is real: the supply
+  loop ringing at 2.3 MHz against the 100 nF, struck when the outputs
+  switch on while the coils' current flows, and only then.
+- For 2026-11-27 (no capacitor, hand-held): the bursts of 3.5 to
+  6.7 V at about 40 to 55 MHz are in the frequency range where this
+  probe picks things up, so their size cannot be trusted. What can
+  be said is what today shows directly: the loop is struck by the
+  current pulse; without the capacitor it would ring at tens of
+  megahertz and larger. How large is the measurement still to make,
+  with a control at the same probe position each time.
+
+Method from now on, for anything fast on this board: two captures,
+one with the tip on the point and one with the tip moved onto the
+ground contact without shifting the probe otherwise; only what
+differs between them counts.
