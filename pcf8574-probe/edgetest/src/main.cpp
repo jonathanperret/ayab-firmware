@@ -270,7 +270,9 @@ static const uint8_t LED_BOARD = _BV(PB5);                        // D13
 void setup() {
   // D12 (port B bit 4): trigger output for the oscilloscope, low at rest.
   DDRB |= _BV(PB4);
-  // The three lights used by the automatic loop, off at rest.
+  // The three lights used by the automatic loop, off at rest (D5 and D6 are
+  // off while their pins are high).
+  PORTD |= LED_D5 | LED_D6;
   DDRD |= LED_D5 | LED_D6;
   DDRB |= LED_BOARD;
   // ADC on, clock prescaler 128 (125 kHz ADC clock from the 16 MHz crystal).
@@ -392,15 +394,18 @@ static bool autoRun = true;
 // the controller's own light for a reset, D5 for none; all off if show
 // is false.
 static void lights(bool show, bool wasReset) {
-  PORTD &= (uint8_t)~(LED_D5 | LED_D6);
+  // D5 and D6 are wired from 5 V through the light and its resistor to the
+  // pin, so each is lit while its pin is low. D13 is lit while its pin is
+  // high.
+  PORTD |= LED_D5 | LED_D6;
   PORTB &= (uint8_t)~LED_BOARD;
   if (!show)
     return;
   if (wasReset) {
-    PORTD |= LED_D6;
+    PORTD &= (uint8_t)~LED_D6;
     PORTB |= LED_BOARD;
   } else
-    PORTD |= LED_D5;
+    PORTD &= (uint8_t)~LED_D5;
 }
 
 // Collects characters into a line and executes the line when it ends;

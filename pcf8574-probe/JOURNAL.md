@@ -9739,3 +9739,33 @@ lights. Comments and names in
 the built program is byte for byte the one already on the board, so
 nothing was flashed. Earlier notes of today that say green or yellow
 mean D5 and D6.
+
+### 2026-11-30 12:38 — The lights D5 and D6 are lit by a low level; edgetest corrected and flashed
+
+*Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp) on /dev/cu.usbserial-110 (7440 bytes, written and verified; nothing else had the port open).*
+
+Photo from the user, automatic loop running, 9 V off, every batch
+reporting 0 resets:
+
+![Bench board with the loop running, 9 V off](journal/bench-lights-9v-off.jpg)
+
+D6 and +5V are lit, D5 and +9V are dark. For "no reset" the firmware
+was driving the D5 pin high and the D6 pin low: so each light is lit
+while its pin is LOW, the opposite of what I had assumed from the
+knitting firmware's comments. The layout (revision G) says the same,
+and I could have read it there before asking: 5 V goes to pad 1 of
+D5 and D6, pad 2 to R5 and R6, and those to the controller's pins D5
+and D6. The controller's own light on D13 is lit by a high level
+(Adafruit's schematic: from the pin through the light to ground).
+
+Also seen on the photo: the 100 nF capacitor is still on U3, and the
+wire stubs.
+
+Firmware corrected: D5 and D6 pins are held high when dark and
+pulled low to light. After flashing: "READY ... vcc 5001 state 0000",
+then "AUTO resets 0 of 100". Expected on the board now: D5 lit, D6
+dark, the controller's D13 dark. To be confirmed by the user.
+
+Side note for the knitting firmware, not looked into: its comments
+say that writing HIGH to these pins switches the lights on; on this
+board revision it is the other way round.
