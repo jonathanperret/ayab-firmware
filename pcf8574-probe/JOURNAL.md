@@ -10591,3 +10591,8 @@ not kept.
 2026-11-30 22:27 — At the user's request, Gqrx 2.17.7 installed (Homebrew cask
 "gqrx") and opened, for watching the dongle live. While Gqrx holds
 the dongle, rtl_sdr cannot use it.
+
+2026-11-30 22:42 — In Gqrx (27 MHz, AM) the user hears only a very faint difference
+when the 9 V is switched off: the impulses are too short to come
+through an audio filter and a waterfall frame. The SDR's raw samples
+(previous entry) are the way to measure them.
