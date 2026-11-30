@@ -10661,3 +10661,51 @@ captures 22:48:57 to 22:49:19, deleted). The signal pair no longer
 carries the supply: either the probe is not on its pads, or its
 pin-16 wire came away when the capacitor was taken off. Asked the
 user.
+
+2026-11-30 22:52 — The user re-soldered the signal pair's wire. Results.
+
+Rest level on a wide range 4.83 V, in the captures 4.84 to 4.88 V:
+ground contact good. 9 V on (9.001 V, 0.14 A). Set-ups read back as
+sent; captures 22:51:03 to 22:51:25 (samples captures/nocap-*.npz).
+
+![Without capacitor, D12 falling](journal/nocap-fall1.png)
+
+![Without capacitor, D12 rising](journal/nocap-rise1.png)
+
+![Without capacitor, against with it](journal/nocap-supply.png)
+
+| supply across U3, end of the signal pair | without capacitor, two captures | with 100 nF (22:45) |
+|---|---|---|
+| switch-on with coil current (resets every time) | 3.51 to 6.58 V, 3.79 to 6.73 V | about 4.5 to 5.2 V |
+| switch-on from rest (never resets) | 4.53 to 5.16 V, 4.50 to 5.18 V | about 4.6 to 5.1 V |
+
+Timing, switch-on with coil current: the trace starts to move at 662
+to 669 ns after D12's edge, with swings of about 0.4 V for some
+35 ns; then the large swing, up to 6.6 and 6.7 V at 710 ns and down
+to 3.5 and 3.8 V at 722 ns, the same in both captures to the
+nanosecond; then a third peak of 5.6 to 6.0 V at 731 ns, and it is
+within 0.3 V of rest after about 90 ns in all.
+
+Reading:
+
+- With the ground contact known to be good and the twisted pair away
+  from the driver, the burst without the capacitor at the switch-on
+  that resets is 3.5 to 6.7 V: the same as the hand-held figures of
+  2026-11-27 (3.47 to 6.2-6.7 V). Those figures stand; my doubt about
+  them is lifted.
+- At the switch-on from rest the supply moves only 0.3 to 0.4 V
+  either way, with or without the capacitor. So the large swing
+  belongs to the switch-on with coil current, the one that resets,
+  and it is that swing the capacitor removes (from about 3.2 V peak
+  to peak to about 0.7 V). The small fast part that remains in both
+  cases is not touched by the capacitor.
+- The large swing is a half-cycle of about 24 ns (6.7 V at 710 ns,
+  3.5 V at 722 ns): about 40 MHz, as on 2026-11-27, and it comes some
+  40 ns after the first movement, not at once.
+- Peaks of 6.6 to 6.7 V, above the chip's 6 V absolute maximum, and
+  a dip to 3.5 V, at every resetting switch-on.
+
+Not yet seen: whether the chip lets go of its outputs before, during
+or after that large swing. Entry 228 (hand-held, 2026-11-27) had
+pin 12 starting to rise about 12 ns before the largest peak. With
+channel 2 on D12 that needs a third channel on pin 12.
