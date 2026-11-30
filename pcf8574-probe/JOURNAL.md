@@ -10893,3 +10893,9 @@ back to 1M; dho.py now asks the scope for errors after reading
 samples and stops if there is one; per_trial.py stops if channel 1
 does not rest at the supply. The trials started on the controller
 (4000) ran out by themselves.
+
+2026-11-30 23:16 — Check run with 1M samples, gap 2200 us, three captures
+(23:15:25 to 23:15:50): sensible again (supply 3.73 to 6.18 V, pin 12
+at 0.0 to 0.12 V afterwards). None of the three reset: the edge has
+moved with use, as in entry 186. Next: 15 captures at 2100 us and 15
+at 2150 us, to get both kinds of trial.

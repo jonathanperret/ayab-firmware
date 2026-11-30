@@ -2,7 +2,7 @@
 
 usage: per_trial.py <name> <pattern hex> <gap us> <captures>
 
-Restarts the controller, starts "t 21 <pattern> 00 10 <gap> 5000 4000 30" (mode 10), then takes
+Restarts the controller, starts "t 21 <pattern> 00 10 <gap> 5000 20000 30" (mode 10), then takes
 <captures> single captures with scope_shot.py (CH3=1, 100k samples), each triggered on D12
 falling. For each: the supply's highest and lowest from 600 to 1000 ns after D12's edge, and
 whether pin 12 (channel 3) is high 5 to 20 us after it, i.e. whether that trial reset.
@@ -17,7 +17,7 @@ port = "/dev/" + sorted(p for p in os.listdir("/dev") if p.startswith("cu.usbser
 p = serial.Serial(port, 115200, timeout=0.5)
 t = time.time()
 while time.time() - t < 4 and not p.readline().startswith(b"READY"): pass
-p.write(("t 21 %s 00 10 %d 5000 4000 30\n" % (pat, gap)).encode())
+p.write(("t 21 %s 00 10 %d 5000 20000 30\n" % (pat, gap)).encode())
 time.sleep(0.5)
 rows = []
 env = dict(os.environ, CH3="1")   # MDEP=100k gave wrong samples and errors, then a scope crash (2026-11-30)
