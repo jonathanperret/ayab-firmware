@@ -10118,3 +10118,48 @@ read back as sent): channel 1 0.5 V/div about 5 V; channel 2 (D12)
 5 V/div at the top; 100 ns/div, trigger point 300 ns left of centre;
 trigger on channel 2 falling at 2.5 V, normal sweep, hold-off back to
 its minimum.
+
+### 2026-11-30 20:10 — Mode 9 trigger: where the burst sits after D12's edges
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest with mode 9 in the automatic loop (flashed today), bench board.*
+
+Started before any result. The user: try again (the probe being back
+on U3, I take it). Three captures on D12 falling and three on D12
+rising, 1 V/div, 200 ns/div, set-up sent in full each time.
+
+2026-11-30 20:11 — Results. All six set-ups read back as sent; captures 20:10:03
+to 20:10:41. Channel 1 rests at 4.87 V, so its probe is back on U3.
+
+![Trigger on D12 falling](journal/dho814-mode9-fall1.png)
+
+![Trigger on D12 rising](journal/dho814-mode9-rise1.png)
+
+![The six captures around D12's edge](journal/mode9-first.png)
+
+(Samples of two captures per edge kept: captures/dho814-mode9-fall1,
+-fall2, -rise1, -rise2 .npz.)
+
+- No burst of the afternoon's size anywhere in the 1.6 ms of any
+  capture: the supply stays within 0.25 V of rest, mostly within
+  0.1 V.
+- Right at D12's edge (5 to 30 ns after it) one capture in three on
+  each edge shows a spike of 0.15 to 0.2 V; D12 itself switching,
+  picked up, I assume.
+- About 650 to 700 ns after D12's edge, in every capture, a wiggle of
+  about 50 mV either way lasting some 50 ns. That is where the
+  expander's outputs should switch: the clock line is released just
+  after D12 changes and takes that long to rise to the chip's
+  threshold through its pull-up. It sits at the same place in all
+  six captures, so the trigger is now fixed to the event as intended.
+- Checked by command that mode 9 really writes: "t 21 7F 00 9 0 5000
+  50 30" and the same in mode 1 both answer "resets 0 other 0 wnak 0
+  dirty 0" (every write acknowledged, every read-back as written).
+  Loop restarted afterwards.
+
+Why the burst is twenty times smaller than at 13:58 (0.9 V then,
+0.05 V now): the simplest explanation is that the 9 V is off this
+evening, so that the driver's outputs do not swing; not known to me,
+to be asked. If so, the 50 mV wiggle is what the expander's own
+switching does to its supply with nothing else going on
+(candidate 4), which is worth having. If the 9 V is on, then the
+afternoon's 0.9 V was the probe again.
