@@ -9832,3 +9832,73 @@ then kept running after the port was closed (checked on the scope for
 
 Needed from the user: 9 V on, channel 1's tip on pin 16 and spring on
 pin 8 for a second or two.
+
+### 2026-11-30 13:45 — Capture F taken: with the capacitor on, the probe shows a burst larger than the scope's range
+
+*Run with: [tools/dho.py](tools/dho.py) over Wi-Fi; analysis typed at the prompt. Firmware: edgetest, automatic loop (seven coils, 7F), bench board, 9 V on.*
+
+13:43 — The user: probe on pins 8 and 16.
+
+A mistake of mine first. I armed the capture without sending the
+set-up again, against the standing rule; the user had meanwhile set
+the scope by hand (1 ms/div, 10000 samples, channel 1 at 2 V/div,
+trigger rising at 2.06 V, auto sweep), and I told the user to lift
+the probe on the strength of "stopped". That first picture is of no
+use for the question:
+
+![First attempt, on the user's hand settings](journal/dho814-capF.png)
+
+Set-up sent again in full and read back as sent 15 s later (as in
+the previous entry: channel 1 0.5 V/div about 5 V, a million samples
+at 625 MSa/s, trigger on D12 falling at 2.5 V), single capture at
+13:43:51. The probe was still in place.
+
+![Capture F: supply across U3 (yellow) and D12 (blue)](journal/dho814-capF2.png)
+
+Samples (a million per channel, 1.6 ns apart, -400 to +1200 us; both
+channels downloaded in 7 s; kept as
+[captures/dho814-capF2.npz](captures/dho814-capF2.npz), the 32 MB
+text file deleted):
+
+![Capture F from the samples](journal/capF2-samples.png)
+
+- At rest, before D12 falls: 4.920 V, 19 mV rms, between 4.78 and
+  5.05 V.
+- First event, 211.4 us after D12 falls (the switch-off): 4.55 to
+  5.73 V, over in about 0.3 us.
+- Second event, 306.5 us after D12 falls (the switch-on, 95 us after
+  the first): it leaves the scope's range both ways, above 7.18 V
+  3 ns in and below 2.82 V at 19 ns (11 samples at the limits), then
+  swings 3.2 to 5.8 V with extremes 8 to 20 ns apart, and is within
+  0.5 V of rest after about 130 ns, within 0.1 V after about 400 ns.
+- So D12's falling edge comes 211 us before the switch-off and
+  306 us before the switch-on (I had computed 190 and 280).
+- Loop's counts just afterwards, 9 V on: 0 resets of 100, twice.
+
+This is not what entry 231 found with the same capacitor (4.50 to
+5.27 V): today's burst is as large as, or larger than, the bursts
+measured without the capacitor on 2026-11-27 (3.5 to 6.7 V), and yet
+the chip does not reset. I do not know why the two days differ.
+What differs between them, any of which could matter:
+
+- seven coils today (7F), six then (7E);
+- the wire stubs have been moved since (two were shorting today);
+  where the probe now touches relative to the capacitor's legs is
+  not known to me. If tip and spring sit on stubs away from where
+  the capacitor joins, the probe reads the stubs as well as the
+  capacitor;
+- then the size came from the scope's screen and trigger levels, now
+  from samples with a trigger that cannot miss the event.
+
+On capture F's own question (slow ring or fast): what the probe shows
+is fast, tens of megahertz, nothing like 1.6 MHz. But until it is
+known that the probe is reading across the capacitor, that answers
+nothing.
+
+Checks proposed, each a second of probe holding: (1) the control,
+tip and spring both on the pin 8 stub, with today's loop; (2) the
+same capture with tip and spring directly on the capacitor's two
+legs; (3) the same with six coils, commanded by me.
+
+The controller's serial port changed from usbserial-110 to
+usbserial-10 during this (replugged by the user, I assume).
