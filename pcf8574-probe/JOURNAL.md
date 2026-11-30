@@ -10342,3 +10342,14 @@ at the switch-on, repeatably (the two captures of each kind agree to
 2 mV), a little more with coil current than from rest. That is the
 floor for the signal pair. Next: the probe on the signal pair's end,
 same captures at 1 V/div about 5 V.
+
+2026-11-30 21:02 — Photo from the user of the arrangement:
+
+![Twisted pairs from U3 to a piece of protoboard, probe in its holder](journal/bench-twisted-pairs.jpg)
+
+Two twisted pairs of wire-wrapping wire (one yellow and blue, one
+green and another colour) run from the top of U3 to a piece of
+protoboard some 15 to 20 cm away, where the probe stands in its
+holder. The 100 nF capacitor is still on U3. Channel 1 reads about
+0 V on average at this moment (-0.08 V), so the probe is still on the
+control pair. 9 V on (8.998 V, 0.12 A).
