@@ -9902,3 +9902,84 @@ legs; (3) the same with six coils, commanded by me.
 
 The controller's serial port changed from usbserial-110 to
 usbserial-10 during this (replugged by the user, I assume).
+
+### 2026-11-30 13:51 — The probe was on the capacitor's legs; more captures with it left in place
+
+*Run with: new [tools/scope_shot.py](tools/scope_shot.py) (full set-up, single capture, picture, samples) over Wi-Fi. Firmware: edgetest, automatic loop 7F, bench board, 9 V on.*
+
+Started before any result. The user, with two photos: the probe is on
+the capacitor's legs and has been for a while, held by a printed
+probe holder. So capture F was taken across the capacitor itself,
+not on stubs away from it.
+
+![Probe tip and ground spring at U3](journal/bench-probe-on-capacitor.jpg)
+
+![Probe in its holder; lights D5, +5V and +9V lit, D6 dark](journal/bench-probe-holder.jpg)
+
+Seen on the photos: the tip is on one leg of the capacitor on top of
+U3; the ground spring's wire leaves the probe's collar, runs out some
+15 to 20 mm as a hairpin and comes back to the other leg at the
+chip's corner. That is a larger loop than "at most 1 cm between the
+spring's end and the tip" of 2026-11-27 (entry 226), and it lies
+between U3 and U5. Lights: D5, +5V and +9V lit, D6 dark, which is the
+corrected firmware's "no reset" and confirms the lights.
+
+With the probe fixed I can repeat captures without the user holding
+anything. Plan, each with the set-up sent in full: (1) the same
+event at 1 V/div so that nothing leaves the range; (2) the switch-on
+from rest (trigger on D12 rising), capture A of the plan but with
+the capacitor on.
+
+2026-11-30 13:52 — Results. Both set-ups read back as sent (channel 1 at 1 V/div
+about 5 V, range 0.6 to 9.4 V; a million samples at 625 MSa/s; trigger
+on D12 at 2.5 V).
+
+Capture at 13:51:33, trigger on D12 falling (the event that used to
+reset):
+
+![Switch-on with coil current, 1 V/div](journal/dho814-capF3-1Vdiv.png)
+
+Capture at 13:51:46, trigger on D12 rising (switch-on from rest):
+
+![Switch-on from rest, 1 V/div](journal/dho814-capF4-from-rest.png)
+
+From the samples ([captures/dho814-capF3-1Vdiv.npz](captures/dho814-capF3-1Vdiv.npz),
+[captures/dho814-capF4-from-rest.npz](captures/dho814-capF4-from-rest.npz)):
+
+![The two bursts side by side](journal/capF-current-vs-rest.png)
+
+| | when | reading between the capacitor's legs | reset |
+|---|---|---|---|
+| switch-off | 208 us after D12 falls | 4.54 to 5.66 V, 90 ns | none |
+| switch-on with coil current | 302 us after D12 falls | 2.31 to 8.78 V; within 0.3 V after 190 ns | none (it did before the capacitor) |
+| switch-on from rest | 207 us after D12 rises | 0.93 to 8.29 V; within 0.3 V after 130 ns | none (never did) |
+
+Nothing left the range this time. Rest level 4.87 to 4.88 V.
+
+What this shows, and it changes the picture:
+
+- The burst is there on the switch-on from rest, as large as on the
+  switch-on that used to reset, and the chip has never reset from
+  rest. So a burst of this size on this probe is not what decides a
+  reset. It goes with the outputs switching on, not with the coils'
+  current (candidate 1 of 2026-11-28, coupling from the outputs'
+  9 V swing, predicted exactly this; candidates 2 and 3 predicted the
+  burst gone from rest).
+- It is also there, at full size, with 100 nF between the very points
+  the probe touches. A real 4 V across a 100 nF capacitor for 10 ns
+  would take a current of tens of amperes, which is absurd. So most
+  of what the probe shows today is not a voltage between the pins: it
+  is picked up by the probe's own loop (the hairpin of the ground
+  spring between U3 and U5) or by the capacitor's legs.
+- That puts the measurements of 2026-11-27 in doubt as well. The
+  control then showed 0.1 V with tip and spring on one wire, but with
+  a different arrangement of spring and stubs, six coils, and sizes
+  read off the screen. Whether the 3.5 to 6.7 V "supply burst" of
+  that day was a voltage between the pins is no longer established.
+  What stands from that day: the capacitor stops the resets (9100
+  trials), today again (every batch 0 with seven coils).
+
+So the question "what does the supply across the chip do" is open
+again, and today's probe arrangement cannot answer it. Needed first:
+the control in today's arrangement, tip and spring on the same leg,
+holder and spring otherwise untouched.
