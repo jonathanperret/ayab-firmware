@@ -10495,3 +10495,7 @@ reading means nothing unless the ground connection is known to be
 good, and it gives a simple test for that: with the ground spring
 lifted the burst appears, with the spring in contact on a ground
 point it should vanish.
+
+2026-11-30 22:19 — The user: the burst's amplitude clearly varies with the 9 V
+level. (Seen by the user while varying the supply; which pickup they
+were watching, the ungrounded probe or other, not stated.)
