@@ -9444,3 +9444,37 @@ pages: C14663 (100 nF, C2) and C1848 (1 µF, C1 and C4 to C6) are both
 "Basic" parts, so neither carries the Extended part fee; they cost
 their own price only, cents per board. They stay; parts list
 unchanged.
+
+### 2026-11-30 12:09 — Plan: the DHO814 on Wi-Fi through a USB dongle
+
+The user has the TP-Link dongle and wants the scope on the network.
+Looked up first; nothing done yet.
+
+- Rigol's user guide and programming guide do not mention Wi-Fi at
+  all (searched both texts); the network settings they describe are
+  for the Ethernet socket. So this is not an official feature.
+- Community reports (Voltlog no. 470, Hackaday 2024-01-18, the EEVblog
+  thread on these scopes): the scope runs Android and its system
+  already has the driver for Realtek RTL8188EU adapters. The TP-Link
+  TL-WN725N in hardware version 2 or 3 is the one reported working
+  (USB ID 0bda:8179 on a DHO804). Other chips are reported not to
+  work or not to reconnect after a restart; one user with firmware
+  00.01.02 SP2 had no success. The adapter is 2.4 GHz only.
+- The scope has no Wi-Fi menu. The network is chosen in Android's own
+  settings, reached either with a USB keyboard on a hub (Super+N) or
+  from a computer with adb over the network (port 55555:
+  "am start com.android.settings"), which needs the scope on Ethernet
+  once. Reported quirks: the dongle is only looked for at power-on,
+  Wi-Fi may need switching on again in the settings after a restart,
+  and the scope's own status shows "disconnected" while it works.
+
+Proposed order: (1) dongle into this Mac for a moment, to read its USB
+ID and so know the chip before anything else; (2) scope on Ethernet,
+adb from the Mac (installed here: Android SDK platform-tools), open
+the settings, the user picks the network on the touch screen;
+(3) Ethernet off, find the scope by name or address, check that
+commands on port 5555 answer, then make dho.py speak to it over the
+network and at last try the sample download.
+
+This scope's firmware is 00.01.04 (dho.py header, 2026-11-27), later
+than the one in the failure report; whether that matters is unknown.
