@@ -9519,3 +9519,12 @@ shows Wi-Fi "Off":
 
 Now with the user: switch it on, choose the network, type the
 password. I watch for an address on wlan0.
+
+2026-11-30 12:15 — The user switched Wi-Fi on and chose a network (Android now says
+"Wi-Fi is enabled", a password dialog has the focus) but cannot type
+the password: the scope's Android has no on-screen keyboard at all
+("ime list -a" is empty). New helper
+[tools/scope_type.py](tools/scope_type.py): asks for a text on this
+computer without showing it and sends it to the scope's focused field
+as key presses through adb. The user runs it, so the password does
+not pass through me.
