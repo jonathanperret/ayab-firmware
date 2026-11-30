@@ -10070,3 +10070,51 @@ the reading has changed again without my doing anything; which of
 the two sizes is the true one I cannot say. Both keep the same rest
 level (4.87 V), so both contacts conduct in both cases. The live
 view is the way to find out: watch the size while moving the probe.
+
+### 2026-11-30 20:07 — edgetest: bit-banged automatic loop with D12 marking the switch-ons exactly
+
+*Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (7572 bytes). Run with: [tools/scope_shot.py](tools/scope_shot.py).*
+
+Started before any result. The user asked why the delay after D12
+varies and, on my answer, to make it fixed. Why it varies: the I2C
+hardware is served by an interrupt after the start, the address and
+each data byte, with the clock held low meanwhile; when another
+interrupt (most likely the Arduino millisecond timer; not measured)
+is being served at that instant, the pause grows by a few
+microseconds. Today's captures: switch-off 211.4, 208.0, 212.3 us
+after D12 falls, switch-on 95.1, 94.4, 95.0 us later.
+
+Change: new mode 9 for the t command, used by the automatic loop.
+Both writes of a trial are bit-banged (as mode 5, which reset as
+often as the hardware write in entry 164), and D12 changes
+immediately before the clock edge of the acknowledge bit, on which
+the expander puts the byte on its port, with interrupts held off for
+those two instructions: D12 rises at the switch-on from rest and
+falls at the switch-on that ends the event. Modes 0 to 8 are
+unchanged. To check now: that the loop still runs and counts, and
+where the burst sits after D12's edges.
+
+2026-11-30 20:09 — Results (resumed in the evening; flashed at about 20:07).
+
+Flashed (7572 bytes written and verified, nothing else had the port
+open; the port is now /dev/cu.usbserial-10). Start-up: "READY ...
+vcc 4979 state 0000", then "AUTO resets 0 of 100" twice, 3.8 s apart:
+the loop runs at the same pace with the bit-banged writes.
+
+Five captures triggered on D12 (three falling, two rising, 1 V/div,
+200 ns/div) all show channel 1 at the bottom of its range, flat:
+its probe is no longer on U3. D12's edges are there. So the new
+trigger works as a trigger, and where the burst sits after it is not
+yet measured. One picture kept, the other captures deleted as they
+show nothing:
+
+![Trigger on D12 falling, channel 1's probe off the board](journal/dho814-mode9-fall1.png)
+
+Not checked either, and it cannot be with the capacitor on: that the
+bit-banged loop resets the chip as the hardware write did.
+
+Scope left set for a live view once the probe is back (sent in full,
+read back as sent): channel 1 0.5 V/div about 5 V; channel 2 (D12)
+5 V/div at the top; 100 ns/div, trigger point 300 ns left of centre;
+trigger on channel 2 falling at 2.5 V, normal sweep, hold-off back to
+its minimum.

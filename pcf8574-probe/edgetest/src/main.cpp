@@ -44,6 +44,9 @@
 //                   stop that ends the write
 //               7 = as mode 4, bit-banged
 //               8 = as mode 7, in high-speed mode
+//               9 = as mode 5, with the first switch-on of the trial
+//                   bit-banged as well and the trigger output D12 marking
+//                   the two switch-ons exactly (see "Trigger output")
 //     G   gap in microseconds (modes 2 and 3)
 //     U   time the pattern is left on before the event, microseconds
 //     N   number of trials
@@ -75,7 +78,8 @@
 //   From start-up until the first character arrives on the serial line, the
 //   sketch runs the hardest known sequence by itself, about 25 times a
 //   second: all seven coils of 0x21 on for 5 ms, then one two-byte write
-//   [00][7F], read-back, 30 ms rest (the same as "t 21 7F 00 1 0 5000 N 30").
+//   [00][7F], read-back, 30 ms rest (the same as "t 21 7F 00 9 0 5000 N 30":
+//   bit-banged, so that D12 marks the switch-ons exactly).
 //   After each trial the lights show its outcome: the light marked D6 and
 //   the controller's own light (D13) for a reset, the light marked D5 for
 //   none. Every 100 trials one line is printed: "AUTO resets R of 100".
@@ -85,14 +89,19 @@
 //   or be prepared to skip an AUTO line.
 //
 // Trigger output for an oscilloscope: pin D12
-//   During every trial of the t command, D12 goes high just before the write
-//   that switches the pattern on from rest (step 4) and low again just
-//   before the switching event (step 5). So a rising edge of D12 comes
-//   before a switch-on from rest and a falling edge before the event. The
-//   switching itself follows when the write's bytes have gone out on the
-//   bus: with the I2C hardware at 100 kHz, roughly 190 us after the edge
-//   for the first data byte and 90 us more for each further byte (to be
-//   measured on the scope). D12 is not used by the interface board.
+//   Modes 0 to 8: during every trial, D12 goes high just before the write
+//   that switches the pattern on from rest and low again just before the
+//   switching event. The switching follows when the write's bytes have gone
+//   out through the I2C hardware: measured on 2026-11-30, about 207 us after
+//   the rising edge for the switch-on from rest, and about 210 us (switch-off)
+//   and 305 us (switch-on) after the falling edge, varying by several
+//   microseconds from trial to trial because that hardware is served by
+//   interrupts.
+//   Mode 9: both writes are bit-banged and D12 changes immediately before
+//   the clock edge on which the expander puts the byte on its port: D12
+//   rises at the switch-on from rest and falls at the switch-on that ends
+//   the event, a fixed fraction of a microsecond before the outputs move.
+//   D12 is not used by the interface board.
 //
 // The script tools/edge_session.py drives this sketch.
 #include <Arduino.h>
@@ -166,7 +175,12 @@ static inline void bbSda(bool released) {
 // Clock one byte out, most significant bit first, then read the
 // acknowledge bit. Returns true if the byte was acknowledged. On entry and
 // on exit the clock is low.
-static bool bbByte(uint8_t value) {
+//   mark: 0 = leave the trigger output D12 alone; 1 = drive it high, 2 = drive
+//   it low, immediately before the clock edge of the acknowledge bit. That
+//   rising clock edge is the one on which the expander puts the byte on its
+//   port, so D12 then changes a fixed fraction of a microsecond before the
+//   outputs do. Interrupts are held off for those two instructions.
+static bool bbByte(uint8_t value, uint8_t mark = 0) {
   for (uint8_t mask = 0x80; mask != 0; mask >>= 1) {
     bbSda((value & mask) != 0);
     delayMicroseconds(BB_HALF_US);
@@ -176,7 +190,14 @@ static bool bbByte(uint8_t value) {
   }
   bbSda(true);
   delayMicroseconds(BB_HALF_US);
-  bbScl(true);
+  if (mark) {
+    uint8_t high = PORTB | _BV(PB4), low = PORTB & (uint8_t)~_BV(PB4);
+    cli();
+    PORTB = (mark == 1) ? high : low;
+    bbScl(true);
+    sei();
+  } else
+    bbScl(true);
   delayMicroseconds(BB_HALF_US);
   bool ack = (PINC & BB_SDA) == 0;
   bbScl(false);
@@ -186,8 +207,10 @@ static bool bbByte(uint8_t value) {
 // "fast" set, the write is preceded by the high-speed code, which the
 // expander does not acknowledge and which switches its input filters to
 // their fast setting until the stop. Every data or address byte that is
-// not acknowledged adds one to wnak.
-static void bbWrite(uint8_t a, const uint8_t *data, uint8_t count, bool fast) {
+// not acknowledged adds one to wnak. "mark" is passed to bbByte for the last
+// data byte only (see there).
+static void bbWrite(uint8_t a, const uint8_t *data, uint8_t count, bool fast,
+                    uint8_t mark = 0) {
   // Take the pins from the I2C hardware. Wire switches on the internal
   // pull-ups by setting the port bits; clear them before driving.
   TWCR = 0;
@@ -210,7 +233,7 @@ static void bbWrite(uint8_t a, const uint8_t *data, uint8_t count, bool fast) {
   if (!bbByte((uint8_t)(a << 1)))
     wnak++;
   for (uint8_t k = 0; k < count; k++) {
-    if (!bbByte(data[k]))
+    if (!bbByte(data[k], (k == count - 1) ? mark : 0))
       wnak++;
   }
   // Stop: data rises while the clock is high. Then hand the pins back.
@@ -321,14 +344,24 @@ static uint8_t trial(uint8_t addr, uint8_t pat, uint8_t off, uint8_t mode,
     }
   }
   // Step 4: switch the pattern on and leave it on for onUs.
-  PORTB |= _BV(PB4); // trigger output high: switch-on from rest follows
-  wr1(addr, pat);
+  if (mode == 9) {
+    // Bit-banged, D12 rising at the clock edge that switches the pattern on.
+    bbWrite(addr, &pat, 1, false, 1);
+  } else {
+    PORTB |= _BV(PB4); // trigger output high: switch-on from rest follows
+    wr1(addr, pat);
+  }
   waitUs(onUs);
   // Step 5: the switching event. "expect" is what the port should
   // read afterwards.
   uint8_t expect = pat;
-  PORTB &= (uint8_t)~_BV(PB4); // trigger output low: the event follows
-  if (mode == 0) {
+  if (mode != 9)
+    PORTB &= (uint8_t)~_BV(PB4); // trigger output low: the event follows
+  if (mode == 9) {
+    // As mode 5, D12 falling at the clock edge that switches back on.
+    const uint8_t bytes[2] = {off, pat};
+    bbWrite(addr, bytes, 2, false, 2);
+  } else if (mode == 0) {
     // Off, and stay off.
     wr1(addr, off);
     expect = off;
@@ -506,7 +539,7 @@ void loop() {
     // two-byte write [00][7F] (off and back on about 90 us later), 30 ms
     // rest. Every 100 trials, one line with the number of resets.
     static uint8_t count = 0, autoResets = 0;
-    bool wasReset = trial(0x21, 0x7F, 0x00, 1, 0, 5000, 30, 0x7F) & 1;
+    bool wasReset = trial(0x21, 0x7F, 0x00, 9, 0, 5000, 30, 0x7F) & 1;
     lights(true, wasReset);
     if (wasReset)
       autoResets++;
