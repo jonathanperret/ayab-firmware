@@ -10596,3 +10596,44 @@ the dongle, rtl_sdr cannot use it.
 when the 9 V is switched off: the impulses are too short to come
 through an audio filter and a waterfall frame. The SDR's raw samples
 (previous entry) are the way to measure them.
+
+### 2026-11-30 22:44 — The 2.3 MHz swing checked once more, probe on the signal pair with its ground checked
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on.*
+
+Started before any result. The user: probe on the signal pair. First
+the rest level (should be the supply, about 4.9 V), then two captures
+on each D12 edge at 0.2 V/div about 4.9 V and one on each at 1 V/div;
+a good ground contact should show no fast ringing of volts.
+
+2026-11-30 22:46 — Results. Rest level on a wide range 4.84 V, in the captures
+4.89 to 4.95 V: the ground contact is good. Set-ups read back as
+sent; captures 22:44:45 to 22:45:23 (samples kept: captures/chk-*.npz).
+
+![Signal pair at 1 V/div, D12 falling](journal/chk-fall-1V.png)
+
+![Signal pair at 0.2 V/div, D12 falling](journal/chk-fall1.png)
+
+![The slow part, from the samples](journal/chk-signal-pair.png)
+
+| at the end of the signal pair, from rest level | switch-on with coil current | switch-on from rest |
+|---|---|---|
+| fast part, 600 to 800 ns after D12 | -0.34 to +0.33 V, about 100 ns | -0.21 to +0.20 V |
+| at 1 V/div | 4.57 to 5.17 V | 4.66 to 5.05 V |
+| slow swing (mean of two captures, smoothed over 40 ns) | peaks and dips at 914, 1131, 1360, 1549, 1786 ns: +25, -48, +16, -16, +27 mV; about 430 ns per cycle | none |
+
+- The 2.3 MHz swing is confirmed a third time, with the ground
+  contact checked: only with coil current, about 50 mV at first,
+  dying over 2 us.
+- With a good ground, the fast part is a tenth of what the
+  ungrounded probe showed (0.3 V against 2 to 3 V), but still three
+  to four times what the control pair showed (0.07 to 0.09 V). So
+  some fast part of 0.2 to 0.3 V may be across the chip, larger with
+  coil current; given the day's history I do not put weight on that
+  figure yet.
+- The supply across U3 with 100 nF on therefore stays within about
+  0.35 V of its rest level at the switch-on, nowhere near the chip's
+  limits.
+
+Next, as agreed: the 100 nF off, check that the board resets with the
+mode-9 loop, then the same measurement without it.
