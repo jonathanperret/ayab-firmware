@@ -10163,3 +10163,65 @@ to be asked. If so, the 50 mV wiggle is what the expander's own
 switching does to its supply with nothing else going on
 (candidate 4), which is worth having. If the 9 V is on, then the
 afternoon's 0.9 V was the probe again.
+
+### 2026-11-30 20:12 — Mode 9 with the 9 V on
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop in mode 9, bench board, 100 nF on U3.*
+
+Started before any result. The user: the 9 V was off for the previous
+entry, it is on now, nothing else changed. So the previous entry's
+captures are the expander switching its outputs with no 9 V on the
+driver: about 50 mV either way on its supply. Same six captures now.
+
+2026-11-30 20:14 — Results. All six set-ups read back as sent; captures 20:12:50
+to 20:13:31; samples kept (captures/dho814-mode9-9v-fall1 to 3,
+-rise1 to 3 .npz).
+
+![Trigger on D12 falling, 9 V on](journal/dho814-mode9-9v-fall1.png)
+
+![Trigger on D12 rising, 9 V on](journal/dho814-mode9-9v-rise1.png)
+
+![9 V on against 9 V off](journal/mode9-9v-on-off.png)
+
+| supply across U3, about its rest level | 9 V off | 9 V on, switch-on from rest | 9 V on, switch-on after the gap (coil current flowing) |
+|---|---|---|---|
+| spike where the outputs switch | about 50 mV either way | +0.08 to +0.26 V, -0.07 to -0.14 V, three captures | +0.13 to +0.20 V, -0.10 to -0.13 V, three captures |
+| when | 650 to 700 ns after D12 | largest at 678 to 682 ns | largest at 682 ns in all three |
+| afterwards | nothing | nothing above the noise (10 mV) | a slow swing: dips 61, 34, 23, 18 mV deep at 1149, 1584, 1997, 2430 ns, 430 ns apart (2.3 MHz), on a level about 20 mV low |
+
+(The slow swing's figures are from the mean of the three captures,
+smoothed over 40 ns.)
+
+Reading:
+
+- The trigger is fixed to the event to within a couple of
+  nanoseconds: the spike's peak is at 678 to 682 ns after D12's edge
+  in all six captures.
+- Two different things happen at the switch-on, and the capture now
+  separates them:
+  1. a spike of 0.1 to 0.25 V lasting about 50 ns, there from rest
+     as well as with coil current, absent without 9 V. It goes with
+     the driver's outputs swinging by 9 V.
+  2. a slow, decaying swing at 2.3 MHz, 60 mV at first, only when the
+     coils' current is flowing. This is the supply loop ringing by
+     itself against the 100 nF, struck once: the answer to capture
+     F's question. I had predicted about 1.6 MHz from 98 nH and
+     100 nF; 2.3 MHz means about 48 nH if the capacitor is really
+     100 nF, or the estimated 98 nH with about 50 nF. Either way the
+     loop is the one in the model, and what strikes it needs the
+     coils' current, as the current pulse in the driver's loop does
+     (candidates 2 and 3) and the outputs' swing does not.
+- The spike today is a fifth of what I measured at 13:58 (0.9 V) and
+  a fortieth of 13:51, same board, same capacitor, same event, the
+  probe "reseated" in between and again put back this evening. The
+  rest level is the same every time. So the size of the fast spike
+  on this probe is not a trustworthy number yet; the smallest reading
+  is the one to believe until a control says otherwise, since a poor
+  contact can only add. The slow swing does not have this problem: a
+  2.3 MHz signal is not something the probe's loop picks up.
+
+Without the capacitor, the same loop rings at tens of megahertz
+instead, and what strikes it with coil current would then make a
+much larger swing: that is the picture of 2026-11-27 again, now with
+the cause of the ringing tied to the coils' current. To be measured
+once the capacitor is off, with the holder.
