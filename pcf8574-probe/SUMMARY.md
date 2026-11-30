@@ -39,6 +39,7 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 | Resets, six-coil sequence | 100 in 100 | 0 in 7400 |
 
 - The burst is real, not probe pickup (at most 0.1 V with tip and spring on one wire), and starts about 60 ns before the chip releases its outputs (entries 226, 228).
+- **In doubt since 2026-11-30:** with the probe on the capacitor's own legs, samples show a burst of 1 to 9 V at the switch-on, as large from rest (where the chip never resets) as with coil current, and with no reset. A capacitor cannot have that across it, so the probe arrangement of that day picks most of it up; how much of the figures in this table is pickup is to be re-established with a control.
 - Its dips stay above the datasheet's power-on reset voltage (2.4 V at most), which is given for a slow supply only. Its peaks exceed the 6 V absolute maximum.
 - The expander's ground jumps 1 to 1.5 V against the I2C connector's ground at the same instant (entry 229). Not yet measured with the capacitor on.
 - These captures are screen pictures only; samples are saved from now on.
