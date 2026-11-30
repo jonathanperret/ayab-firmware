@@ -10371,3 +10371,58 @@ is on the control pair's pads after all, or the signal pair's wire
 from pin 16 is not connected at one end, or the two pairs are the
 other way round from what the user believes. Asked the user to check
 with a meter for 5 V between the signal pair's two pads.
+
+2026-11-30 21:33 — Results, the probe now on the signal pair (channel 1 averages
+4.75 V before the first capture). 9 V on (9.001 V, 0.11 A; one read
+of the supply through the Pi answered "DP100 not found", the next
+worked). Set-ups read back as sent.
+
+At 0.2 V/div about 4.9 V (21:30:48 to 21:31:11; samples
+captures/dho814-pair-signal-fall1, -fall2, -rise1, -rise2 .npz) the
+switch-on goes off the range both ways; at 1 V/div about 5 V
+(21:31:30 and 21:31:38):
+
+![Signal pair, D12 falling, 1 V/div](journal/dho814-pair-signal-fall-1V.png)
+
+![Signal pair, D12 rising, 1 V/div](journal/dho814-pair-signal-rise-1V.png)
+
+![Signal pair against control pair](journal/pairs-signal-vs-control.png)
+
+| at the far end of the pairs, from rest level | signal pair (pins 16, 8) | control pair (both on pin 8) |
+|---|---|---|
+| switch-on with coil current | -2.05 to +3.37 V, peak at 682 ns, ringing at about 22 MHz | -0.09 to +0.07 V |
+| switch-on from rest | -2.78 to +2.95 V, peak at 682 ns, ringing at about 28 MHz | -0.07 to +0.05 V |
+| bus activity before D12 (every 18 us) | up to +0.58 / -0.32 V | +/-0.01 V |
+| slow swing after the switch-on with coil current | dips of about 35, 30, 20 mV, 430 to 450 ns apart | (not looked at) |
+| slow swing from rest | none | |
+
+What this shows and what it does not:
+
+- The slow 2.3 MHz swing seen with the probe on the capacitor's legs
+  appears here too, with coil current only. That part is confirmed
+  by two different probe arrangements.
+- The fast part is thirty to forty times larger on the signal pair
+  than on the control pair, so by the logic of the control it would
+  be a voltage between pins 16 and 8. But it contradicts the
+  measurement 40 minutes earlier with the probe on the capacitor's
+  legs, which showed nothing of the kind, and 3 V at 25 MHz across a
+  100 nF part would need amperes. So I do not take it as the voltage
+  across the chip yet.
+- A likely flaw of the control, which I had pointed out as the weak
+  spot but not drawn the consequence from: pins 16 and 8 are at
+  opposite corners of U3, so the signal pair's pin-16 wire runs
+  untwisted across the chip, over its bus and port pins, before the
+  twist starts; the control pair, both ends on pin 8, has no such
+  stretch. The signal pair also picks up the bus activity before D12
+  (half a volt) where the control pair shows nothing, which points
+  the same way: the difference between the two pairs is in that
+  untwisted stretch, not across the capacitor.
+- Also possible: the 15 to 20 cm pair, driven at one end and open at
+  the probe, ringing as a line together with the probe's
+  capacitance. I have not worked out whether that fits 22 to 28 MHz.
+
+To separate these: put the control pair's second wire on pin 16's
+side of the chip, laid along the same untwisted path as the signal
+wire and soldered to pin 8 there by a short jumper across, or
+simpler, solder the signal pair's two wires to the capacitor's own
+two legs, so that there is no untwisted stretch at all.
