@@ -10277,3 +10277,23 @@ Method from now on, for anything fast on this board: two captures,
 one with the tip on the point and one with the tip moved onto the
 ground contact without shifting the probe otherwise; only what
 differs between them counts.
+
+2026-11-30 20:31 — The user: the tip cannot be moved onto the ground contact
+without shifting the probe. Right; the method I wrote at the end of
+the previous entry cannot be carried out as stated, and is
+withdrawn. Proposed instead:
+
+1. Without touching the probe: compare the two switch-ons of the
+   same trial, from rest and with coil current, at one probe
+   position (the firmware gives both, D12 says which). The outputs
+   swing by the same 9 V in both, so what the probe picks up from
+   that swing is the same in both and drops out of the difference.
+   Limit: anything picked up from the current pulse itself, which
+   only exists with coil current, stays in.
+2. For a number that can be trusted: take the measuring point away
+   from the driver. A tightly twisted pair, 5 to 10 cm, soldered to
+   pins 16 and 8 and probed at its far end; and beside it a second
+   identical pair with both wires soldered to pin 8, as a permanent
+   control. The probe then moves between two pair ends that lie side
+   by side, away from the driver, and whatever the control pair shows
+   is pickup.
