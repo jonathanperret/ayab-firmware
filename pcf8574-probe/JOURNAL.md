@@ -9505,3 +9505,17 @@ dongle plugged into the Mac, scope's USB also plugged into the Mac.
 Next: the user moves the dongle to the scope's USB socket; I watch
 for the wlan interface, then open Android's Wi-Fi settings on the
 scope's screen for the user to choose the network.
+
+2026-11-30 12:14 — The user moved the dongle to the scope while it was running. The
+interface wlan0 appeared 36 s into my watch (MAC c0:3a:55:ef:9c:53),
+with the driver's messages in the kernel log: so on this firmware the
+dongle is taken without a restart, contrary to one report. Android's
+Wi-Fi was still down ("Wi-Fi is unknown state", supplicant
+INTERFACE_DISABLED). Opened Android's Wi-Fi settings on the scope's
+screen with "am start -a android.settings.WIFI_SETTINGS"; the page
+shows Wi-Fi "Off":
+
+![Android Wi-Fi settings on the scope, off](journal/dho814-android-wifi-off.png)
+
+Now with the user: switch it on, choose the network, type the
+password. I watch for an address on wlan0.
