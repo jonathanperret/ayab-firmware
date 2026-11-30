@@ -1,10 +1,19 @@
-"""Talk to the Rigol DHO814 over USB. Runs on the Raspberry Pi, where the scope is /dev/usbtmc0.
+"""Talk to the Rigol DHO814, over the network or over USB.
 
-usage: dho.py q "<query>" ["<query>" ...]   send each query and print its answer
-       dho.py w "<command>" [...]           send commands that have no answer
-       dho.py png <out.png>                 save a picture of the scope's screen
-       dho.py wav <out.csv> [channel ...]   save the samples of the stopped capture as volts
-                                            (channels 1 to 4; default: every channel displayed)
+usage: dho.py [@where] q "<query>" ["<query>" ...]   send each query and print its answer
+       dho.py [@where] w "<command>" [...]           send commands that have no answer
+       dho.py [@where] png <out.png>                 save a picture of the scope's screen
+       dho.py [@where] wav <out.csv> [channel ...]   save the samples of the stopped capture as volts
+                                                     (channels 1 to 4; default: every channel displayed)
+
+where: a network address, optionally with a port ("@192.168.0.159", "@192.168.0.159:5555"), or a
+device file ("@/dev/usbtmc0"). Without it, the environment variable DHO is used, and failing
+that the network address in DEFAULT below.
+
+Over the network (since 2026-11-30, the scope being on Wi-Fi through a USB dongle): a plain
+connection to port 5555, commands and answers as lines of text. Runs on any computer.
+
+Over USB: only on the Raspberry Pi, where the scope is /dev/usbtmc0.
 
 The Pi's kernel driver (usbtmc) is used directly, by writing to and reading from the device file;
 no Python package is needed. A udev rule (/etc/udev/rules.d/60-rigol-usbtmc.rules) lets members
@@ -18,35 +27,60 @@ the scope's USB connection is detached and attached again, which on the Pi can b
 (1-1 is the port the scope was on; see "usb 1-1" in the kernel log).
 
 The sample download ("wav") follows section 3.28 of the scope's programming guide
-(datasheets/rigol-dho800-900-programming-guide.pdf). Written on 2026-11-28 without the scope
-at hand: NOT YET TRIED on the instrument. Two things the guide does not say, assumed here and
-to be checked on first use against the scope's own readings, which "wav" prints for that purpose:
-  - the two bytes of each sample arrive low byte first, as an unsigned number;
-  - how many samples one request may ask for (asked for in batches of BATCH).
+(datasheets/rigol-dho800-900-programming-guide.pdf). Two things the guide does not say:
+  - the two bytes of each sample arrive low byte first, as an unsigned number. First tried on
+    2026-11-30 over the network, on a flat trace near 0 V with 10000 samples in memory: the
+    volts came out at the trace's level and their lowest and highest agree with the scope's
+    own measurements to 0.2 mV, which the other byte order could not give. Still to be seen
+    on a signal with some height;
+  - how many samples one request may ask for (asked for in batches of BATCH): 10000 in one
+    request works; a memory deeper than BATCH has not been tried.
+"wav" prints the scope's own lowest, highest and mean readings next to its own for comparison;
+the scope's mean came back as 9.9E+37 (its way of saying "no reading") on that first try.
 """
 
-import os, struct, sys
+import os, socket, struct, sys
 
-DEV = "/dev/usbtmc0"
+DEFAULT = "192.168.0.159"  # the scope's address on Wi-Fi, given by the router on 2026-11-30; may change
+PORT = 5555  # the scope's port for commands over the network
 CHUNK = 4096  # bytes asked for per read; see the note above
 BATCH = 50000  # samples asked for per request when downloading a capture
 
 
 class Scope:
-    def __init__(self, dev=DEV):
-        self.dev = dev
-        self.fd = os.open(dev, os.O_RDWR)
+    def __init__(self, where=None):
+        """where: a device file ("/dev/usbtmc0") or a network address ("host" or "host:port")."""
+        where = where or os.environ.get("DHO") or DEFAULT
+        self.where = where
+        if where.startswith("/"):
+            self.fd, self.sock = os.open(where, os.O_RDWR), None
+        else:
+            host, _, port = where.partition(":")
+            self.sock = socket.create_connection((host, int(port or PORT)), timeout=20)
+            self.fd = None
 
     def write(self, cmd):
         """Send one command."""
-        os.write(self.fd, (cmd + "\n").encode())
+        if self.sock:
+            self.sock.sendall((cmd + "\n").encode())
+        else:
+            os.write(self.fd, (cmd + "\n").encode())
+
+    def _read(self):
+        """Read the next piece of the scope's answer (at most CHUNK bytes)."""
+        if self.sock:
+            piece = self.sock.recv(CHUNK)
+            if not piece:
+                raise RuntimeError("the scope closed the connection")
+            return piece
+        return os.read(self.fd, CHUNK)
 
     def query(self, cmd):
         """Send a query and return its one-line answer as text."""
         self.write(cmd)
         buf = b""
         while not buf.endswith(b"\n"):
-            buf += os.read(self.fd, CHUNK)
+            buf += self._read()
         return buf.decode().strip()
 
     def query_block(self, cmd):
@@ -59,14 +93,14 @@ class Scope:
         buf = b""
         need = None  # total length of the answer, known once its header is in
         while need is None or len(buf) < need:
-            buf += os.read(self.fd, CHUNK)
+            buf += self._read()
             if need is None and len(buf) > 11:
                 n = int(buf[1:2])
                 need = 2 + n + int(buf[2 : 2 + n])
         if len(buf) == need:
             # The newline that ends the answer has not come yet; take it now so that it
             # does not turn up in front of the next answer.
-            buf += os.read(self.fd, CHUNK)
+            buf += self._read()
         return buf[2 + n : need]
 
     def waveform(self, channel):
@@ -135,12 +169,17 @@ class Scope:
         print("wrote", path, len(times), "samples of channels", channels)
 
     def close(self):
-        os.close(self.fd)
+        if self.sock:
+            self.sock.close()
+        else:
+            os.close(self.fd)
 
 
 if __name__ == "__main__":
-    what, args = sys.argv[1], sys.argv[2:]
-    s = Scope()
+    argv = sys.argv[1:]
+    where = argv.pop(0)[1:] if argv and argv[0].startswith("@") else None
+    what, args = argv[0], argv[1:]
+    s = Scope(where)
     if what == "q":
         for c in args:
             print(c, "->", s.query(c))

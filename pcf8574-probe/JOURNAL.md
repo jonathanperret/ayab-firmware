@@ -9542,3 +9542,55 @@ showed "offline" while the first was open.
 
 Now with the user: pull the Ethernet cable. I watch for the Ethernet
 address to stop answering and then query through 192.168.0.159.
+
+### 2026-11-30 12:18 — The scope works over Wi-Fi alone; dho.py over the network; first sample download
+
+*Run with: [tools/dho.py](tools/dho.py) on the Mac. Scope: DHO814, firmware 00.01.04, at 192.168.0.159 through the TP-Link dongle. No board involved.*
+
+About 56 s into my watch the user had pulled the Ethernet cable (the
+Ethernet address stopped answering). Through the Wi-Fi address,
+port 5555: *IDN? answered; :LAN:STAT? says UNLINK and the scope's own
+network page says DISCONNECTED (the quirk the reports mention: its
+status follows the Ethernet socket), while :LAN:IPAD? and :LAN:VISA?
+give 192.168.0.159. Ping from the Mac: 5 of 5, 7 to 90 ms.
+
+dho.py changed to speak either way: over the network (a plain
+connection to port 5555; now the default, address 192.168.0.159) or
+through the Pi's USB device file as before ("@/dev/usbtmc0"). It now
+runs on the Mac; the Pi is no longer needed for the scope.
+
+Tried over Wi-Fi, scope as the user had left it (channel 1 only,
+50 mV/div, 2 us/div, nothing visible on the trace, 10000 samples in
+memory at 312.5 MSa/s, running in auto):
+
+- Queries: fine.
+- Screen picture: 94045 bytes, then 101608 bytes, each in about a
+  second and whole. The 4096-byte limit of the USB path does not
+  arise here.
+- Sample download, first ever try of "wav": scope stopped (:STOP),
+  10000 samples of channel 1 read in one request, written to
+  [captures/dho814-wifi-first.csv](captures/dho814-wifi-first.csv).
+  Preamble: 3.2 ns per sample, first sample at -16 us, 6.6667 uV per
+  count, reference count 32768. Samples: lowest -1.9 mV, highest
+  +0.2 mV, mean -0.8 mV. The scope's own readings: lowest -1.87 mV,
+  highest +0.03 mV, mean "9.9E+37" (no reading). Scope set running
+  again afterwards (:RUN).
+
+![Scope screen at the first sample download over Wi-Fi](journal/dho814-wifi-first.png)
+
+Reading:
+
+- The byte order assumed (low byte first, unsigned) is right: with
+  the reference at 32768 the samples land on the trace's level; the
+  other order would scatter them over the whole range.
+- The agreement is to 0.2 mV on a flat trace. That checks the offset,
+  not the scale: a signal of known height is needed for that (the
+  scope's own calibration output would do).
+- Batches: 10000 samples in one request works. Nothing deeper tried.
+- The scope's "highest" is 0.17 mV below mine; its measurements may
+  be taken on the screen's points and not on every sample. Not
+  looked into.
+
+Still open on the Wi-Fi side: whether the scope reconnects by itself
+after a power cycle (reports differ), and whether the router keeps
+giving it the same address.
