@@ -10865,3 +10865,31 @@ The test that would: at a gap on the edge (2200 us), where the same
 sequence sometimes resets and sometimes not, capture many single
 trials with pin 12 and see whether the trials that reset are those
 with the higher peak. The user reports channel 3 back on pin 12.
+
+### 2026-11-30 23:13 — Single trials on the edge of resetting: peak against reset, trial by trial
+
+*Run with: [tools/per_trial.py](tools/per_trial.py), [tools/scope_shot.py](tools/scope_shot.py) (now MDEP to choose the memory depth). Firmware: edgetest, mode 10. No capacitor, 9 V on.*
+
+Started before any result. The user: channel 3's probe on pin 12, in
+the holder now. Six coils (7E), 5 ms on, gap 2200 us (the edge in the
+gap sweep), trials running continuously; single captures one after
+another, each giving the supply's peak and dip and, from pin 12,
+whether that trial reset.
+
+2026-11-30 23:15 — Stopped. The 13 captures taken (23:13:11 to 23:13:55) are
+wrong: channel 1 "2.45 to 2.53 V" and channel 3 "2.37 V" in every one,
+values the board cannot give; meanwhile the user saw many "remote
+command execute error" messages on the scope, and its error queue
+held -200 "Command execute failed". I stopped the run; the scope then
+refused connections for about 18 s and the user reports it crashed.
+After it came back it answered normally, with its error queue empty,
+memory depth 10k and trigger in auto: it had restarted. Results
+discarded.
+
+The one change from the captures that worked: memory depth 100k
+instead of 1M (to make each download quicker), with three channels
+on. I take that to be the cause, without proof. Changed: per_trial.py
+back to 1M; dho.py now asks the scope for errors after reading
+samples and stops if there is one; per_trial.py stops if channel 1
+does not rest at the supply. The trials started on the controller
+(4000) ran out by themselves.

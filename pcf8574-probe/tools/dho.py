@@ -128,6 +128,9 @@ class Scope:
                 )
             raw += part
         # format, type, points, count, xincrement, xorigin, xreference, yincrement, yorigin, yreference
+        err = self.query(":SYST:ERR?")
+        if not err.startswith("0,"):
+            raise RuntimeError("channel %d: the scope reported an error while sending its samples: %s" % (channel, err))
         pre = self.query(":WAV:PRE?").split(",")
         xinc, xorg = float(pre[4]), float(pre[5])
         yinc, yorg, yref = float(pre[7]), float(pre[8]), float(pre[9])
