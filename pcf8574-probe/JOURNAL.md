@@ -10297,3 +10297,48 @@ withdrawn. Proposed instead:
    control. The probe then moves between two pair ends that lie side
    by side, away from the driver, and whatever the control pair shows
    is pickup.
+
+### 2026-11-30 21:00 — Twisted pairs fitted; first captures on the control pair
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py) (now with the mid-screen voltage as an argument). Firmware: edgetest, loop in mode 9, bench board.*
+
+Started before any result. The user has fitted the two twisted pairs
+of wire-wrapping wire as discussed (signal pair on pins 16 and 8,
+control pair with both wires on pin 8, far ends on separate pads of a
+piece of protoboard) and has the probe on the end of the control
+pair. Not known to me: the pairs' length, whether the 100 nF is still
+on, whether the 9 V is on. Two captures on each D12 edge, channel 1
+at 0.2 V/div about 0 V.
+
+2026-11-30 21:02 — Results on the control pair.
+
+Two false starts of mine, both discarded. First, the scope ignored
+the channel offset I sent as "-0" and kept -5 V, so the trace was off
+the screen; scope_shot.py now sends "0" and stops if channel 1's
+scale or offset do not read back as sent. Second, the first good
+captures (21:01:00 to 21:01:23) showed nothing at all, within 17 mV:
+the bench supply, read through the Pi, was "output off". Switched on
+by me at about 21:01:40 ("output ON, measured 8.999 V, 0.142 A";
+0.12 to 0.16 A while the loop runs). Left on.
+
+With the 9 V on, set-ups read back as sent (channel 1 at 0.2 V/div
+about 0 V, range -0.87 to +0.87 V):
+
+![Control pair, D12 falling](journal/dho814-pair-control-fall1.png)
+
+![Control pair, D12 rising](journal/dho814-pair-control-rise1.png)
+
+| control pair (both wires on pin 8) | lowest | highest | where |
+|---|---|---|---|
+| switch-on with coil current, two captures | -90, -88 mV | +61, +61 mV | from 678 ns after D12, for about 100 ns |
+| switch-on from rest, two captures | -71, -71 mV | +46, +45 mV | at 686 ns |
+| 9 V off, four captures | -17 mV | +15 mV | nowhere in particular |
+
+Rest level -5 mV. Samples: captures/dho814-pair-control-fall1, -fall2,
+-rise1, -rise2 .npz.
+
+So at the end of the control pair the probe picks up less than 0.1 V
+at the switch-on, repeatably (the two captures of each kind agree to
+2 mV), a little more with coil current than from rest. That is the
+floor for the signal pair. Next: the probe on the signal pair's end,
+same captures at 1 V/div about 5 V.
