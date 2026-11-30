@@ -10557,3 +10557,33 @@ different moments.)
 The user has meanwhile plugged an SDR dongle into the Mac: it shows
 as Realtek "RTL2838UHIDIR" (USB 0bda:2838, an RTL-SDR). No SDR
 software is installed here yet.
+
+### 2026-11-30 22:26 — The switch-on picked up with the SDR dongle
+
+*Run with: rtl_sdr (Homebrew package librtlsdr 2.0.3, installed for this), analysis typed at the prompt; [tools/psu](tools/psu). Firmware: edgetest, loop in mode 9.*
+
+rtl_test: Realtek RTL2838UHIDIR, Rafael Micro R820T tuner (covers
+about 24 MHz to 1.7 GHz). Antenna and its position as the user left
+them; not known to me. One second of samples (2.4 MS/s, gain 30 dB)
+at 27, 50 and 100 MHz, with the 9 V on and then off (switched through
+the Pi; back on at the end, 9.001 V).
+
+| centre frequency | 9 V on | 9 V off |
+|---|---|---|
+| 27 MHz | 78 impulses in 0.98 s, up to 151 counts | none above 40 counts (largest 32) |
+| 50 MHz | 45 impulses, up to 83 counts | none above 30 counts (largest 22) |
+| 100 MHz | nothing standing out of the noise | the same |
+
+At 27 MHz the impulses come in threes, 5.2 ms, 2.5 ms and 30.4 ms
+apart (38.1 ms in all, one trial of the loop): the switch-on from
+rest (the strongest, 127 to 151 counts), 5.2 ms later the event
+(switch-off and switch-on 95 us apart, one impulse at this
+resolution, 67 to 77), and 2.5 ms after that the write that switches
+everything off at the end of the trial (63 to 81). At 50 MHz the
+first two show, the third mostly not.
+
+So the switching radiates, mainly in the tens of megahertz and less
+at 100 MHz, and not at all without the 9 V; and the switch-off at the
+end of a trial radiates too, at a level not far below the switch-ons,
+although switch-offs never reset the chip. The raw recordings were
+not kept.
