@@ -9478,3 +9478,30 @@ network and at last try the sample download.
 
 This scope's firmware is 00.01.04 (dho.py header, 2026-11-27), later
 than the one in the failure report; whether that matters is unknown.
+
+### 2026-11-30 12:13 — Wi-Fi for the scope: dongle identified, scope found on Ethernet
+
+Started at about 12:10. The user: scope on Ethernet and powered on,
+dongle plugged into the Mac, scope's USB also plugged into the Mac.
+
+- Dongle, read on the Mac: Realtek "802.11n NIC", USB ID 0bda:8179.
+  That is the RTL8188EUS, the chip reported working on a DHO804.
+- Scope, seen from the Mac over USB: Rigol DHO814, serial
+  DHO8A280900779 (macOS has no driver to talk to it that way).
+- Scope on the network: found by trying port 5555 on every address of
+  192.168.0.x; it is 192.168.0.139 (network name
+  android-cd830f7525b3065d, MAC 00:19:AF:9E:A9:6B). Over that port:
+  *IDN? gives RIGOL TECHNOLOGIES,DHO814,DHO8A280900779,00.01.04;
+  :LAN:STAT? CONNECTED; host name RIGOL_DHO8A280900779; mDNS off
+  (:LAN:MDNS? 0), which is why it did not show up by name;
+  :LAN:VISA? TCPIP::192.168.0.139::INSTR. So commands over the
+  network work on Ethernet, with a plain connection to port 5555.
+- Android side (adb to port 55555, read only): Android 7.1.2, kernel
+  4.4.126, board "rk3399_rigol". The module 8188eu is present in
+  /system/lib/modules and already loaded. Wi-Fi is switched on in the
+  settings (wifi_on = 1), no wlan interface yet (no dongle). Packages
+  include com.android.settings, com.rigol.scope, com.rigol.webcontrol.
+
+Next: the user moves the dongle to the scope's USB socket; I watch
+for the wlan interface, then open Android's Wi-Fi settings on the
+scope's screen for the user to choose the network.
