@@ -10637,3 +10637,27 @@ sent; captures 22:44:45 to 22:45:23 (samples kept: captures/chk-*.npz).
 
 Next, as agreed: the 100 nF off, check that the board resets with the
 mode-9 loop, then the same measurement without it.
+
+### 2026-11-30 22:48 — 100 nF removed from U3: resets with the mode-9 loop, and the supply across U3 without it
+
+*Run with: a serial listener typed at the prompt, [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 9 V on.*
+
+Started before any result. The user has taken the capacitor off U3.
+First: does the automatic loop (mode 9, bit-banged, seven coils)
+reset the chip again? Then captures on the signal pair as in the
+previous entry, ground contact checked by the rest level.
+
+2026-11-30 22:49 — Results.
+
+Resets: back with the capacitor gone. Serial line from a fresh start:
+"READY ... vcc 4979 state 0000", then "AUTO resets 100 of 100" three
+times (300 of 300). So the mode-9 loop (bit-banged, seven coils)
+resets the chip every time, as the hardware write did; the corrected
+lights should show D6 lit. 9 V on (8.999 V, 0.10 A).
+
+Supply across U3: no measurement. Channel 1 reads about 0 V (average
+-0.06 V on a wide range, flat at the bottom of the range in four
+captures 22:48:57 to 22:49:19, deleted). The signal pair no longer
+carries the supply: either the probe is not on its pads, or its
+pin-16 wire came away when the capacitor was taken off. Asked the
+user.
