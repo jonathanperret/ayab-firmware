@@ -10908,3 +10908,27 @@ resetting, supply 3.75 to 6.26 V. Two captures at a 100 us gap
 3.68 to 6.79 V. So channel 3 is right. And 2100 us, 300 of 300 resets
 earlier this evening, now gives none in 8: the edge has moved. Next:
 captures at shorter gaps to find it.
+
+2026-11-30 23:22 — Stopped at the user's request after 20 captures; controller
+restarted (which ends the 20000-trial command; automatic loop again).
+Single trials, six coils, mode 10, pin 12 telling reset or not:
+
+| gap | when | trials | reset | supply peak | supply dip |
+|---|---|---|---|---|---|
+| 2100 us | 23:16-23:17 | 8 | 0 | 6.05 to 6.26 V | 3.75 to 3.88 V |
+| 1600 us | 23:18-23:20 | 8 | 8 | 6.42 to 6.57 V | 3.64 to 3.73 V |
+| 1800 us | 23:20-23:21 | 8 | 8 | 6.18 to 6.41 V | 3.69 to 3.76 V |
+| 1950 us | 23:21-23:22 | 4 | 4 | 6.17 to 6.27 V | 3.69 to 3.79 V |
+
+Every gap gave all or nothing, so there was no single gap where the
+same sequence went both ways. Across gaps, the peaks overlap: trials
+that reset had peaks as low as 6.17 and 6.18 V, a trial that did not
+reset had 6.26 V. So a fixed threshold on the peak does not separate
+them, unless the board's sensitivity itself moved during those six
+minutes (it moves with use, entry 186, and the 2100 us trials came
+first). The dips overlap completely, as before. Captures deleted
+after measurement.
+
+Next, at the user's request: the scope's waveform recording, to catch
+many consecutive trials in one go, so that drift no longer separates
+the trials being compared.
