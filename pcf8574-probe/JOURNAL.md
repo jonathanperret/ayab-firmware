@@ -10932,3 +10932,74 @@ after measurement.
 Next, at the user's request: the scope's waveform recording, to catch
 many consecutive trials in one go, so that drift no longer separates
 the trials being compared.
+
+### 2026-11-30 23:23 — Waveform recording: first test, five frames
+
+*Run with: new [tools/rec_trials.py](tools/rec_trials.py). Firmware: edgetest, mode 10. No capacitor, 9 V on.*
+
+Started before any result. Programming guide section 3.19: recording
+on, number of frames, start, then each frame made current
+(:RECord:WREPlay:FCURrent) and read. The guide does not say that
+:WAV:DATA? then returns the current frame; that is what this test
+checks, reading the screen's points (:WAV:MODE NORM) and stopping at
+the first error. Six coils, gap 2000 us, five frames.
+
+2026-11-30 23:28 — Results of the recording tests.
+
+Recording works: with three channels at 200 ns/div the scope offered
+up to 30 frames; 30 frames were recorded in about 1.6 s, and reading
+them back (each frame made current, then channels 1 and 3 read as
+the screen shows them, 1000 points, 2 ns apart) gave distinct
+waveforms with no error from the scope. Two oddities:
+
+- The last frame of a recording is usually flat (no switch-on in it,
+  time stamp about 18000 s): ignored.
+- The frames' time stamps are 12.63 ms apart, but D12 measured on a
+  plain capture during the same trials falls every 40.4 ms (falling
+  at 0 and 40.43 ms, rising 7.56 ms before each). 40.43 / 12.63 =
+  3.20, the sample interval in nanoseconds at this setting: the
+  stamps are on the wrong scale, and the frames are consecutive
+  trials.
+
+Recordings, six coils (7E), mode 10, 30 frames each, between 23:23
+and 23:27 (results in captures/rec*.json):
+
+| gap | trials that reset | their peak | trials that did not | their peak |
+|---|---|---|---|---|
+| 2000 us | 4 of 4 | 6.08 to 6.24 V | | |
+| 2050 us | 29 of 29 | 6.03 to 6.23 V | | |
+| 2100 us | 30 of 30 | 5.99 to 6.17 V | | |
+| 2150 us | 30 of 30 | 5.96 to 6.07 V | | |
+| 2160 us | 29 of 29 | 5.97 to 6.07 V | | |
+| 2175 us | 29 of 29 | 5.95 to 6.06 V | | |
+| 2190 us | 19 of 30 | 5.96 to 6.06 V, mean 6.004 | 11 of 30 | 5.96 to 6.04 V, mean 6.003 |
+| 2200 us | | | 29 of 29 | 5.94 to 6.03 V |
+
+Dips 3.73 to 3.88 V throughout, reset or not. A plain run at 2190 us
+alongside: 271 resets in 400 trials.
+
+![One recording at 2190 us, trial by trial](journal/rec2190.png)
+
+Frame by frame at 2190 us the outcome alternates at first, reset, no
+reset, reset, no reset (frames 1 to 12), then two misses, then
+alternating again, then resets every time from frame 21 to 30.
+
+Reading:
+
+- At the same gap, in consecutive trials, the trials that reset and
+  those that do not have the same supply peak (mean 6.004 against
+  6.003 V) and the same dip. So the size of the swing across U3, as
+  this scope sees it, does not decide which trial resets. The
+  threshold on the peak suggested by the gap sweep (about 6.2 V at
+  21:5x) does not hold: an hour later the edge sits at peaks of
+  6.0 V, and on the edge itself the peak tells nothing.
+- The alternation, reset then no reset, means a trial's outcome
+  depends on what happened in the trial before. Something set by a
+  reset (or by not resetting) lasts at least the 40 ms to the next
+  trial and changes the chip's or the circuit's state. After a reset
+  the firmware reads FF, then writes 00; after no reset it reads 7E,
+  then writes 00: the trials differ in what the expander did, not in
+  what the coils did.
+- What the swing does, then, is make a reset possible; whether it
+  happens depends on something else, which carries over between
+  trials and drifts with use (entry 186).
