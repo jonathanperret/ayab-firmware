@@ -31,12 +31,13 @@ The sample download ("wav") follows section 3.28 of the scope's programming guid
   - the two bytes of each sample arrive low byte first, as an unsigned number. First tried on
     2026-11-30 over the network, on a flat trace near 0 V with 10000 samples in memory: the
     volts came out at the trace's level and their lowest and highest agree with the scope's
-    own measurements to 0.2 mV, which the other byte order could not give. Still to be seen
-    on a signal with some height;
-  - how many samples one request may ask for (asked for in batches of BATCH): 10000 in one
-    request works; a memory deeper than BATCH has not been tried.
+    own measurements to 0.2 mV, which the other byte order could not give. Checked the same
+    day on a 0 to 5 V square wave from the controller (journal, 2026-11-30): levels, mean and
+    timing agree with the scope's screen and with the controller's own supply reading;
+  - how many samples one request may ask for (asked for in batches of BATCH): 100000 samples
+    read in two requests of 50000 in one second over Wi-Fi. Deeper memories not tried.
 "wav" prints the scope's own lowest, highest and mean readings next to its own for comparison;
-the scope's mean came back as 9.9E+37 (its way of saying "no reading") on that first try.
+some of them come back as 9.9E+37, the scope's way of saying "no reading" (which ones varies).
 """
 
 import os, socket, struct, sys

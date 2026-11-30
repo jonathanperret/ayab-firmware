@@ -9594,3 +9594,83 @@ Reading:
 Still open on the Wi-Fi side: whether the scope reconnects by itself
 after a power cycle (reports differ), and whether the router keeps
 giving it the same address.
+
+### 2026-11-30 12:22 — Sample download checked on a real signal: the trigger output D12 on channel 2
+
+*Run with: [tools/dho.py](tools/dho.py) on the Mac over Wi-Fi. Firmware: edgetest (the build with the D12 trigger output and the automatic loop) on /dev/cu.usbserial-110, flashed at the start of this entry.*
+
+Started before any result. The user: a Metro Mini is connected to the
+Mac and the scope's channel 2 is on its D12; use that to test. Not
+stated: whether this Metro Mini sits on the bench board, and whether
+the 9 V is on. Plan: flash the new edgetest (never run so far); from
+start-up it toggles D12 once per trial, between 0 V and the
+controller's supply, which the firmware reports in its READY line: a
+signal of known height. Then full set-up of channel 2 sent to the
+scope, memory at 100000 samples so that the download takes two
+requests, one single capture, picture and samples.
+
+2026-11-30 12:24 — Results.
+
+Firmware: flashed (7434 bytes written and verified) after checking
+that nothing had the port open. The USB adapter's serial number
+(caeac0f5...) and the chip's (423233303738FF191804) are the bench
+Metro Mini's. Its start-up line: "READY edgetest serial
+423233303738FF191804 vcc 4957 state FFFF". State FFFF means neither
+expander answered. No "AUTO" line came in the 9 s I listened, where
+100 trials should take 4 s: with no expander answering every bus
+operation runs into its 25 ms time-out, so trials are several times
+slower. So either this Metro Mini is not on the interface board at
+the moment, or the bus is not working; to be asked. D12 toggles all
+the same, which is all this test needs. The automatic loop's lights
+and counts are therefore not yet checked.
+
+Scope set-up sent in full and read back as sent: channel 2 only, DC,
+no bandwidth limit, probe 10x (it was set to 1x before; whether the
+probe's own switch is at 10x was not stated, the result below says
+it is), 1 V/div, offset -2.5 V; normal acquisition, 100000 samples,
+2 ms/div (2.5 MSa/s); edge trigger on channel 2, rising, 2.5 V,
+normal sweep. Then one single capture.
+
+![D12 on channel 2, single capture](journal/dho814-d12-check.png)
+
+Samples: [captures/dho814-d12-check.csv](captures/dho814-d12-check.csv),
+100000 samples, 400 ns apart, from -20 to +20 ms, read in two
+requests of 50000, the whole download in 1.0 s.
+
+| | from the samples | from the scope | from the controller |
+|---|---|---|---|
+| high level | 4.920 V (median; sd 25 mV) | amplitude 4.924 V | supply 4.957 V |
+| low level | -0.006 V (median; sd 15 mV) | | |
+| mean of all samples | 2.4576 V | 2.4575 V | |
+| lowest / highest sample | -0.061 / 5.010 V | no reading | |
+| rising edge | at 0.000 ms, the only edge | at the trigger point | |
+
+Reading:
+
+- The download is right in scale as well as offset: mean to 0.1 mV
+  of the scope's, amplitude to 1 mV, edge at the trigger point, and
+  the high level 0.75 % under the controller's own figure for its
+  supply, which is within what a 10x probe and the controller's
+  reading can each be off by.
+- Two requests joined without a seam (50000 below 2.5 V, then 50000
+  above, the edge exactly at the join by coincidence of the trigger
+  being mid-memory; so a seam error of one sample would not show
+  here. A capture with the edge elsewhere would close that).
+- The preamble's "points" field says 50000 after the second request
+  (it describes the last request, not the memory); the code does not
+  use it.
+- D12 stayed high for more than 20 ms after its rise, where a trial
+  with working expanders has it high for about 5.2 ms: consistent
+  with the bus time-outs above.
+
+One thing not explained: in the picture above the trigger level reads
+0.00 V and its marker sits at 0 V, although ":TRIG:EDGE:LEV 2.5" had
+been sent after the channel settings and ":TRIG:EDGE:LEV?" answered
+2.5 both before and after the capture. Sent once more, the display
+followed (picture below, scope running). So the level's read-back
+can disagree with what the scope uses; from now on the level is to
+be checked on the picture, and sent last.
+
+![After sending the trigger level again](journal/dho814-d12-check-after.png)
+
+Scope left running with this set-up.
