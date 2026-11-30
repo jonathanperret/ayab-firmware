@@ -9528,3 +9528,17 @@ the password: the scope's Android has no on-screen keyboard at all
 computer without showing it and sends it to the scope's focused field
 as key presses through adb. The user runs it, so the password does
 not pass through me.
+
+2026-11-30 12:16 — The scope is on Wi-Fi. 111 s into my watch wlan0 had the
+address 192.168.0.159 (signal -49 dBm, 72 Mbit/s, channel at
+2437 MHz, supplicant state COMPLETED). *IDN? sent to that address on
+port 5555 is answered by the scope. This is with the Ethernet cable
+still in (192.168.0.139 on eth0), and both interfaces are on the
+same network, so the answer may have travelled either way: not yet a
+test of Wi-Fi alone. Scope application brought back to the front
+(the settings page had left Rigol's launcher showing). adb accepts
+one connection at a time: a second one through the Wi-Fi address
+showed "offline" while the first was open.
+
+Now with the user: pull the Ethernet cable. I watch for the Ethernet
+address to stop answering and then query through 192.168.0.159.
