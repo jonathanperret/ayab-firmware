@@ -76,8 +76,8 @@
 //   sketch runs the hardest known sequence by itself, about 25 times a
 //   second: all seven coils of 0x21 on for 5 ms, then one two-byte write
 //   [00][7F], read-back, 30 ms rest (the same as "t 21 7F 00 1 0 5000 N 30").
-//   After each trial the lights show its outcome: the yellow light (D6) and
-//   the controller's own light (D13) for a reset, the green light (D5) for
+//   After each trial the lights show its outcome: the light marked D6 and
+//   the controller's own light (D13) for a reset, the light marked D5 for
 //   none. Every 100 trials one line is printed: "AUTO resets R of 100".
 //   Any character received stops the loop until the next start-up, switches
 //   everything off, and the commands below then work as before. A script
@@ -260,9 +260,10 @@ static uint16_t vccMv() {
   return 1125300L / ADC;
 }
 
-// The lights used by the automatic loop: the board's green (D5) and yellow
-// (D6) ones, and the controller's own (D13).
-static const uint8_t LED_GREEN = _BV(PD5), LED_YELLOW = _BV(PD6); // D5, D6
+// The lights used by the automatic loop: the board's two marked D5 and D6
+// (named after their pins; all the lights fitted on these boards are blue),
+// and the controller's own (D13).
+static const uint8_t LED_D5 = _BV(PD5), LED_D6 = _BV(PD6);
 static const uint8_t LED_BOARD = _BV(PB5);                        // D13
 
 // Switches everything off, then opens the serial port and prints READY.
@@ -270,7 +271,7 @@ void setup() {
   // D12 (port B bit 4): trigger output for the oscilloscope, low at rest.
   DDRB |= _BV(PB4);
   // The three lights used by the automatic loop, off at rest.
-  DDRD |= LED_GREEN | LED_YELLOW;
+  DDRD |= LED_D5 | LED_D6;
   DDRB |= LED_BOARD;
   // ADC on, clock prescaler 128 (125 kHz ADC clock from the 16 MHz crystal).
   ADCSRA = _BV(ADEN) | 7;
@@ -387,19 +388,19 @@ static uint8_t trial(uint8_t addr, uint8_t pat, uint8_t off, uint8_t mode,
 // serial line, the sketch runs trials by itself (see the top of the file).
 static bool autoRun = true;
 
-// Shows the outcome of the last automatic trial on the lights: yellow and
-// the controller's own light for a reset, green for none; all off if show
+// Shows the outcome of the last automatic trial on the lights: D6 and
+// the controller's own light for a reset, D5 for none; all off if show
 // is false.
 static void lights(bool show, bool wasReset) {
-  PORTD &= (uint8_t)~(LED_GREEN | LED_YELLOW);
+  PORTD &= (uint8_t)~(LED_D5 | LED_D6);
   PORTB &= (uint8_t)~LED_BOARD;
   if (!show)
     return;
   if (wasReset) {
-    PORTD |= LED_YELLOW;
+    PORTD |= LED_D6;
     PORTB |= LED_BOARD;
   } else
-    PORTD |= LED_GREEN;
+    PORTD |= LED_D5;
 }
 
 // Collects characters into a line and executes the line when it ends;

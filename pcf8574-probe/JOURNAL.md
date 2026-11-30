@@ -9728,3 +9728,14 @@ more than the 50 ms the screen shows):
 So the trigger output behaves as intended and the download holds up
 on a second signal, with edges away from the join between the two
 requests. Scope left running on this set-up.
+
+2026-11-30 12:29 — The user: the lights fitted on these boards are all blue; call
+them D6, D5, +5V and +9V. So "green" and "yellow", which I took from
+the knitting firmware's comments, mean nothing on these boards. From
+here on: D5 lit = last automatic trial did not reset; D6 lit (with
+the controller's own D13) = it reset; +5V and +9V are the two supply
+lights. Comments and names in
+[edgetest/src/main.cpp](edgetest/src/main.cpp) changed accordingly;
+the built program is byte for byte the one already on the board, so
+nothing was flashed. Earlier notes of today that say green or yellow
+mean D5 and D6.
