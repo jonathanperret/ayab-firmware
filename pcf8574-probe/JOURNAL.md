@@ -9785,3 +9785,10 @@ to 5 V there; revision G moved them to 5 V when AREF was separated.
 So these lights have always been lit by a low level, and the knitting
 firmware's comments ("LOW ... LED off") have it the wrong way round
 for every revision.
+
+2026-11-30 13:09 — For completeness, the Arduino shield (ayab-hardware, branch main,
+ayab-shield/arduino_shield.kicad_sch, netlist exported with
+kicad-cli): its green and yellow lights are wired +5 V, resistor,
+light, controller pin as well, so they too are lit by a low level.
+The knitting firmware's "LOW = LED off" comments in src/ayab/fsm.cpp
+match neither board.
