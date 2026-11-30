@@ -10434,3 +10434,54 @@ by command (nothing else had the port open): "w 20 01", "w 20 80",
 controller supply 4979 mV. Each pattern stayed on only until the
 next command, well under a second. Controller restarted afterwards
 so that the automatic loop runs again ("READY ... state 0000").
+
+### 2026-11-30 22:10 — Channel 1 tip on the controller's ground, with no ground of its own
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 9 V on.*
+
+Started before any result. The user: the ground spring was making bad
+contact, which would explain the readings that changed with the
+probe's position. Now channel 1's tip is on the controller's ground,
+with no ground clip or spring of its own; the scope's ground reaches
+the board only through channel 2's ground clip, also at the
+controller's ground. So channel 1 should read 0 V, and whatever it
+shows is what an ungrounded probe picks up. Captures on both D12
+edges, 1 V/div about 0 V.
+
+2026-11-30 22:11 — Results. Set-ups read back as sent; 9 V on (8.998 V, 0.15 A).
+
+![No ground lead on channel 1: D12 falling](journal/dho814-ch1-nogroundref-fall.png)
+
+![No ground lead on channel 1: D12 rising](journal/dho814-ch1-nogroundref-rise.png)
+
+![Against the signal pair's reading](journal/ch1-noground-vs-pair.png)
+
+Samples: captures/dho814-ch1-nogroundref-fall.npz, -rise.npz.
+
+| channel 1, tip on the controller's ground, no ground lead | lowest | highest | ringing |
+|---|---|---|---|
+| switch-on with coil current (22:10:41) | -1.95 V | +2.40 V | about 22 MHz |
+| switch-on from rest (22:10:48) | -2.30 V | +2.41 V | about 28 MHz |
+
+The trace is nearly the same as the signal pair's at 21:31: same
+start at 675 to 680 ns, same frequencies (22 and 28 MHz), same decay;
+correlation 0.88 and 0.94. Only the first peak is somewhat smaller.
+
+So the user's explanation holds: a probe whose ground connection is
+missing or poor reads 2 to 3 V of ringing at the switch-on, picked up
+with nothing across its tip. The signal pair's reading at 21:31 was
+this, the ground spring not making contact; so was, most likely,
+every large fast reading today that changed with the probe's
+position. My idea of an untwisted stretch at the chip is not needed
+to explain it and is withdrawn as the explanation. (Why the control
+pair read small: its spring must have been making contact then.)
+
+The ringing frequencies, 22 MHz with coil current and 28 MHz from
+rest, then belong to the probe's ungrounded lead and whatever it
+couples to, not to the board's supply loop.
+
+What remains of today: the slow 2.3 MHz swing, seen with the probe on
+the capacitor's legs and on the signal pair, with coil current only.
+To be confirmed once more with the spring known to be in contact: a
+first check is that the rest level reads the supply (4.9 V) and that
+touching the spring changes nothing.
