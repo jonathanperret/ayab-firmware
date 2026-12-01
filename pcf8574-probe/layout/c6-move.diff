@@ -5,7 +5,7 @@
  	)
  
 -Element["" "1206_reflow_solder_2" "C6" "1_uF" 3825.00mil 475.00mil -196.61mil -65.11mil 0 100 ""]
-+Element["" "1206_reflow_solder_2" "C6" "1_uF" 4460.00mil 800.00mil -196.61mil -65.11mil 0 100 ""]
++Element["" "1206_reflow_solder_2" "C6" "1_uF" 4460.00mil 800.00mil -45.00mil 62.00mil 0 100 ""]
  (
  	Pad[55.11mil -3.93mil 55.11mil 3.93mil 62.99mil 20.00mil 78.99mil "1" "1" "square"]
  	Pad[-55.11mil -3.93mil -55.11mil 3.93mil 62.99mil 20.00mil 78.99mil "2" "2" "square"]

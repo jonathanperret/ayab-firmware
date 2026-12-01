@@ -11495,3 +11495,12 @@ y 395, a 45° corner, then the branch along y 405 to RN3. It carries
 only RN3's pull-up current now that C6 is gone from its end. DRC:
 only the two standing warnings; all 72 nets identical to the board
 as it is.
+
+2026-12-01 16:00 — At the user's request, C6's label moved below the part: name
+offset (-45, 62) mil from C6's mark (was -196.61, -65.11, which put
+it over U3's pins 14 and 15). Rendered with pcb's PNG export; DRC
+only the two standing warnings; nets unchanged. (Element names in
+gEDA pcb are dragged with the middle mouse button, per the manual's
+default translations; the left button only selects them.)
+
+![C6 label below the part, as pcb renders it](journal/c6-label.png)
