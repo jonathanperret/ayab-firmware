@@ -11235,3 +11235,6 @@ Mac's USB, same bench arrangement).
 - So the USB cable to the Mac is not what sets the 30 MHz either;
   through it the controller's ground was tied to the Mac, and
   removing that tie changed the pickup's size, not its frequency.
+
+2026-12-01 13:44 — The user: D6 is lit, so U3 still resets with the controller on
+the mains USB adapter.
