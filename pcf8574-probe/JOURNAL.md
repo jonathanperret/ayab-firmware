@@ -11400,3 +11400,13 @@ It can be tried at the bench before changing the layout: direct wire
 off, a 100 nF from U3 pin 16 to U5 pin 9 (the pads are about 7 mm
 apart). Not yet done. Checking clearances against the layout's
 design rules is left for when the edit is made in pcb.
+
+### 2026-12-01 14:08 — Direct wire: long run of the automatic loop
+
+*Run with: [tools/auto_log.py](tools/auto_log.py) (new). Same board state as 14:01.*
+
+Started before any result. The user asked for the long test. Plan:
+30 minutes of the automatic loop (mode 9, seven coils, about 26
+trials a second, some 47,000 trials), each batch's reset count logged
+with the time to captures/wire-long.txt; the supply read at the end.
+Started output ON | set 9.000 V, limit 1.200 A | measured 9.002 V, 0.101 A | input 20.03 V.
