@@ -27,10 +27,11 @@ vdiv = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 tdiv = float(sys.argv[4]) if len(sys.argv) > 4 else 100e-6
 centre = float(sys.argv[5]) if len(sys.argv) > 5 else 5.0
 CH3 = os.environ.get("CH3") == "1"
+# CH3SCAL, CH3OFFS: channel 3 volts per division and offset instead of 1 and -2.5
 # MDEP: memory depth to use instead of 1M (for example 100k for quicker downloads)   # channel 3 on as well (1 V/div, 10x, 2.5 V at mid-screen), saved as ch3
 
 s = Scope()
-SETUP = [":RUN", ":CHAN4:DISP OFF"] + ([":CHAN3:DISP ON", ":CHAN3:COUP DC", ":CHAN3:BWL OFF", ":CHAN3:PROB 10", ":CHAN3:SCAL 1", ":CHAN3:OFFS -2.5"] if CH3 else [":CHAN3:DISP OFF"]) + [
+SETUP = [":RUN", ":CHAN4:DISP OFF"] + ([":CHAN3:DISP ON", ":CHAN3:COUP DC", ":CHAN3:BWL OFF", ":CHAN3:PROB 10", ":CHAN3:SCAL %s" % os.environ.get("CH3SCAL", "1"), ":CHAN3:OFFS %s" % os.environ.get("CH3OFFS", "-2.5")] if CH3 else [":CHAN3:DISP OFF"]) + [
          ":CHAN1:DISP ON", ":CHAN1:COUP DC", ":CHAN1:BWL OFF", ":CHAN1:PROB 10", ":CHAN1:SCAL %g" % vdiv, ":CHAN1:OFFS %g" % (0.0 - centre),
          ":CHAN2:DISP ON", ":CHAN2:COUP DC", ":CHAN2:BWL OFF", ":CHAN2:PROB 10", ":CHAN2:SCAL 2", ":CHAN2:OFFS 4",
          ":ACQ:TYPE NORM", ":ACQ:MDEP %s" % os.environ.get("MDEP", "1M"), ":TIM:MAIN:SCAL %g" % tdiv, ":TIM:MAIN:OFFS %g" % (4 * tdiv),

@@ -11040,3 +11040,57 @@ signal pair's wire from pin 16 runs untwisted across the chip, next
 to the bus pins, and could pick up the bus lines' 5 V edges there, so
 whether they are across the chip or in that stretch of wire is not
 settled. Either way they are a twentieth of the switch-on swing.
+
+### 2026-12-01 13:27 — Solenoid wires doubled in length
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py) (channel 3's scale and offset now settable). Firmware: edgetest, automatic loop in mode 9, seven coils. Bench board, capacitor off U3 (as last left), 9 V on (8.997 V, 0.097 A).*
+
+Started before any result. The user has doubled the length of the
+wires from the board to the solenoids. Probes: channel 1 on the
+signal pair (U3 pins 16 and 8), channel 2 on D12, channel 3 with no
+ground lead, tip on the knitting machine's body. Question: does the
+pickup's frequency fall (wires as the resonant part), and does the
+real swing across U3 change? Plan: captures at 200 ns/div on both D12
+edges (falling: the resetting switch-on with coil current; rising:
+the switch-on from rest), channel 3 at 2 V/div centred on 0, then
+compare with the captures of 2026-11-30 (nocap-fall, nocap-rise;
+22 and 28 MHz pickup).
+
+2026-12-01 13:40 — Results. Captures 13:28, two on each edge
+(captures/longw-fall1, -fall2, -rise1, -rise2). Measured 600 to
+1000 ns after D12's edge; frequency from the spectrum of channel 3
+from 650 to 1600 ns. The earlier frequency reference is the
+ungrounded probe of 2026-11-30 (dho814-ch1-nogroundref-*), which was
+on the board, not on the machine's body; the bed sweep's captures
+were deleted, so no same-place reference exists.
+
+| | supply across U3 | channel 3 (machine body) |
+|---|---|---|
+| doubled wires, coil current | 3.91 to 6.56 V; 3.96 to 6.66 V | 7.0 V spread, 28.9 MHz |
+| doubled wires, from rest | 4.60 to 5.18 V; 4.64 to 5.20 V | 6.2 V spread, 29.5 to 29.7 MHz |
+| before (11-30), coil current | 3.51 to 6.58 V; 3.79 to 6.73 V | (on the board) 21.7 MHz, second peak 28 MHz |
+| before (11-30), from rest | 4.53 to 5.16 V; 4.50 to 5.18 V | (on the board) 28.0 MHz |
+
+Resets: the automatic loop's own count, read over serial at 13:38,
+100 of 100, twice.
+
+![Supply across U3 and channel 3, wires doubled, against before](journal/longw-vs-before.png)
+
+![Spectra of the pickup](journal/longw-spectra.png)
+
+- The swing across U3 is much the same: same peak (6.6 V), a dip
+  0.2 to 0.4 V shallower (3.9 V against 3.5 to 3.8 V), the same
+  timing within a few ns. From rest it is unchanged. Resets
+  continue every time.
+- The pickup did not drop in frequency: about 29 MHz in both cases,
+  where a transmission-line resonance of the wires would have
+  dropped to about half. With coil current the 22 MHz peak of before
+  is now small and 29 MHz dominates. The caveat is that the probe
+  is in a different place from the reference, so the two spectra
+  are not strictly comparable.
+- New on the machine's body: a negative step of about 3 to 3.5 V
+  that stays for the rest of the capture, under the ringing. The
+  outputs fall from 9 V to near 0 at the switch-on, so the coils'
+  driven wires fall with them; capacitive coupling from those wires
+  to the body would give a negative step of this kind, held by the
+  probe's 10 Mohm. That is my reading, not tested.
