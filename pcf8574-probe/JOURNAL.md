@@ -11169,3 +11169,37 @@ small-current tests have shown the resets need enough coil
 current. So the move's effect cannot be judged until the 9 V is
 back. Why the supply reads 5 V with 9 V set and well under its
 limit is not known; asked the user.
+
+### 2026-12-01 13:38 — Rearranged bench, 9 V back
+
+Started before any result. The user: 9 V is back on. Supply read
+before the captures: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.112 A | input 20.04 V. Same two
+captures and the reset count over serial.
+
+2026-12-01 13:41 — Results. Captures 13:38:41 (falling edge), 13:38:51,
+13:39:29 and 13:39:39 (rising). The 13:38:51 capture (moved9-rise)
+triggered on a bounce of D12's falling edge, 0.7 us after it (D12
+edges at -0.7 and 0 us, the switch-off at -71 us): it shows the
+quiet stretch after a falling-edge event, not a switch-on from rest,
+so it is set aside; the two after it are the retakes.
+
+| | supply across U3 | channel 3 spread | channel 3 spectral peaks |
+|---|---|---|---|
+| 13:32, coil current | 3.75 to 6.77 V | 4.71 V | 28.8, 31.8, 48.4 MHz |
+| rearranged, 9 V, coil current | 3.70 to 6.68 V | 3.72 V | 30.1, 27.1, 33.1 MHz |
+| 13:32, from rest | 4.47 to 5.12 V | 4.00 V | 28.3, 31.3, 38.9 MHz |
+| rearranged, 9 V, from rest | 4.45 to 5.16 V; 4.44 to 5.13 V | 2.78 V; 2.76 V | 30.1 MHz both |
+
+Resets at 13:39:13: 100 of 100, twice. Supply after: 9.001 V,
+0.142 A. (Its input reads 20 V now; it read 12 V at 13:27 and while
+the output was at 5 V.)
+
+![Rearranged bench with 9 V back, against before](journal/moved9-vs-before.png)
+
+- With 9 V back, the swing across U3 and the resets are as before
+  the move. The 5 V readings at 13:37 were the supply, not the
+  rearrangement.
+- The pickup on controller ground is 20 to 30 % smaller than at
+  13:32 and slightly higher in frequency (30 MHz against 28 to 29),
+  so the rearrangement changed what radiates, or how the probe sees
+  it, a little.
