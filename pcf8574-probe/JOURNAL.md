@@ -11535,3 +11535,14 @@ Not yet known: how this board behaved before the rework. It has
 not been tested on the bench before (the earlier boards reset every
 time in these tests, the machine's board likewise). Starting the
 30-minute run now (captures/rework-long.txt).
+
+2026-12-01 16:31 — Correction to the 16:25 entry and its results: this is the same
+bench board as all day, not a different one. I took it for another
+because the user's photo shows no direct wire and no probe stubs;
+the user had removed the wire and the stubs before fitting the
+capacitor (C6 still 1 µF in its original place, no capacitor across
+U3's pins). So the baseline is this board's own: 100 of 100 resets
+in the automatic loop with neither fix (last at 13:50 today), and
+300 of 300 at every gap of the mode-10 sweep with 7E (2026-11-30).
+With the 10 µF from pin 16 to the via, 0 in every test so far: the
+rework stops the resets on this board.
