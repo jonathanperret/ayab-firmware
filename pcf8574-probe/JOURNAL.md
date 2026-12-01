@@ -11504,3 +11504,34 @@ gEDA pcb are dragged with the middle mouse button, per the manual's
 default translations; the left button only selects them.)
 
 ![C6 label below the part, as pcb renders it](journal/c6-label.png)
+
+### 2026-12-01 16:25 — Repair for existing boards: 10 µF 0805 from U3 pin 16 to the ground via
+
+*Run with: [tools/auto_log.py](tools/auto_log.py), [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest. A different interface board from the bench board (no direct wire, no probe stubs; C6 1 µF in its original place).*
+
+Started before any result. The user soldered a 10 µF 0805 capacitor
+from U3 pin 16 (solder over the foot and its pad) to the 70 mil
+through via just to its right, at (4480, 690) mil, the via joining
+U3's ground to U5 pin 9: the loop of the proposed layout, as a
+rework ([photo by the user, not kept]). Board plugged in, D5 lit
+(the automatic loop reporting no resets). Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.093 A | input 19.99 V.
+Plan, as for the wire: the automatic loop's counts, the mode-10 gap
+sweep with 7E (100, 1000, 1600, 2000 us) and 7F (100, 1000 us), the
+six-coil two-byte loop for half a minute, then 30 minutes of the
+automatic loop in the background. No probes on this board.
+
+2026-12-01 16:29 — Results so far, reset counts only (the sweep's capture failed
+for lack of probes on this board; gap_sweep.py now takes NOSCOPE=1
+for counts only):
+
+| test | resets |
+|---|---|
+| automatic loop (7F, mode 9), 16:25:42 | 0 of 100, three times |
+| reset_loop.py 7E (mode 1), half a minute, 16:26:20 to 16:26:50 | 0 in 8 batches of 100 |
+| mode 10, 7E, gaps 100 / 1000 / 1600 / 2000 us | 0 of 300 each |
+| mode 10, 7F, gaps 100 / 1000 us | 0 of 300 each |
+
+Not yet known: how this board behaved before the rework. It has
+not been tested on the bench before (the earlier boards reset every
+time in these tests, the machine's board likewise). Starting the
+30-minute run now (captures/rework-long.txt).
