@@ -11133,3 +11133,39 @@ peaks, 650 to 1600 ns:
 and the serial reading's time in the first, had been written as
 13:40, 13:45 and 13:38 without reading the clock; they are now the
 actual times.)
+
+### 2026-12-01 13:36 — After the user rearranged the bench
+
+Started before any result. The user moved things around on the bench
+(not specified). Probes as at 13:31. Same two captures, compared with
+longw-gnd-fall and -rise.
+
+2026-12-01 13:38 — Results. Captures 13:36:54 and 13:37:05
+(captures/moved-fall, -rise).
+
+| | supply across U3 | channel 3 spread | channel 3 spectral peaks |
+|---|---|---|---|
+| 13:32, coil current | 3.75 to 6.77 V | 4.71 V | 28.8, 31.8, 48.4 MHz |
+| after the move, coil current | 3.89 to 5.73 V | 2.22 V | 29.7, 26.7, 32.7 MHz |
+| 13:32, from rest | 4.47 to 5.12 V | 4.00 V | 28.3, 31.3, 38.9 MHz |
+| after the move, from rest | 4.69 to 5.11 V | 1.18 V | 30.5, 27.4, 33.5 MHz |
+
+![After the bench was rearranged, against 13:32](journal/moved-vs-before.png)
+
+Also changed:
+- The controller's serial port is now /dev/cu.usbserial-10 (was
+  -110): it was unplugged and plugged back in.
+- Resets, the loop's own count over serial at 13:37:53: 0 of 100,
+  twice. Until 13:29 it was 100 of 100.
+- The bench supply, through the Pi, three readings 13:37:31 and one
+  at 13:37:53: output on, set 9.000 V, limit 1.2 A, measured
+  4.949 to 4.951 V at 0.020 to 0.029 A. At 13:27 it measured
+  8.997 V at 0.097 A.
+
+The coils' supply is reading about 5 V instead of 9 V. That alone
+would lower the swing and the pickup (the bed sweep of 2026-11-30
+gave about half the pickup at 5 V as at 9 V), and three-coil and
+small-current tests have shown the resets need enough coil
+current. So the move's effect cannot be judged until the 9 V is
+back. Why the supply reads 5 V with 9 V set and well under its
+limit is not known; asked the user.
