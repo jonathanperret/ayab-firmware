@@ -11056,7 +11056,7 @@ the switch-on from rest), channel 3 at 2 V/div centred on 0, then
 compare with the captures of 2026-11-30 (nocap-fall, nocap-rise;
 22 and 28 MHz pickup).
 
-2026-12-01 13:40 — Results. Captures 13:28, two on each edge
+2026-12-01 13:30 — Results. Captures 13:28, two on each edge
 (captures/longw-fall1, -fall2, -rise1, -rise2). Measured 600 to
 1000 ns after D12's edge; frequency from the spectrum of channel 3
 from 650 to 1600 ns. The earlier frequency reference is the
@@ -11071,7 +11071,7 @@ were deleted, so no same-place reference exists.
 | before (11-30), coil current | 3.51 to 6.58 V; 3.79 to 6.73 V | (on the board) 21.7 MHz, second peak 28 MHz |
 | before (11-30), from rest | 4.53 to 5.16 V; 4.50 to 5.18 V | (on the board) 28.0 MHz |
 
-Resets: the automatic loop's own count, read over serial at 13:38,
+Resets: the automatic loop's own count, read over serial at 13:29,
 100 of 100, twice.
 
 ![Supply across U3 and channel 3, wires doubled, against before](journal/longw-vs-before.png)
@@ -11094,3 +11094,42 @@ Resets: the automatic loop's own count, read over serial at 13:38,
   driven wires fall with them; capacitive coupling from those wires
   to the body would give a negative step of this kind, held by the
   probe's 10 Mohm. That is my reading, not tested.
+
+### 2026-12-01 13:31 — Doubled wires, channel 3 on controller ground
+
+Started before any result. The user moved channel 3's tip to the
+controller's ground, no ground lead of its own, as for the reference
+captures of 2026-11-30 (dho814-ch1-nogroundref-*), to compare the
+pickup frequency in the same place. Same settings as 13:27, one
+capture on each edge.
+
+2026-12-01 13:33 — Results. Captures 13:32 (captures/longw-gnd-fall,
+-rise). Supply across U3 on the resetting switch-on 3.75 to 6.77 V,
+from rest 4.47 to 5.16 V, as at 13:28. Channel 3 against the
+reference, spread 600 to 1000 ns and the three largest spectral
+peaks, 650 to 1600 ns:
+
+| | spread | spectral peaks |
+|---|---|---|
+| doubled wires, coil current | 4.71 V | 28.8, 31.8, 48.4 MHz |
+| before (11-30), coil current | 4.35 V | 21.7, 28.3, 38.1 MHz |
+| doubled wires, from rest | 4.00 V | 28.3, 31.3, 38.9 MHz |
+| before (11-30), from rest | 4.71 V | 28.0, 22.2, 38.1 MHz |
+
+![Ungrounded probe on controller ground, doubled wires against before](journal/longw-gnd-vs-before.png)
+
+- Same place, same result as on the machine's body: the 28 MHz
+  ringing is where it was, from rest exactly so. Doubling the
+  solenoid wires did not halve it, so the wires are not what sets
+  that frequency; something that did not change (the board, the
+  bench wiring from the supply, the controller's USB lead) does.
+- With coil current, the 22 MHz component that dominated before is
+  now small and 29 MHz leads. That component may involve the wires,
+  but it did not move to about 11 MHz either; from two captures I
+  cannot say where it went.
+- Amplitude much the same (4 to 4.7 V both times).
+
+(Correction made at 13:33: the times of the 13:30 and 13:31 entries,
+and the serial reading's time in the first, had been written as
+13:40, 13:45 and 13:38 without reading the clock; they are now the
+actual times.)
