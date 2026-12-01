@@ -11482,3 +11482,9 @@ via); RN4's 15 mil track now ends inside C6's 5 V pad. DRC: only the
 two standing warnings; all 72 nets identical to the board as it is.
 
 ![C6 moved south, pin 16 exiting south](journal/c6-move.png)
+
+2026-12-01 15:35 — At the user's request, RN3's 5 V feed cleaned up: the 25 mil
+vertical from the via at (3770, 75) now ends at the branch's level
+(y 405) instead of 10 mil below it, the branch runs straight into
+it, and the 45° jog between them is gone. DRC: only the two standing
+warnings; all 72 nets identical to the board as it is.
