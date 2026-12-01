@@ -11415,3 +11415,40 @@ Started output ON | set 9.000 V, limit 1.200 A | measured 9.002 V, 0.101 A | inp
 captures/wire-long.txt): 0 resets in 471 batches of 100, 47,100
 trials. Supply at the end 8.998 V, 0.118 A. The wire holds over half
 an hour of the hardest pattern.
+
+### 2026-12-01 15:11 — Layout proposal: C6 moved to U3 pin 16
+
+*Run with: [tools/pcb_c6_move.py](tools/pcb_c6_move.py); gEDA pcb 4.2.2 in the ayab-geda Docker image (built from ayab-hardware interface-910-fix, scripts/geda). Change: [layout/c6-move.diff](layout/c6-move.diff), against interface-910-fix's ayab-interface/layout/ayab_rs.pcb.*
+
+The user wants C6 made effective by moving copper rather than by
+adding a capacitor. A direct track from C6 where it is to pin 16 has
+no room: around C6 both layers are closed in by the bus lines (bottom
+verticals at x 3775 and 3810 mil) and RN3's 5 V branch, and the
+bottom row under U3's pins 9 to 16 is the ground track from C6 to the
+via at U5 pin 9. So C6 itself moves, to just below pin 16 (centre
+4460, 770 mil, same orientation), with two 25 mil top links: pin 16
+to C6's 5 V pad, 1.8 mm, and C6's ground pad to the through via at
+(4480, 690) that joins U3's ground to U5 pin 9 and the ground bus,
+2.2 mm. The two stubs at C6's old place are removed (the 5 V vertical
+now ends at RN3's branch).
+
+| supply loop | 5 V side | ground side to pin 8 |
+|---|---|---|
+| today | 76 mm | 10 mm |
+| C6 moved | 1.8 mm | 26.6 mm (2.2 + pin 8's existing 24.4 mm to the via) |
+| bench wire (tested) | 16 mm | 10 mm |
+
+Checks, in a copy of the board file: pcb's DRC (DRC(), DRCReport)
+reports only its two standing warnings, the same as for the board
+as it is; my own net trace finds the same pads on U3's 5 V and ground
+nets before and after, no short, RN3 still on 5 V. Not checked:
+silkscreen overlap, the pick-and-place file (would need regenerating).
+
+![C6 moved to U3 pin 16](journal/c6-move.png)
+
+- The loop is about as long as the bench wire's (28 mm against 26),
+  which stopped the resets; but its long part is now on the ground
+  side, ending at the via where the driver's ground joins. Not the
+  loop that was tested, so worth trying on a board before ordering:
+  C6 lifted and soldered at the new place with two short wires is
+  close to it.
