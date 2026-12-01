@@ -11357,3 +11357,46 @@ reported 0 of 100.
 - Unlike before, it grows with the gap here (0.6 V at 100 us, 1.1 V
   at 1600 to 2000 us), where without the wire it shrank. One capture
   per gap; not followed up.
+
+### 2026-12-01 14:08 — Suggested layout edit: 100 nF at U3 pin 16
+
+*Drawn with: [tools/pcb_decoupling_edit.py](tools/pcb_decoupling_edit.py) (nets from [tools/pcb_nets.py](tools/pcb_nets.py)) on the revision G layout (ayab-hardware, interface-910-fix). Not applied to the layout.*
+
+The user asked for a layout edit after the direct wire stopped the
+resets. From the layout, by net:
+
+- U3 pin 16 gets its 5 V from pin 1 (A0, tied high for address
+  0x21) through a via pair, and pin 1 from the 5 V bus along the top
+  edge; C6 hangs on that bus 76 mm away. U2's capacitor C5 instead
+  reaches pin 16 by a bottom track straight under the chip (39 mm).
+- C6's ground pad goes to pin 8 (10 mm) and through a via to a bottom
+  track under U3's pins 9 to 16, ending at the via beside U5 pin 9
+  (the driver's ground).
+- The bottom layer under U3 is otherwise empty; on the top layer the
+  space between U3 pin 16, the 5 V track down to RN4, and that ground
+  via is free.
+
+Suggestion: a 100 nF 0603 (the part already used for C2) beside pin
+16, its 5 V pad on the existing track to RN4 with a short stub to
+pin 16's pad, its ground pad stubbed to the via beside U5 pin 9. C6
+stays. Optional: a via on pin 8's ground track with a bottom track
+straight to the ground track under U3.
+
+| supply loop | 5 V side | ground side | total |
+|---|---|---|---|
+| U3 as built | 76 mm | 10 mm | 86 mm |
+| bench wire (resets stopped) | 16 mm | 10 mm | 26 mm |
+| U2 as built (does not reset) | 39 mm | 8 mm | 47 mm |
+| suggested capacitor | 2 mm | 26 mm | 27 mm |
+| suggested, with the pin 8 via | 2 mm | 17 mm | 18 mm |
+
+(Lengths along the tracks, from the layout; the ground side of the
+suggestion runs pin 8, C6's ground via, the bottom track, the via by
+U5 pin 9.)
+
+![Suggested capacitor at U3 pin 16](journal/decoupling-edit.png)
+
+It can be tried at the bench before changing the layout: direct wire
+off, a 100 nF from U3 pin 16 to U5 pin 9 (the pads are about 7 mm
+apart). Not yet done. Checking clearances against the layout's
+design rules is left for when the edit is made in pcb.
