@@ -11271,3 +11271,48 @@ Same three captures, compared with 13:42.
 2026-12-01 13:50 — The user: D6 still lit with the supply wires coiled, so U3 still
 resets. The user also reports that nothing they can touch, move or
 coil on the bench changes channel 3's burst much (watched live).
+
+### 2026-12-01 14:01 — Direct wire from C6's 5 V pad to U3 pin 16
+
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop in mode 9, seven coils. Bench board, capacitor off U3, solenoid wires doubled, supply wires coiled.*
+
+Started before any result. The user has soldered a wire from C6's
+5 V pad (C6-2) to U3 pin 16, about 16 mm, the 76 mm track left in
+place ([journal/direct-wire.png](journal/direct-wire.png)); the plan
+of 2026-11-28 22:28. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.091 A | input 19.99 V.
+Baseline just before: resetting every time (D6 lit, 13:50). Same three
+captures as 13:48; resets from the lights or serial.
+
+2026-12-01 14:03 — Results. Captures 14:01:38 (falling), 14:01:48 and
+14:01:58 (rising), against 13:48 (no wire). The controller was back on
+the Mac's USB (port /dev/cu.usbserial-10 present), which made no
+difference to the swing across U3 at 13:42.
+
+| | supply across U3 (600 to 1000 ns) | peak to peak | channel 3 spread |
+|---|---|---|---|
+| no wire, coil current | 4.07 to 6.64 V | 2.57 V | 6.59 V |
+| wire, coil current | 4.62 to 5.09 V | 0.47 V | 3.94 V |
+| no wire, from rest | 4.64 to 5.18 V | 0.54 V | 4.38 V |
+| wire, from rest | 4.71 to 4.98 V; 4.65 to 4.97 V | 0.28; 0.32 V | 3.17; 3.14 V |
+
+Resets, the loop's count over serial at 14:02:29: 0 of 100, three
+times. Supply 8.998 V, 0.166 A.
+
+![Supply across U3 and channel 3, with the direct wire against before](journal/wire-vs-before.png)
+
+- The wire stops the resets: from 100 of 100 to 0 of 100, with only
+  this change since 13:50.
+- The swing at the resetting switch-on falls from 2.6 V to 0.47 V
+  peak to peak, a factor of five; the 6.6 V peak is gone (5.09 V).
+  From rest it halves. This is the factor of two to five reasoned
+  on 2026-11-28, larger than the simulation's third.
+- So the 76 mm 5 V route from C6 to U3 is what lets the switch-on
+  shake U3's supply; with 16 mm, U3 has a shorter supply path than
+  U2 (39 mm), and no longer resets.
+- Channel 3 with coil current loses its largest early peaks (3.2 V
+  at 715 ns, at the time of the swing's peak) and keeps the rest of
+  the 30 MHz ringing; from rest it is a little smaller. Part of what
+  channel 3 saw with coil current seems tied to the swing across
+  U3; the rest is not.
+- Not yet tried: whether the wire holds on the edge cases (six
+  coils, the mode-10 gap) and over a longer run.
