@@ -11473,3 +11473,12 @@ silkscreen overlap, the pick-and-place file (would need regenerating).
   layer (true widths), [tools/pcb_png_compare.py](tools/pcb_png_compare.py).
 
 ![C6 moved, corrected](journal/c6-move.png)
+
+2026-12-01 15:29 — At the user's request: C6 moved 30 mil south (centre 4460,
+800 mil), and pin 16 now leaves straight south from the end of its
+pad (to y 750) before a 45° run into C6's 5 V pad; the ground link
+keeps its form (straight up from C6's ground pad, then 45° to the
+via); RN4's 15 mil track now ends inside C6's 5 V pad. DRC: only the
+two standing warnings; all 72 nets identical to the board as it is.
+
+![C6 moved south, pin 16 exiting south](journal/c6-move.png)

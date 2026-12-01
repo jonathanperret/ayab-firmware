@@ -50,13 +50,13 @@ a.annotate("C6", (3825, 475), (3700, 600), fontsize=11, color=OLD, fontweight="b
 a.annotate("5 V reaches pin 16 the long way:\nup to the bus, right past U5,\nback down to pin 1, then pin 16", (4420, 470), (4250, 880), fontsize=9.5, color=OLD, ha="center",
            arrowprops=dict(arrowstyle="-", color=OLD), bbox=dict(fc=SURF, ec=OLD, lw=1, boxstyle="round,pad=0.3"))
 b = axes[1]
-b.annotate("C6 (moved), 5 V pad left", (4460, 770), (4600, 890), fontsize=10, color=NEW, fontweight="bold", ha="center",
+b.annotate("C6 (moved), 5 V pad left", (4460, 800), (4620, 905), fontsize=10, color=NEW, fontweight="bold", ha="center",
            arrowprops=dict(arrowstyle="-", color=NEW), bbox=dict(fc=SURF, ec=NEW, lw=1, boxstyle="round,pad=0.3"))
-b.annotate("pin 16 to C6: 45°, 1.8 mm", (4380, 747), (4150, 880), fontsize=10, color=NEW, ha="center",
+b.annotate("pin 16: straight south, then 45° into C6", (4365, 760), (4130, 890), fontsize=10, color=NEW, ha="center",
            arrowprops=dict(arrowstyle="-", color=NEW), bbox=dict(fc=SURF, ec=NEW, lw=1, boxstyle="round,pad=0.3"))
-b.annotate("C6 ground to the via at U5 pin 9:\nup, then 45°, 2.2 mm", (4500, 712), (4650, 600), fontsize=10, color=NEW, ha="center",
+b.annotate("C6 ground to the via at U5 pin 9:\nup, then 45°", (4515, 760), (4650, 600), fontsize=10, color=NEW, ha="center",
            arrowprops=dict(arrowstyle="-", color=NEW), bbox=dict(fc=SURF, ec=NEW, lw=1, boxstyle="round,pad=0.3"))
-b.annotate("removed: C6's old pads and stubs", (3825, 500), (3750, 880), fontsize=10, color=NEW, ha="center",
+b.annotate("removed: C6's old pads and stubs", (3825, 500), (3720, 800), fontsize=10, color=NEW, ha="center",
            arrowprops=dict(arrowstyle="-", color=NEW), bbox=dict(fc=SURF, ec=NEW, lw=1, boxstyle="round,pad=0.3"))
 b.annotate("removed: the 15 mil track from this\nvia down to RN4 (RN4 now fed\nthrough C6's 5 V pad)", (4420, 640), (4120, 600), fontsize=9.5, color=NEW, ha="center",
            arrowprops=dict(arrowstyle="-", color=NEW), bbox=dict(fc=SURF, ec=NEW, lw=1, boxstyle="round,pad=0.3"))
