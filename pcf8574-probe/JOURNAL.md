@@ -11488,3 +11488,10 @@ vertical from the via at (3770, 75) now ends at the branch's level
 (y 405) instead of 10 mil below it, the branch runs straight into
 it, and the 45° jog between them is gone. DRC: only the two standing
 warnings; all 72 nets identical to the board as it is.
+
+2026-12-01 15:45 — At the user's choice (option B of two rendered with pcb), RN3's
+5 V feed is now one 10 mil track: down from the via at (3770, 75) to
+y 395, a 45° corner, then the branch along y 405 to RN3. It carries
+only RN3's pull-up current now that C6 is gone from its end. DRC:
+only the two standing warnings; all 72 nets identical to the board
+as it is.

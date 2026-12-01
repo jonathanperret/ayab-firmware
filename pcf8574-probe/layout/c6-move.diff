@@ -28,23 +28,23 @@
  	Line[3914.50mil 363.86mil 3915.00mil 364.36mil 10.00mil 20.00mil "clearline"]
  	Line[3915.00mil 364.36mil 3915.00mil 395.00mil 10.00mil 20.00mil "clearline"]
  	Line[3915.00mil 395.00mil 3905.00mil 405.00mil 10.00mil 20.00mil "clearline"]
--	Line[3905.00mil 405.00mil 3780.00mil 405.00mil 10.00mil 20.00mil "clearline"]
+ 	Line[3905.00mil 405.00mil 3780.00mil 405.00mil 10.00mil 20.00mil "clearline"]
 -	Line[3780.00mil 405.00mil 95.7552mm 415.11mil 10.00mil 20.00mil "clearline"]
 -	Line[95.7552mm 415.11mil 95.7552mm 475.00mil 10.00mil 20.00mil "clearline"]
-+	Line[3905.00mil 405.00mil 3770.00mil 405.00mil 10.00mil 20.00mil "clearline"]
  	Line[3880.00mil 405.00mil 3883.00mil 402.00mil 10.00mil 20.00mil "clearline"]
  	Line[3883.00mil 402.00mil 3883.00mil 363.86mil 10.00mil 20.00mil "clearline"]
  	Line[3850.00mil 405.00mil 3851.50mil 403.50mil 10.00mil 20.00mil "clearline"]
-@@ -5067,7 +5060,7 @@
+@@ -5067,7 +5060,8 @@
  	Line[4420.00mil 330.00mil 4465.00mil 330.00mil 25.00mil 20.00mil "clearline"]
  	Line[4465.00mil 330.00mil 4685.00mil 110.00mil 25.00mil 20.00mil "clearline"]
  	Line[4685.00mil 110.00mil 5135.00mil 110.00mil 25.00mil 20.00mil "clearline"]
 -	Line[95.7552mm 475.00mil 3770.00mil 75.00mil 25.00mil 20.00mil "clearline"]
-+	Line[3770.00mil 405.00mil 3770.00mil 75.00mil 25.00mil 20.00mil "clearline"]
++	Line[3770.00mil 395.00mil 3770.00mil 75.00mil 10.00mil 20.00mil "clearline"]
++	Line[3770.00mil 395.00mil 3780.00mil 405.00mil 10.00mil 20.00mil "clearline"]
  	Line[4330.00mil 210.00mil 4305.00mil 235.00mil 15.00mil 20.00mil "clearline"]
  	Line[4305.00mil 235.00mil 4305.00mil 329.00mil 15.00mil 20.00mil "clearline"]
  	Line[4305.00mil 235.00mil 4275.00mil 235.00mil 15.00mil 20.00mil "clearline"]
-@@ -5078,6 +5071,10 @@
+@@ -5078,6 +5072,10 @@
  	Line[4420.00mil 615.00mil 4380.00mil 615.00mil 25.00mil 20.00mil "clearline"]
  	Line[4380.00mil 615.00mil 4355.00mil 640.00mil 25.00mil 20.00mil "clearline"]
  	Line[4355.00mil 640.00mil 4355.00mil 691.00mil 25.00mil 20.00mil "clearline"]
