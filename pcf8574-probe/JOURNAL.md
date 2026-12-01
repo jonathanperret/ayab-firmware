@@ -11003,3 +11003,16 @@ Reading:
 - What the swing does, then, is make a reset possible; whether it
   happens depends on something else, which carries over between
   trials and drifts with use (entry 186).
+
+2026-12-01 11:54 — Correction, prompted by the user asking which frequency is
+which. In the entries of 2026-11-30 on the swing without the
+capacitor I wrote "a half-cycle of about 24 ns" for the time from the
+6.6 V peak (710 ns) to the 3.5 V dip (722 ns). Peak to dip is half a
+cycle and it is 12 ns, so the cycle is about 24 ns, about 42 MHz;
+the conclusion "about 40 MHz" stands, the wording was wrong (also in
+the summary, corrected there). And that figure comes from one
+peak-to-dip interval: a spectrum of the whole burst gave 29 MHz in
+one capture and peaks at 15 and 51 MHz in the other. The burst lasts
+only a cycle or two, too short for a clean frequency: roughly 30 to
+50 MHz. The pickup, by contrast, rings for ten cycles or more at a
+steady 22 MHz (with coil current) or 28 MHz (from rest).
