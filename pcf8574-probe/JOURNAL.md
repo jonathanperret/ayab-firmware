@@ -11316,3 +11316,44 @@ times. Supply 8.998 V, 0.166 A.
   U3; the rest is not.
 - Not yet tried: whether the wire holds on the edge cases (six
   coils, the mode-10 gap) and over a longer run.
+
+### 2026-12-01 14:03 — Direct wire: six coils, and the mode-10 gap
+
+*Run with: [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Same board state as 14:01.*
+
+Started before any result. The user asked for the six-coil pattern
+and the mode-10 gap with the wire on. Plan: gap_sweep with 7E (six
+coils) at 100, 1000, 1600 and 2000 us, where 2026-11-30's sweep
+(captures/gapsweep7E.json) gave 300 of 300 resets each, then 7F at
+100 and 1000 us; then reset_loop with 7E (mode 1, the two-byte write)
+for half a minute. Each gap: 300 trials, one capture.
+
+2026-12-01 14:07 — Results (sweeps 14:03 to 14:05, loop 14:05:30 to
+14:06:01).
+
+Mode 10, 300 trials per gap, one capture each (swing from 600 to
+1000 ns):
+
+| pattern | gap | resets | supply across U3 | no wire, 2026-11-30 |
+|---|---|---|---|---|
+| 7E | 100 us | 0 of 300 | 4.62 to 5.21 V (0.58) | 300 of 300, 3.68 to 6.81 V |
+| 7E | 1000 us | 0 of 300 | 4.47 to 5.44 V (0.97) | 300 of 300, 3.65 to 6.56 V |
+| 7E | 1600 us | 0 of 300 | 4.31 to 5.44 V (1.13) | 300 of 300, 3.70 to 6.50 V |
+| 7E | 2000 us | 0 of 300 | 4.28 to 5.42 V (1.14) | 300 of 300, 3.75 to 6.32 V |
+| 7F | 100 us | 0 of 300 | 4.61 to 5.24 V (0.63) | |
+| 7F | 1000 us | 0 of 300 | 4.46 to 5.41 V (0.96) | |
+
+reset_loop.py with 7E (mode 1, the two-byte write), half a minute:
+8 batches of 100, 0 resets in each; final read-back 0000. Afterwards
+the controller was restarted and the automatic loop (7F, mode 9)
+reported 0 of 100.
+
+![Mode-10 gap with and without the direct wire](journal/wire-gap.png)
+
+- No resets anywhere: six or seven coils, mode 1, mode 9, mode 10 at
+  every gap that reset every time before.
+- The swing is two to five times smaller than without the wire at
+  the same gap, its lowest point 4.28 V at worst.
+- Unlike before, it grows with the gap here (0.6 V at 100 us, 1.1 V
+  at 1600 to 2000 us), where without the wire it shrank. One capture
+  per gap; not followed up.
