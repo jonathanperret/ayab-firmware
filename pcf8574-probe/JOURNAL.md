@@ -11203,3 +11203,35 @@ the output was at 5 V.)
   13:32 and slightly higher in frequency (30 MHz against 28 to 29),
   so the rearrangement changed what radiates, or how the probe sees
   it, a little.
+
+### 2026-12-01 13:42 — Controller on a mains USB adapter instead of the Mac
+
+Started before any result. The user: the controller is now powered
+from a mains USB adapter, not the Mac's USB, so the reset count
+cannot be read over serial. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.002 V, 0.090 A | input 20.02 V.
+Same captures as 13:38, one on the falling edge and two on the
+rising.
+
+2026-12-01 13:44 — Results. Captures 13:42:29 (falling), 13:42:41 and
+13:42:51 (rising); compared with 13:38 to 13:39 (controller on the
+Mac's USB, same bench arrangement).
+
+| | rest | supply across U3 | channel 3 spread | channel 3 spectral peaks |
+|---|---|---|---|---|
+| Mac USB, coil current | 4.86 V | 3.70 to 6.68 V | 3.72 V | 30.1, 27.1, 33.1 MHz |
+| mains adapter, coil current | 4.90 V | 3.80 to 6.75 V | 6.51 V | 29.7, 34.2, 39.7 MHz |
+| Mac USB, from rest | 4.86 V | 4.45 to 5.16 V | 2.78 V | 30.1, 27.1, 33.6 MHz |
+| mains adapter, from rest | 4.89 V | 4.49 to 5.18 V; 4.45 to 5.15 V | 4.69 V; 4.72 V | 30.0 to 30.2, 39.5, 34 MHz |
+
+![Controller on a mains USB adapter against the Mac's USB](journal/usbac-vs-mac.png)
+
+- Across U3: the same swing; the resting level is 0.03 to 0.04 V
+  higher (the adapter's 5 V). Resets not counted (no serial); asked
+  the user to read the lights.
+- The pickup on controller ground keeps its 30 MHz but is 1.7 times
+  larger, adds a component near 40 MHz, and rings for a slightly
+  shorter time. Its level before the switch-on is steadier (0.03 V
+  rms against 0.16 to 0.19 V, less hum through the Mac).
+- So the USB cable to the Mac is not what sets the 30 MHz either;
+  through it the controller's ground was tied to the Mac, and
+  removing that tie changed the pickup's size, not its frequency.
