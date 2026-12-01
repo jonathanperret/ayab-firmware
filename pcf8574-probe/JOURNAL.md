@@ -11546,3 +11546,9 @@ in the automatic loop with neither fix (last at 13:50 today), and
 300 of 300 at every gap of the mode-10 sweep with 7E (2026-11-30).
 With the 10 µF from pin 16 to the via, 0 in every test so far: the
 rework stops the resets on this board.
+
+2026-12-01 16:32 — The 30-minute run stopped early: the controller's USB serial
+port vanished at about 16:31:40 (read failed, "Device not
+configured"; no /dev/cu.usbserial* afterwards). Up to then, 16:29:10
+to 16:31:38: 40 batches of 100, 0 resets (captures/rework-long.txt).
+Cause of the disconnect not known; asked the user.
