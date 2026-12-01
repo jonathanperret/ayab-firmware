@@ -11452,3 +11452,24 @@ silkscreen overlap, the pick-and-place file (would need regenerating).
   loop that was tested, so worth trying on a board before ordering:
   C6 lifted and soldered at the new place with two short wires is
   close to it.
+
+2026-12-01 15:27 — Corrections to the C6 proposal, from the user's review in pcb:
+- C6's new 5 V pad sat on the existing 15 mil track from the via at
+  (4420, 615) down to RN4, so C6 was fed twice from that via (down
+  the track, and round through pin 16 and the new link). That track
+  is now cut between the via and C6's pad; RN4 is fed through C6's
+  5 V pad, and pin 16 keeps its own 25 mil link to the via.
+- The ground link was not at 45° (35 by 80 mil): now 45 mil straight
+  up from C6's ground pad, then 45° to the via. The 5 V link squared
+  to an exact 45° (50 by 50 mil).
+- Rechecked: pcb's DRC shows only its two standing warnings; a new
+  connectivity check (tracks, SMD pads as strips, pins and vias, both
+  layers) finds all 72 nets of the board identical before and after.
+  (My first net trace modelled pads as points and gave false opens
+  on the original board too; withdrawn.)
+- Not fixed: C6's silkscreen outline and label now overlap U3's
+  outline and the ring of the via at U5 pin 9.
+- The picture is now drawn from pcb's own PNG export of each copper
+  layer (true widths), [tools/pcb_png_compare.py](tools/pcb_png_compare.py).
+
+![C6 moved, corrected](journal/c6-move.png)
