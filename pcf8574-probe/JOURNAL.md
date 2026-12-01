@@ -11238,3 +11238,32 @@ Mac's USB, same bench arrangement).
 
 2026-12-01 13:44 — The user: D6 is lit, so U3 still resets with the controller on
 the mains USB adapter.
+
+### 2026-12-01 13:48 — 9 V supply wires coiled
+
+Started before any result. The user has coiled the wires from the
+bench supply to the board. Controller still on the mains USB
+adapter; probes as before. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.001 V, 0.091 A | input 20.03 V.
+Same three captures, compared with 13:42.
+
+2026-12-01 13:50 — Results. Captures 13:48:13 (falling), 13:48:23 and
+13:48:33 (rising), against 13:42 (supply wires straight).
+
+| | supply across U3 | channel 3 spread | channel 3 spectral peaks |
+|---|---|---|---|
+| straight, coil current | 3.80 to 6.75 V | 6.51 V | 29.7, 34.2, 39.7 MHz |
+| coiled, coil current | 4.07 to 6.64 V | 6.59 V | 29.8, 39.7, 34.2 MHz |
+| straight, from rest | 4.49 to 5.18 V | 4.69 V | 30.2, 39.6, 34.1 MHz |
+| coiled, from rest | 4.64 to 5.18 V; 4.66 to 5.17 V | 4.38 V; 4.59 V | 30.5 to 31.6, 39.5 MHz |
+
+![Supply wires coiled against straight](journal/coiled-vs-straight.png)
+
+- The pickup is unchanged: same 30 MHz, same 40 MHz side peak, same
+  size within the spread between repeats. The supply leads do not
+  set it either.
+- Across U3 the deepest dip is 0.15 to 0.27 V shallower; repeats of
+  the same set-up today have differed by 0.05 to 0.2 V, so this is
+  at most a small effect. Resets: asked the user for the lights.
+- None of the bench wiring tried today (solenoid wires, arrangement,
+  USB lead, supply leads) moves the 30 MHz, so it is set on the
+  board, or by the coils themselves.
