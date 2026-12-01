@@ -11410,3 +11410,8 @@ Started before any result. The user asked for the long test. Plan:
 trials a second, some 47,000 trials), each batch's reset count logged
 with the time to captures/wire-long.txt; the supply read at the end.
 Started output ON | set 9.000 V, limit 1.200 A | measured 9.002 V, 0.101 A | input 20.03 V.
+
+2026-12-01 14:39 — Results of the long run (14:08:35 to 14:38:31,
+captures/wire-long.txt): 0 resets in 471 batches of 100, 47,100
+trials. Supply at the end 8.998 V, 0.118 A. The wire holds over half
+an hour of the hardest pattern.
