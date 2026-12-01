@@ -11016,3 +11016,27 @@ one capture and peaks at 15 and 51 MHz in the other. The burst lasts
 only a cycle or two, too short for a clean frequency: roughly 30 to
 50 MHz. The pickup, by contrast, rings for ten cycles or more at a
 steady 22 MHz (with coil current) or 28 MHz (from rest).
+
+2026-12-01 12:00 — The user pointed out the many small events in the wide view of
+the supply across U3 ([journal/real-swing-wide.png](journal/real-swing-wide.png)).
+Counted, above 80 mV, in the 1.6 ms captures of 2026-11-30:
+
+| capture | events | spacing | largest besides the switch-on |
+|---|---|---|---|
+| no capacitor, resetting switch-on | 42 | 7.1 us (median) | switch-off at -70 us: 0.44 V; -4.2 us: 0.19 V; others 0.15 to 0.17 V |
+| no capacitor, switch-on from rest | 30 | 7.1 us | 0.15 to 0.26 V |
+| 100 nF fitted, resetting switch-on | 11 | | switch-off at -70 us: 0.18 V; others 0.10 to 0.12 V |
+| control pair | 1 | | only the switch-on itself, 0.09 V |
+
+The 7.1 us spacing is one bit of the bit-banged write (half-bit
+delays of 4 us plus the instructions around them): the events are
+the bus's clock and data edges, through the address byte and the two
+data bytes, the switch-off falling on the acknowledge clock of the
+first data byte some 70 us before the switch-on (one byte and its
+acknowledge, nine bits at 7.1 to 7.8 us). They are 0.1 to 0.26 V;
+the capacitor roughly halves them. The control pair shows none of
+them, so the twisted pair as a whole does not pick them up; but the
+signal pair's wire from pin 16 runs untwisted across the chip, next
+to the bus pins, and could pick up the bus lines' 5 V edges there, so
+whether they are across the chip or in that stretch of wire is not
+settled. Either way they are a twentieth of the switch-on swing.
