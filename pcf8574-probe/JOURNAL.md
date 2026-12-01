@@ -11267,3 +11267,7 @@ Same three captures, compared with 13:42.
 - None of the bench wiring tried today (solenoid wires, arrangement,
   USB lead, supply leads) moves the 30 MHz, so it is set on the
   board, or by the coils themselves.
+
+2026-12-01 13:50 — The user: D6 still lit with the supply wires coiled, so U3 still
+resets. The user also reports that nothing they can touch, move or
+coil on the bench changes channel 3's burst much (watched live).
