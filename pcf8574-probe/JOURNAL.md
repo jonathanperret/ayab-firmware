@@ -11644,3 +11644,11 @@ tracks, vias and pads:
 For comparison, the bench wire that stopped U3's resets made a loop
 of about 16 + 10 = 26 mm. Rev G's figures agree with those taken by
 hand from the layout earlier (76 + 10 and 39 + 8).
+
+2026-12-02 11:48 — In ayab-hardware (interface-910-fix): Gerbers and pick-and-place
+regenerated with pcb 4.2.2 in Docker (commit aacd0d2; only C6 moves
+in the XY file; the drill file moves the one via; outline and bottom
+mask differ only in their date line), branch pushed to the user's
+fork, and the description of upstream PR #78 updated with the
+decoupling change and a brief rationale (two additions; the rest
+untouched).
