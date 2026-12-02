@@ -11624,3 +11624,9 @@ standing warnings; nets unchanged; no dangling ends. Working copy,
 uncommitted (with the via move and the 25 mil link).
 
 ![U2 pin 8's ground through the via to C5](journal/c5-gnd-tfix.png)
+
+2026-12-02 11:41 — At the user's request, the L replaced by a 45° run: via at
+(8200, 430) straight to (8275, 355), then up into pin 8's pad (116
+mil against 160). DRC: only the two standing warnings; nets
+unchanged; no dangling ends. Working copy, uncommitted; picture
+updated to show the three steps.
