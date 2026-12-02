@@ -11552,3 +11552,43 @@ port vanished at about 16:31:40 (read failed, "Device not
 configured"; no /dev/cu.usbserial* afterwards). Up to then, 16:29:10
 to 16:31:38: 40 batches of 100, 0 resets (captures/rework-long.txt).
 Cause of the disconnect not known; asked the user.
+
+### 2026-12-02 11:03 — Layout: both expander blocks routed to U2's pattern (proposal, uncommitted in ayab-hardware)
+
+*Run with: scripted edits of ayab-interface/layout/ayab_rs.pcb (interface-910-fix, after commit 8d0aecf, the C6 move); gEDA pcb 4.2.2 DRC in the ayab-geda image; own connectivity and dangling-end checks.*
+
+The user asked for the two PCF8574/ULN2803 blocks to be laid out as
+alike as possible, U2's as the template, C5 moved too. Copying U2's
+fan-out straight into U3's block failed: U3 pin 16's 5 V via, its pin
+1 strap, its pins 2-3 ground and the I2C bus passing through to U2
+all sat in the fan-out's area ([journal/blocks-conflicts.png](journal/blocks-conflicts.png)).
+The user chose the full re-route:
+
+- Fan-out of U3: U2's, with RN4 moved to RN2's place; RN3 stays 53
+  mil right of RN1's place (the bus via that feeds it is in the way)
+  and U5 sits 20 mil higher than U4, so those ends are adjusted, at
+  45°.
+- Supply, both blocks: C at pin 16 (pin 16 straight south, then 45°
+  into C's 5 V pad), C's ground up and 45° to the driver's ground,
+  the lower resistor network's 5 V branch at 395 mil below the chip
+  in both (10 mil higher than U2's was, to clear U5's coil tracks),
+  fed from C.
+- U2: C5 moved to pin 16; its 5 V now reaches C5 by the existing
+  bottom track and a new via beside it; the old feed from below and
+  the stubs to C5's old place removed.
+- U3: 5 V comes down the left side (RN3's feed from the bus,
+  extended) into RN4's branch and C6; pin 16's old via and the bottom
+  5 V track to pin 1 removed; pin 1 goes straight up to the top 5 V
+  line; pins 2-3 go to a new ground via between their pads and down
+  on the bottom layer to pin 8's ground track.
+- I2C in U3's block: the vias moved to the far left (SCL 3610, 280;
+  SDA 3660, 365 mil); from there the bus runs on the bottom layer up
+  and over to U2 as before, and down to pins 14 and 15 along the
+  bottom.
+
+Checks: DRC only the two standing warnings; all 72 nets identical
+to the committed board; no dangling track ends; all 116 new segments
+at 0, 45 or 90°. Diff: 123 lines added, 165 removed. Not done:
+Gerbers, pick-and-place, silkscreen review.
+
+![Both blocks before and after](journal/blocks-matched.png)
