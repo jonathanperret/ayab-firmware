@@ -11688,3 +11688,10 @@ identical to the tracespace render; differences: dark board corners
 (no white outside the rounded outline), slightly different edge
 smoothing, and gold in any mask opening without copper. Both renders
 kept side by side for the user to choose.
+
+2026-12-02 12:50 — ayab-hardware: the gerbv render setup (scripts/geda/render-top.gvp
+and a render command in scripts/geda/README.md) folded into the commit
+that adds the Docker tooling (038e6b1 -> b3eaa49); the 22 later commits
+replayed unchanged; interface-910-fix force-pushed with lease
+(7ddfc63 -> ba9bf0e). PR #78 now has 23 commits ending at ba9bf0e; the
+README command reproduces the PR's top image exactly.
