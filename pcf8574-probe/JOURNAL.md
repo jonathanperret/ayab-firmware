@@ -11608,3 +11608,9 @@ two standing warnings; all 72 nets unchanged; no dangling ends.
 Three-line change, in the ayab-hardware working copy, uncommitted.
 
 ![U2's 5 V via moved below C5](journal/c5-via-move.png)
+
+2026-12-02 11:27 — At the user's request, the stretch from the moved via up to
+C5's 5 V pad widened from 15 to 25 mil (it had been RN2's pull-up
+feed; it now carries U2's supply); below the via, to RN2, it stays
+15 mil. DRC: only the two standing warnings; nets unchanged; no
+dangling ends. Working copy, uncommitted.
