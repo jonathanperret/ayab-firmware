@@ -11592,3 +11592,8 @@ at 0, 45 or 90°. Diff: 123 lines added, 165 removed. Not done:
 Gerbers, pick-and-place, silkscreen review.
 
 ![Both blocks before and after](journal/blocks-matched.png)
+
+2026-12-02 11:07 — The user aborted the re-route of both blocks. The ayab-hardware
+working copy is back to commit 8d0aecf (C6 moved to U3 pin 16, label
+below it); nothing of the re-route was committed there. The scripts
+and the trial file stay in the session's scratch directory only.
