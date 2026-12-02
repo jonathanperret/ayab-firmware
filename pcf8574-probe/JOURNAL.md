@@ -11614,3 +11614,13 @@ C5's 5 V pad widened from 15 to 25 mil (it had been RN2's pull-up
 feed; it now carries U2's supply); below the via, to RN2, it stays
 15 mil. DRC: only the two standing warnings; nets unchanged; no
 dangling ends. Working copy, uncommitted.
+
+2026-12-02 11:38 — At the user's request, the T on U2 pin 8's ground track (pin 8
+straight down past the junction with the via's link, on to C5's
+ground pad) made an L through the via: pin 8 down to (8275, 430),
+across to the via at (8200, 430), then 45° and down into C5's ground
+pad; the run from the junction to C5 removed. DRC: only the two
+standing warnings; nets unchanged; no dangling ends. Working copy,
+uncommitted (with the via move and the 25 mil link).
+
+![U2 pin 8's ground through the via to C5](journal/c5-gnd-tfix.png)
