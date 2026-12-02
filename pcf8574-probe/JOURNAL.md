@@ -11667,3 +11667,15 @@ replaced by Rev F (e16ffd2) -> current Rev G (aacd0d2) diffs in the
 original images' style (gerbv, 300 dpi, black, grey 115, pure red and
 green), with a top-paste diff added and captions covering the
 decoupling change.
+
+2026-12-02 12:24 — PR #78's top render redone: tracespace CLI 4.2.8 and
+rsvg-convert, both in Docker (node:20-bookworm-slim), palette fitted
+to the original (fr4 #6e6a60, cu #d6d6d6, cf #c9a24a, mask black at
+0.86, silk white), fabrication drawing left out; rendering 3ba4d9e
+that way reproduces the original (mean error 2.2 per pixel, none off
+by more than 60). The original's mounting holes were grey because
+tracespace skipped ayab_rs.unplated-drill.cnc (unrecognised name); a
+.tracespacerc.json declaring it a drill file cuts them. Review of the
+description: the 17 mil minimum clearance still holds (decoupling
+copper's closest approach 20.4 mil; a full-board DRC at 16.9 mil finds
+no new spots, one fewer than before).
