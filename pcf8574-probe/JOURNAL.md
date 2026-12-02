@@ -11597,3 +11597,14 @@ Gerbers, pick-and-place, silkscreen review.
 working copy is back to commit 8d0aecf (C6 moved to U3 pin 16, label
 below it); nothing of the re-route was committed there. The scripts
 and the trial file stay in the session's scratch directory only.
+
+2026-12-02 11:12 — At the user's suggestion, U2's 5 V via moved from top-left of
+C5 (7785, 415 mil) to just below C5 (8050, 685), where C5's 5 V
+vertical meets the bottom-layer 5 V track to pin 16; the top link
+from the old via to C5 removed (the bus's bottom track already runs
+through both points). Pin 16's supply now leaves from a junction
+4 mm from C5: C5 to pin 16 about 25 mm, from about 38. DRC: only the
+two standing warnings; all 72 nets unchanged; no dangling ends.
+Three-line change, in the ayab-hardware working copy, uncommitted.
+
+![U2's 5 V via moved below C5](journal/c5-via-move.png)
