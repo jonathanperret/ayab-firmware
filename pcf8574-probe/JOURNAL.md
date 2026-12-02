@@ -11659,3 +11659,11 @@ uploaded by the user): close-ups around U3/C6 and U2/C5 in a table,
 the whole-board layers in a collapsed block; the Verification line
 points to it. CHANGES.md entry committed in ayab-hardware (7ddfc63),
 not pushed.
+
+2026-12-02 12:13 — PR #78's description, at the user's direction: the separate
+decoupling diff section, the Board before/after section and the
+EOLR_LACE foldable dropped; the "Gerber diff by layer" images
+replaced by Rev F (e16ffd2) -> current Rev G (aacd0d2) diffs in the
+original images' style (gerbv, 300 dpi, black, grey 115, pure red and
+green), with a top-paste diff added and captions covering the
+decoupling change.
