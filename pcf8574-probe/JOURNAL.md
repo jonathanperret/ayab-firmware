@@ -11652,3 +11652,10 @@ mask differ only in their date line), branch pushed to the user's
 fork, and the description of upstream PR #78 updated with the
 decoupling change and a brief rationale (two additions; the rest
 untouched).
+
+2026-12-02 11:54 — PR #78's description gained a "Decoupling change: Gerber diff"
+section (images rendered here with gerbv from 3ba4d9e and aacd0d2,
+uploaded by the user): close-ups around U3/C6 and U2/C5 in a table,
+the whole-board layers in a collapsed block; the Verification line
+points to it. CHANGES.md entry committed in ayab-hardware (7ddfc63),
+not pushed.
