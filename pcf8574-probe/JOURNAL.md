@@ -11679,3 +11679,12 @@ tracespace skipped ayab_rs.unplated-drill.cnc (unrecognised name); a
 description: the 17 mil minimum clearance still holds (decoupling
 copper's closest approach 20.4 mil; a full-board DRC at 16.9 mil finds
 no new spots, one fewer than before).
+
+2026-12-02 12:33 — Top render also made with gerbv alone (ayab-geda image), from a
+gerbv project: drills and silk white, the top mask inverted as black
+at 0.86, the mask openings gold under it, top copper #d6d6d6, board
+#6e6a60 behind (in gerbv, layer 0 is drawn on top). It looks almost
+identical to the tracespace render; differences: dark board corners
+(no white outside the rounded outline), slightly different edge
+smoothing, and gold in any mask opening without copper. Both renders
+kept side by side for the user to choose.
