@@ -11630,3 +11630,17 @@ uncommitted (with the via move and the 25 mil link).
 mil against 160). DRC: only the two standing warnings; nets
 unchanged; no dangling ends. Working copy, uncommitted; picture
 updated to show the three steps.
+
+2026-12-02 11:44 — Supply loop of each expander (capacitor to pin 16, plus pin 8 to
+the capacitor), measured along the copper by shortest path through
+tracks, vias and pads:
+
+| layout | U3 (C6) | U2 (C5) |
+|---|---|---|
+| rev G as built | 75.0 + 9.3 = 84.4 mm | 40.0 + 6.9 = 46.9 mm |
+| after the C6 commit (8d0aecf) | 2.4 + 26.8 = 29.2 mm | 40.0 + 6.9 = 46.9 mm |
+| working copy (C5 via, 45° ground) | 2.4 + 26.8 = 29.2 mm | 26.7 + 5.6 = 32.3 mm |
+
+For comparison, the bench wire that stopped U3's resets made a loop
+of about 16 + 10 = 26 mm. Rev G's figures agree with those taken by
+hand from the layout earlier (76 + 10 and 39 + 8).
