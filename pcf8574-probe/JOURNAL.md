@@ -3,13 +3,11 @@
 Working notes on why UMW PCF8574 chips misbehave on the AYAB interface board
 with MCP23008-style writes, where TI chips reportedly do not.
 
-Append-only from 2026-11-20 14:10: new entries go at the bottom with a
-timestamp, and earlier entries are left as written even where later entries
-contradict them. Times before 14:10 were reconstructed from file timestamps
-and are approximate. Entries record what was done and seen; interpretation is
+Append-only: new entries go at the bottom, numbered, and earlier entries
+are left as written even where later entries contradict them. Entries record what was done and seen; interpretation is
 marked as such.
 
-## Setup (as of 2026-11-20 14:05)
+## Setup
 
 - **Board under test:** spare AYAB interface board, same batch as the failing
   machine. Two UMW PCF8574 (U2 at 0x20, U3 at 0x21), each driving a ULN2803
@@ -27,7 +25,7 @@ marked as such.
   from a MacBook on battery, 12 V puck supply, real solenoids of about 150 Ω.
   Nothing earthed.
 
-## 2026-11-19 18:45 — 1. Datasheet comparison
+## 1. Datasheet comparison
 
 UMW and TI parts are specified alike for this use: same address, pinout, port
 drive and port timing. Differences are at the edges. The one that mattered
@@ -35,7 +33,7 @@ later: UMW's part runs at 400 kHz and has a 2 MHz high-speed mode entered by a
 `0000 1xxx` byte after START; TI's is 100 kHz only. UMW gives no figures for
 supply-glitch immunity or per-pin current limits.
 
-## 2026-11-19 evening — 2. What differs on the wire
+## 2. What differs on the wire
 
 The firmware's MCP-style write is `[address][0x09][data]`; the native write is
 `[address][data]`. A PCF8574 has no registers, so it puts `0x09` on its
@@ -43,7 +41,7 @@ outputs for one byte time (about 90 µs at 100 kHz) before the real value.
 During that time outputs 0 and 3 pulse on and every other energised output
 drops out. Both chips are rewritten on every state change.
 
-## 2026-11-20 11:44 — 3. Board layout
+## 3. Board layout
 
 Rendered from `ayab-hardware/ayab-interface/layout/ayab_rs.pcb`, coloured by
 net: green ground, orange 5 V, magenta solenoid supply, blue/cyan SDA/SCL, red
@@ -68,9 +66,9 @@ Estimate made at the time: with the machine's solenoids (about 75 mA each on
 figures) the ground step is roughly 50–80 mV per energised solenoid, a few
 hundred millivolts with six dropping together. Not convincing as a sole cause.
 
-## 2026-11-20 12:48 — 4. High-speed-code theory: tested and ruled out
+## 4. High-speed-code theory: tested and ruled out
 
-*Firmware: pcf8574-probe root sketch on usbmodem (flashed 12:45).*
+*Firmware: pcf8574-probe root sketch on usbmodem.*
 
 Idea: `0x09` matches the high-speed code pattern, so perhaps the UMW chip
 weakens its input filter mid-transaction.
@@ -95,9 +93,9 @@ The first run of this test was garbage (all read-backs `0xFF`, UNO restarting)
 while the board's 5 V LED was seen to go out. Two later runs were clean and
 identical.
 
-## 2026-11-20 12:53 to 13:50 — 5. MCP-style writes with read-back
+## 5. MCP-style writes with read-back
 
-*Run with: [tools/toggle.py](tools/toggle.py), [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: scratch sketch fw_mcp (not kept) on usbmodem (flashed 12:52); mcp-readback [default; -DOLD; -DMCPFIRST] on usbmodem (flashed 12:55, 12:56, 13:17, 13:20, 13:24, 13:30, 13:32).*
+*Run with: [tools/toggle.py](tools/toggle.py), [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: scratch sketch fw_mcp (not kept) on usbmodem; mcp-readback [default; -DOLD; -DMCPFIRST] on usbmodem.*
 
 The real firmware was flashed and exercised through its test mode (467
 commands accepted), but nobody was watching the LEDs and that firmware cannot
@@ -131,9 +129,9 @@ chip 0x20 read `0xFF` where `0x7F` was expected.
 - I suspected the UNO's analog supply pin (which also powers the SDA/SCL
   pins) was floating. Measured: rock steady at 5.28 V under every load tried.
 
-## 2026-11-20 13:54 — 6. Scope: board ground during the test
+## 6. Scope: board ground during the test
 
-*Run with: [tools/scope.py](tools/scope.py), [tools/run_capture.py](tools/run_capture.py), [tools/analyze.py](tools/analyze.py). Firmware: mcp-readback [-DMCPFIRST] on usbmodem (flashed earlier, 11-20 13:32).*
+*Run with: [tools/scope.py](tools/scope.py), [tools/run_capture.py](tools/run_capture.py), [tools/analyze.py](tools/analyze.py). Firmware: mcp-readback [-DMCPFIRST] on usbmodem (flashed earlier).*
 
 Ring of 0.5 s captures, one per test phase, non-crashing test version.
 
@@ -156,9 +154,9 @@ saw (flat 0 V, no edges) and did not report. It was connected afterwards. It
 is on SCL, and reads off-scale at my assumed ×10 setting, so the probe is
 probably switched to ×1. If so it adds about 100 pF to SCL.
 
-## 2026-11-20 13:59 to 14:04 — 7. Scope: catching the UNO crash
+## 7. Scope: catching the UNO crash
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py), [tools/crash_capture.py](tools/crash_capture.py). Firmware: mcp-readback [-DOLD; -DOLD -DNOREAD] on usbmodem (flashed 13:56, 14:00, 14:03); scratch sketch avcc_test (not kept) on usbmodem (flashed 14:02).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py), [tools/crash_capture.py](tools/crash_capture.py). Firmware: mcp-readback [-DOLD; -DOLD -DNOREAD] on usbmodem; scratch sketch avcc_test (not kept) on usbmodem.*
 
 The crashing test version was given breadcrumbs kept in memory across a
 restart: test phase, step within a write, write count, last state written, and
@@ -201,7 +199,7 @@ So the sequence is: a normal write that turns nearly all outputs on, about
 19 ms of silence, then the program starts over without the UNO having been
 reset.
 
-## 2026-11-20 14:05 — Open questions at this point
+## Open questions at this point
 
 1. What is the UNO doing during the 19 ms of silence, and why is it so
    repeatable?
@@ -211,7 +209,7 @@ reset.
    artefact of this UNO and bench?
 5. The single `0x7F` → `0xFF` read: real, or a side effect of the crashing?
 
-## 2026-11-20 14:05 — Not yet done at this point
+## Not yet done at this point
 
 - Probe the UNO's own 5 V pin and SDA during a crash (needs the probes moved).
 - Repeat the glitch-filter sweep on a TI chip.
@@ -221,9 +219,9 @@ reset.
 - On the machine: check whether resets happen from all-off or only with
   several solenoids on, and scope the PCF8574 ground and supply pins.
 
-## 2026-11-20 14:10 — 8. More crash instrumentation; details are not stable
+## 8. More crash instrumentation; details are not stable
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD] on usbmodem (flashed 14:07).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD] on usbmodem.*
 
 Added to the crashing (writes-only) variant: the interrupted address and all
 interrupt-enable registers saved if an unused vector is reached, and a timer
@@ -251,9 +249,9 @@ crashed in nearly every pass. Next: three variants to isolate which part of
 that matters (ADC off entirely; ADC free-running with no interrupt; AVCC
 reference selected but ADC idle).
 
-## 2026-11-20 14:12 — 9. It is the AREF setting, not the ADC
+## 9. It is the AREF setting, not the ADC
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD -DADC_OFF; -DOLD -DNOREAD -DADC_FREE_NOIRQ; -DOLD -DNOREAD -DREF_ONLY; -DOLD -DNOREAD -DADC_OFF -DNO_I2C] on usbmodem (flashed 14:08, 14:11).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD -DADC_OFF; -DOLD -DNOREAD -DADC_FREE_NOIRQ; -DOLD -DNOREAD -DREF_ONLY; -DOLD -DNOREAD -DADC_OFF -DNO_I2C] on usbmodem.*
 
 Four variants of the crashing writes-only test, one run of about 55 s each:
 
@@ -284,9 +282,9 @@ UNO has only a 100 nF capacitor there, which drains in milliseconds once the
 internal connection is removed. If the pin stays near 5 V, something external
 is holding it up; if it sags part-way, it is attached to a loaded rail.
 
-## 2026-11-20 14:16 — 10. AREF pin measured: nothing external on it
+## 10. AREF pin measured: nothing external on it
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: scratch sketch aref_test (not kept) on usbmodem (flashed 14:12).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: scratch sketch aref_test (not kept) on usbmodem.*
 
 Test: read the internal 1.1 V reference against the AREF pin, at intervals
 after disconnecting the pin from the internal 5 V.
@@ -322,9 +320,9 @@ Next, three more variants with the AREF bit left at its default:
 2. Normal I2C traffic but always writing zero, so no LED ever stays on.
 3. All 16 outputs switched on once, then no I2C traffic at all.
 
-## 2026-11-20 14:17 — 11. Three more variants: it needs I2C traffic and outputs on (or data with ones)
+## 11. Three more variants: it needs I2C traffic and outputs on (or data with ones)
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD -DREF_11; -DOLD -DNOREAD -DFORCE0; -DOLD -DNOREAD -DHOLDALL] on usbmodem (flashed 14:13).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD -DREF_11; -DOLD -DNOREAD -DFORCE0; -DOLD -DNOREAD -DHOLDALL] on usbmodem.*
 
 AREF bit at its default (the crashing configuration) in all three. One run of
 50 s each.
@@ -356,10 +354,10 @@ followed by a zero byte in the same transaction. The bus then carries the
 same ones as the crashing variant, but each output is on for only about
 90 µs per write, so the LEDs stay effectively off.
 
-(User is away for lunch from about 14:17; no bench changes until they are
+(User is away from here; no bench changes until they are
 back.)
 
-## 2026-11-20 14:18 — 12. Photo of the bench, and two scope side-notes
+## 12. Photo of the bench, and two scope side-notes
 
 ![Bench setup](journal/bench-setup.jpg)
 
@@ -384,7 +382,7 @@ Consequences:
   ones in them) as the better candidate, which the batch now running tests.
 - Half of the outputs (the other bank) have no load at all.
 
-Scope side-notes from 14:20:
+Scope side-notes:
 
 - Channel 2 is on SCL with the probe at x1: it reads a clean 0 to 4.84 V at
   that setting. A x1 probe adds about 100 pF to SCL.
@@ -394,9 +392,9 @@ Scope side-notes from 14:20:
   48 MS/s it silently drops samples (the SCL period came out as 8.7 and
   5.3 µs instead of 10).
 
-## 2026-11-20 14:20 — 13. Write style matters for the UNO crashes too
+## 13. Write style matters for the UNO crashes too
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants DATA_THEN_ZERO; ZERO_THEN_DATA; NATIVE1] on usbmodem (flashed 14:17).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants DATA_THEN_ZERO; ZERO_THEN_DATA; NATIVE1] on usbmodem.*
 
 AREF bit at its default (the crashing configuration). One run of 45 s each.
 Restart times are seconds after the test starts.
@@ -433,9 +431,9 @@ no longer a variable.
 This is the same asymmetry as on the machine (MCP-style bad, native fine),
 but here the thing that falls over is the UNO, not a PCF8574.
 
-## 2026-11-20 14:29 — 14. Prefix-value batch: the bytes on the wire are not what matters
+## 14. Prefix-value batch: the bytes on the wire are not what matters
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; PREFIX=0; PREFIX=9; PREFIX=0x11; PREFIX=0xFF; PREFIX=0xF6] on usbmodem (flashed 14:20).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; PREFIX=0; PREFIX=9; PREFIX=0x11; PREFIX=0xFF; PREFIX=0xF6] on usbmodem.*
 
 Nine runs of 45 s, AREF bit at default. "Adafruit" is the original code path
 (`mcp.writeGPIO`); the others send `[prefix][data]` through Wire directly.
@@ -473,12 +471,12 @@ A 2 kHz timer interrupt records the program counter into a 64-entry ring
 kept across restarts, giving the last 32 ms of execution before each restart,
 including the 19 ms of silence seen on the scope.
 
-## 2026-11-20 14:32 — 15. Program-counter trace: the UNO's program counter is being corrupted
+## 15. Program-counter trace: the UNO's program counter is being corrupted
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD] on usbmodem (flashed 14:29).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [-DOLD -DNOREAD] on usbmodem.*
 
-(Channel 2 probe on SCL was switched from x1 to x10 by the user at about
-14:29.)
+(Channel 2 probe on SCL was switched from x1 to x10 by the user during
+this entry.)
 
 Crash-prone variant (Adafruit path, AREF bit at default) with a 2 kHz timer
 interrupt recording the interrupted address into a 64-entry ring that
@@ -550,7 +548,7 @@ would short the two.)
 - Nothing here explains the machine's problem. The Metro Mini is a different
   board.
 
-## 2026-11-20 14:33 — 16. Correction to entry 12 (from the user)
+## 16. Correction to entry 12 (from the user)
 
 - Both LED banks are connected. The second one (the S-2 connector) is plugged
   in on the back of the board, which is why it is not visible in the photo.
@@ -563,9 +561,9 @@ The conclusion drawn in entry 12 still holds: these are small, purely
 resistive loads, and the scope showed board ground moving by no more than
 about 30 mV (entry 6).
 
-## 2026-11-20 14:38 — 17. Soak batch confirms the AREF setting
+## 17. Soak batch confirms the AREF setting
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants REF_ONLY; OLD] on usbmodem (flashed 14:33).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants REF_ONLY; OLD] on usbmodem.*
 
 Same program each time (Adafruit path, writes only, program-counter trace
 included), differing only in the reference bit. 48 s per run, back to back.
@@ -584,9 +582,9 @@ restarts; default, well over 20 runs, restarts in nearly all.
 
 The UNO is left flashed with the stable build (reference bit set).
 
-## 2026-11-20 14:42 — 18. AREF-to-5 V jumper test: the jumper does not cure it
+## 18. AREF-to-5 V jumper test: the jumper does not cure it
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; flags -DOLD -DNOREAD -DREF_ONLY] on usbmodem (flashed 14:39, 14:42).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; flags -DOLD -DNOREAD -DREF_ONLY] on usbmodem.*
 
 The user fitted a jumper from the UNO's AREF header pin to its 5 V pin.
 Crash-prone build (reference bit at default, so the AREF pin is a plain
@@ -613,9 +611,9 @@ removed from the test source, since it must never run with this jumper
 fitted. The UNO is left flashed with the stable build (reference bit set),
 which is safe with or without the jumper.
 
-## 2026-11-20 14:48 — 19. Bench supply off: the UNO still crashes, slightly sooner
+## 19. Bench supply off: the UNO still crashes, slightly sooner
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD] on usbmodem (flashed 14:45).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD] on usbmodem.*
 
 The user switched the 12 V bench supply's output off, everything left wired.
 AREF jumper removed or not is unknown to me at this point; the reference bit
@@ -643,16 +641,16 @@ So the trigger is on the 5 V / I2C side only: I2C traffic with several
 PCF8574 outputs high, acting on this UNO's weakness. The "outputs on"
 dependence from entry 11 is real but has nothing to do with load current.
 
-## 2026-11-20 14:50 — 20. Note on entry 19, and board naming
+## 20. Note on entry 19, and board naming
 
 - The user confirms the AREF-to-5 V jumper was still fitted during the
   supply-off test of entry 19. It is now removed.
 - The three identical UNO clones are named A, B and C. Everything up to here
   was done on A. The user is now swapping in B.
 
-## 2026-11-20 14:55 — 21. STARTED: A/B test on UNO B
+## 21. STARTED: A/B test on UNO B
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; REF_ONLY] on usbmodem (flashed 14:52).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; REF_ONLY] on usbmodem.*
 
 (Run started a minute or two before this entry was written.)
 
@@ -679,7 +677,7 @@ Notes:
   its underside touches metal on A that could cause trouble of its own.
   Flagged to the user; not changed during this run.
 
-## 2026-11-20 14:56 — 22. RESULT: UNO B does not crash
+## 22. RESULT: UNO B does not crash
 
 Run of entry 21, UNO B, bench supply off, no AREF jumper.
 
@@ -692,28 +690,28 @@ Run of entry 21, UNO B, bench supply off, no AREF jumper.
 
 On UNO A, in the same conditions an hour earlier (entry 19), the same
 crash-prone build restarted every 2.5 s or went silent in all three runs,
-and it had failed in nearly every run all afternoon.
+and it had failed in nearly every run of this session.
 
 Interpretation: the crashes belong to UNO A as a unit, not to the board
 design, the firmware, the wiring or the PCF8574 board. Two clean runs is a
 small sample, so a longer soak on B follows.
 
-## 2026-11-20 14:56 — 23. STARTED: longer soak of the crash-prone build on UNO B
+## 23. STARTED: longer soak of the crash-prone build on UNO B
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD] on usbmodem (flashed 14:56).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD] on usbmodem.*
 
 Same conditions (UNO B, supply off, no jumper). Crash-prone build, four more
 runs of 48 s in the background, about four minutes.
 
-## 2026-11-20 14:59 — 24. RESULT: soak on UNO B
+## 24. RESULT: soak on UNO B
 
 Run of entry 23. Raw summary lines (variant OLD is the crash-prone build):
 
 ```
-14:56 variant [OLD]: banners=1 (restarts=0) at: 1.82  |   42.74  DONE
-14:57 variant [OLD]: banners=1 (restarts=0) at: 1.82  |   42.79  DONE
-14:58 variant [OLD]: banners=1 (restarts=0) at: 1.81  |   42.76  DONE
-14:59 variant [OLD]: banners=1 (restarts=0) at: 1.81  |   42.79  DONE
+variant [OLD]: banners=1 (restarts=0) at: 1.82  |   42.74  DONE
+variant [OLD]: banners=1 (restarts=0) at: 1.82  |   42.79  DONE
+variant [OLD]: banners=1 (restarts=0) at: 1.81  |   42.76  DONE
+variant [OLD]: banners=1 (restarts=0) at: 1.81  |   42.79  DONE
 
 [exited with code 0]
 ```
@@ -730,9 +728,9 @@ nothing about the PCF8574 board. What still stands from the work done on A:
 - The scope measurement of board ground (entry 6).
 - The clean MCP-style soak with the reference bit set (entries 5 and 17).
 
-## 2026-11-20 15:07 — 25. Focus moves to the faulty UNO; chip identity read
+## 25. Focus moves to the faulty UNO; chip identity read
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ident on usbmodem (flashed 15:07).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ident on usbmodem.*
 
 The user wants to stay on the faulty Arduino for now and return to the
 PCF8574 question later.
@@ -768,9 +766,9 @@ signature row. UNO A, nothing connected but USB:
   random wild jumps and memory corruption seen in entry 15. That would make
   this a marginal-design problem that varies from board to board.
 
-## 2026-11-20 15:07 — 26. STARTED: UNO A alone, nothing connected
+## 26. STARTED: UNO A alone, nothing connected
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; NO_I2C] on usbmodem (flashed 15:07).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; NO_I2C] on usbmodem.*
 
 Conditions: UNO A on USB only, no wires on its headers (as stated by the
 user). Reference bit at default. Background, 48 s per run, about 4 minutes:
@@ -782,7 +780,7 @@ user). Reference bit at default. Background, 48 s per run, about 4 minutes:
 
 Question: does A fail by itself, or only with a live I2C bus?
 
-## 2026-11-20 15:08 — 27. Close-up of UNO A (photo from the user)
+## 27. Close-up of UNO A (photo from the user)
 
 ![UNO A close-up](journal/uno-a-closeup.jpg)
 
@@ -803,16 +801,16 @@ What I can and cannot read from it:
 
 A matching close-up of B would allow a side-by-side comparison.
 
-## 2026-11-20 15:11 — 28. RESULT: UNO A alone (run of entry 26)
+## 28. RESULT: UNO A alone (run of entry 26)
 
 Raw summary lines (OLD = crash-prone build with a dead bus, NO_I2C = same
 program with all I2C calls removed):
 
 ```
-15:08 variant [OLD]: banners=20 (restarts=19) at: 1.81 4.00 6.13 8.25 10.97 13.32 16.99 19.46 21.81 24.52 27.08 29.25 31.43 31.43 33.61 37.83 40.84 43.19 45.38 47.96  | 
-15:09 variant [OLD]: banners=17 (restarts=16) at: 1.83 3.97 6.33 8.52 11.50 13.88 16.03 18.17 24.53 26.67 29.08 33.26 35.43 39.73 42.19 45.12 47.56  | 
-15:10 variant [NO_I2C]: banners=1 (restarts=0) at: 1.82  | 
-15:11 variant [NO_I2C]: banners=1 (restarts=0) at: 1.81  | 
+variant [OLD]: banners=20 (restarts=19) at: 1.81 4.00 6.13 8.25 10.97 13.32 16.99 19.46 21.81 24.52 27.08 29.25 31.43 31.43 33.61 37.83 40.84 43.19 45.38 47.96  | 
+variant [OLD]: banners=17 (restarts=16) at: 1.83 3.97 6.33 8.52 11.50 13.88 16.03 18.17 24.53 26.67 29.08 33.26 35.43 39.73 42.19 45.12 47.56  | 
+variant [NO_I2C]: banners=1 (restarts=0) at: 1.82  | 
+variant [NO_I2C]: banners=1 (restarts=0) at: 1.81  | 
 
 [exited with code 0]
 ```
@@ -826,15 +824,15 @@ program with all I2C calls removed):
   (hung, or jumped somewhere and stalled), or this variant simply takes
   longer than I assumed. Not yet known.
 
-## 2026-11-20 15:11 — 29. STARTED: no-I2C variant on UNO A, full output, 70 s
+## 29. STARTED: no-I2C variant on UNO A, full output, 70 s
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [variants.sh variants NO_I2C] on usbmodem (flashed earlier, 11-20 15:07).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback [variants.sh variants NO_I2C] on usbmodem (flashed earlier).*
 
 Same conditions (A alone on USB). One run of the no-I2C variant with every
 line captured, to see whether it progresses through its phases and finishes,
 or stalls.
 
-## 2026-11-20 15:13 — 30. RESULT of entry 29, and a bug in my no-I2C variant
+## 30. RESULT of entry 29, and a bug in my no-I2C variant
 
 The full-output run printed its start banner and the "init" line, then
 nothing for 70 s. The program-counter trace left by the previous run shows
@@ -854,19 +852,19 @@ Consequences:
 - Entry 28's main result is unaffected: A crashes about every 2.2 s with
   nothing connected.
 
-## 2026-11-20 15:13 — 31. STARTED: corrected no-I2C variant on UNO A
+## 31. STARTED: corrected no-I2C variant on UNO A
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants NO_I2C] on usbmodem (flashed 15:13).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants NO_I2C] on usbmodem.*
 
 Variant fixed so that no Wire or Adafruit call is made at all. UNO A alone on
 USB, reference bit at default. Two runs of 55 s in the background. The
 program should finish in about 43 s and print DONE.
 
-## 2026-11-20 15:14 — 32. RESULT: corrected no-I2C variant on UNO A (run of entry 31)
+## 32. RESULT: corrected no-I2C variant on UNO A (run of entry 31)
 
 ```
-15:13 variant [NO_I2C]: banners=2 (restarts=1) at: 1.81 2.45  |   42.84  DONE
-15:14 variant [NO_I2C]: banners=1 (restarts=0) at: 1.82  |   45.46  DONE
+variant [NO_I2C]: banners=2 (restarts=1) at: 1.81 2.45  |   42.84  DONE
+variant [NO_I2C]: banners=1 (restarts=0) at: 1.82  |   45.46  DONE
 
 [exited with code 0]
 ```
@@ -883,15 +881,15 @@ restart 0.6 s into the first run, then both runs went on to finish (about
 2.2 s (entry 28). So I2C activity on A's own pins is a strong trigger, even
 with nothing attached, but A is not perfectly stable without it either.
 
-## 2026-11-20 15:15 — 33. STARTED: pin-13 / L LED check on UNO A
+## 33. STARTED: pin-13 / L LED check on UNO A
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: scratch sketch ledtest (not kept) on usbmodem (flashed 15:15).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: scratch sketch ledtest (not kept) on usbmodem.*
 
 A small sketch prints pin 13's registers as found at start-up, then cycles
 forever: driven low 4 s, driven high 4 s, floating 4 s. The user watches the
 L LED. Left running on A.
 
-## 2026-11-20 15:16 — 34. Whole-board photo of UNO A (from the user)
+## 34. Whole-board photo of UNO A (from the user)
 
 ![UNO A, whole board](journal/uno-a-whole-board.jpg)
 
@@ -904,7 +902,7 @@ L LED. Left running on A.
 - The board was running the pin-13 cycle sketch when photographed, so L
   being lit here says nothing by itself.
 
-## 2026-11-20 15:17 — 35. Chip marking on UNO A (macro photo from the user)
+## 35. Chip marking on UNO A (macro photo from the user)
 
 ![UNO A chip marking](journal/uno-a-chip-marking.jpg)
 
@@ -925,9 +923,9 @@ My reading, line by line, with confidence:
   characters "H1QA09", the form a genuine part's lot number takes. That is
   mild evidence the chip is genuine, not proof.
 
-## 2026-11-20 15:19 — 36. STARTED: pin health check on UNO A
+## 36. STARTED: pin health check on UNO A
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: pinhealth on usbmodem (flashed 15:19).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: pinhealth on usbmodem.*
 
 Conditions: UNO A on USB only, nothing on its headers (as last stated by the
 user). Sketch: [pinhealth/src/main.cpp](pinhealth/src/main.cpp). Background,
@@ -948,7 +946,7 @@ Three passes. The interest is in A4 and A5 (SDA and SCL) against the other
 pins, and later in A against B. Floating-pin behaviour varies a lot between
 healthy boards, so only clear outliers mean anything.
 
-## 2026-11-20 15:20 — 37. RESULT: pin health check on UNO A (run of entry 36)
+## 37. RESULT: pin health check on UNO A (run of entry 36)
 
 Board identified by its serial as A (4831514130396913274D). Raw output:
 
@@ -1035,15 +1033,15 @@ Reading:
   the opposite. So either this board's layout leaves them unconnected, or my
   assumption about the layout is wrong. Noted, not understood.
 
-## 2026-11-20 15:20 — 38. STARTED: pin health check on UNO A, three more runs
+## 38. STARTED: pin health check on UNO A, three more runs
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: pinhealth on usbmodem (flashed earlier, 11-20 15:19).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: pinhealth on usbmodem (flashed earlier).*
 
 Same conditions. Three more runs of the same sketch (nine passes) in the
 background, about two minutes, to see whether the A4/A5 oddity of pass 1
 recurs. The user is asked not to touch the board meanwhile.
 
-## 2026-11-20 15:20 — 39. Sharp photo of the chip marking; correction to entry 35
+## 39. Sharp photo of the chip marking; correction to entry 35
 
 ![Chip marking, sharp](journal/uno-a-chip-marking-sharp.jpg)
 
@@ -1069,7 +1067,7 @@ Corrections to my reading in entry 35: line 4 is 2519D, not 2219; line 5 is
 This photo arrived while the run of entry 38 was in progress. If the board
 was handled to take it, that run's floating-pin results may be disturbed.
 
-## 2026-11-20 15:21 — 40. RESULT: pin health check repeats on UNO A (run of entry 38)
+## 40. RESULT: pin health check repeats on UNO A (run of entry 38)
 
 Nine more passes in three runs. A0 to A5 lines only:
 
@@ -1085,12 +1083,12 @@ board for a photo during part of this batch; even so nothing odd appeared.
 
 Conclusion: the pin check finds nothing wrong with A's pins. Drive levels
 and pull-ups are normal and A4/A5 behave like the other pins. This does not
-support "A's I2C pins were damaged today", though an unloaded test cannot
+support "A's I2C pins were damaged in this session", though an unloaded test cannot
 exclude subtle damage.
 
-## 2026-11-20 15:21 — 41. STARTED: what kind of activity triggers A's crashes?
+## 41. STARTED: what kind of activity triggers A's crashes?
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; NO_I2C,TP=PORTC,TD=DDRC,TB=5; NO_I2C,TP=PORTC,TD=DDRC,TB=4; NO_I2C,TP=PORTC,TD=DDRC,TB=0; NO_I2C,TP=PORTD,TD=DDRD,TB=2; NO_I2C,TP=PORTB,TD=DDRB,TB=1; NO_I2C] on usbmodem (flashed 15:21).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; NO_I2C,TP=PORTC,TD=DDRC,TB=5; NO_I2C,TP=PORTC,TD=DDRC,TB=4; NO_I2C,TP=PORTC,TD=DDRC,TB=0; NO_I2C,TP=PORTD,TD=DDRD,TB=2; NO_I2C,TP=PORTB,TD=DDRB,TB=1; NO_I2C] on usbmodem.*
 
 Known so far on A with nothing connected: the I2C hardware running against a
 dead bus crashes it every 2.2 s (entry 28); no I2C activity at all gives
@@ -1110,7 +1108,7 @@ Reference bit at default. 48 s per run, in the background, about 7 minutes:
 7. No toggling, no I2C (control).
 8. Crash-prone build again (baseline).
 
-## 2026-11-20 15:23 — 42. Was the layout updated for the 328PB? (question from the user)
+## 42. Was the layout updated for the 328PB? (question from the user)
 
 The two chips differ on two pins of the left-hand side (pin 1 is at the dot):
 
@@ -1151,7 +1149,7 @@ photo for pin 3, so one of the two is wrong. To be settled with a direct
 test once the current batch finishes: switch on the internal pull-up on PE1
 and see whether it rises (free pin) or stays low (tied to ground).
 
-## 2026-11-20 15:26 — 43. Correction to entry 42: I misread the traces
+## 43. Correction to entry 42: I misread the traces
 
 The user asked me to show the pin 3 trace on the photo. Drawing it showed I
 had assigned the traces to the wrong pins.
@@ -1179,7 +1177,7 @@ chips and must connect somewhere, yet shows no visible trace, so "no visible
 trace" is not proof of "not connected". The pull-up test on PE1 is still
 worth doing.
 
-## 2026-11-20 15:29 — 44. RESULT: which activity triggers A's crashes (run of entry 41)
+## 44. RESULT: which activity triggers A's crashes (run of entry 41)
 
 UNO A alone on USB, reference bit at default, 48 s per run.
 
@@ -1214,7 +1212,7 @@ addresses and variables, which is what entry 15 showed. A RAM soak test,
 writing and re-reading patterns over all unused memory while the I2C
 hardware runs, would show flipped bits directly and say where they are.
 
-## 2026-11-20 15:38 — 45. Continuity checks by the user (UNO A unpowered)
+## 45. Continuity checks by the user (UNO A unpowered)
 
 Pin 1 is at the dot; pins 1 to 8 run down the left side, 17 to 24 up the
 right side.
@@ -1247,9 +1245,9 @@ Conclusions:
 - A and B are wired the same on the one point compared, so the difference
   between them is not this.
 
-## 2026-11-20 15:40 — 46. STARTED: RAM soak on UNO A
+## 46. STARTED: RAM soak on UNO A
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ramsoak [default; -DNOTWI; -DREFBIT] on usbmodem (flashed 15:40).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ramsoak [default; -DNOTWI; -DREFBIT] on usbmodem.*
 
 Conditions: UNO A on USB only, nothing on its headers (stated by the user).
 Sketch: [ramsoak/src/main.cpp](ramsoak/src/main.cpp).
@@ -1269,7 +1267,7 @@ Three runs of 60 s in the background, about 4 minutes:
 What would support the weak-memory idea: changed bytes in run 1, at
 repeating addresses or bit positions, and few or none in runs 2 and 3.
 
-## 2026-11-20 15:41 — 47. Note from the user: test board now carries a Metro Mini
+## 47. Note from the user: test board now carries a Metro Mini
 
 For use once the Arduino question is closed. The user has soldered sockets
 onto the test board and plugged in a Metro Mini. It is still the bench test
@@ -1285,7 +1283,7 @@ Consequences for later:
   is fitted and powered: two controllers on one bus, and two 5 V sources
   tied together.
 
-## 2026-11-20 15:44 — 48. RESULT of entry 46 (RAM soak on A), with a bug in my test
+## 48. RESULT of entry 46 (RAM soak on A), with a bug in my test
 
 Restart counts per 60 s run:
 
@@ -1318,14 +1316,14 @@ time waiting on the bus, so far fewer memory operations happen per second.
 The difference in restart rate probably reflects that, not a protective
 effect of I2C.
 
-## 2026-11-20 15:44 — 49. STARTED: RAM soak on A, test area fixed
+## 49. STARTED: RAM soak on A, test area fixed
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ramsoak [-DNOTWI; default; -DREFBIT] on usbmodem (flashed 15:44).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ramsoak [-DNOTWI; default; -DREFBIT] on usbmodem.*
 
 Test area now starts after the counters. Same three configurations, 45 s
 each, in the background, about 3 minutes. UNO A alone on USB.
 
-## 2026-11-20 15:47 — 50. RESULT of entry 49: memory is fine, a CPU register gets corrupted
+## 50. RESULT of entry 49: memory is fine, a CPU register gets corrupted
 
 UNO A alone on USB, 45 s per run.
 
@@ -1365,9 +1363,9 @@ for every symptom so far: wrong comparisons, loops ending early, garbage
 variables, and wild jumps. The only interrupts in run 1 are the millisecond
 timer and serial transmission.
 
-## 2026-11-20 15:47 — 51. STARTED: is it interrupts, and is it the stack's memory?
+## 51. STARTED: is it interrupts, and is it the stack's memory?
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ramsoak [-DNOTWI; -DNOTWI -DNOIRQ; -DNOTWI -DSTACKMID] on usbmodem (flashed 15:47).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: ramsoak [-DNOTWI; -DNOTWI -DNOIRQ; -DNOTWI -DSTACKMID] on usbmodem.*
 
 UNO A alone on USB, reference bit at default, no I2C. Three variants of the
 RAM soak, 45 s each, in the background, about 3 minutes:
@@ -1382,7 +1380,7 @@ If 2 is clean, interrupts are involved. If 3 is clean, or reports errors at
 fixed addresses near the top of RAM, the stack's usual memory is the weak
 spot.
 
-## 2026-11-20 15:51 — 52. RESULT of entry 51: inconclusive, the control went quiet
+## 52. RESULT of entry 51: inconclusive, the control went quiet
 
 | Run | Variant | Restarts | Error bursts | Cycles |
 |---|---|---|---|---|
@@ -1431,9 +1429,9 @@ Where these pins sit:
 It would also explain board-to-board differences: where a floating pin
 drifts depends on leakage, which varies between chips.
 
-## 2026-11-20 15:51 — 53. STARTED: internal pull-ups on the port E pins
+## 53. STARTED: internal pull-ups on the port E pins
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; PEPU=0x0F; PEPU=0x03; PEPU=0x0C] on usbmodem (flashed 15:51).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; PEPU=0x0F; PEPU=0x03; PEPU=0x0C] on usbmodem.*
 
 UNO A alone on USB. The reliably crashing program (Adafruit path against a
 dead bus, reference bit at default; 13 to 19 restarts per 48 s in entries
@@ -1447,7 +1445,7 @@ E pins so they no longer float. Five runs of 48 s in the background, about
 4. Pull-ups on PE2 and PE3 only (pins 19 and 22, by AREF).
 5. No pull-ups (control again).
 
-## 2026-11-20 15:56 — 54. RESULT of entry 53: pull-ups on port E do not cure it
+## 54. RESULT of entry 53: pull-ups on port E do not cure it
 
 UNO A alone on USB, 48 s per run.
 
@@ -1475,9 +1473,9 @@ CPU state at random moments; its rate depends strongly on exactly which
 instructions run; and setting the ADC reference bit stops it (18 runs out
 of 18).
 
-## 2026-11-20 15:56 — 55. STARTED: does a slower CPU clock stop it?
+## 55. STARTED: does a slower CPU clock stop it?
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; CLKDIV=1; CLKDIV=2] on usbmodem (flashed 15:56).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants OLD; CLKDIV=1; CLKDIV=2] on usbmodem.*
 
 The clock prescaler can be changed by the program. Same crashing program,
 UNO A alone on USB, reference bit at default. Four runs of 48 s in the
@@ -1495,7 +1493,7 @@ still crash at about the same rate per instruction executed, timing margin
 is not the issue. At half speed the program does half as much per second,
 so half the restarts would mean "no change".
 
-## 2026-11-20 16:00 — 56. RESULT of entry 55: no usable data from the slow-clock runs (my mistake)
+## 56. RESULT of entry 55: no usable data from the slow-clock runs (my mistake)
 
 | Run | CPU clock | Result |
 |---|---|---|
@@ -1510,15 +1508,15 @@ quadrupled the requested baud rate to compensate for the slower clock, but
 off), so the serial output was garbled. Nothing can be concluded about the
 clock from this batch.
 
-## 2026-11-20 16:00 — 57. STARTED: slow-clock runs again, at 38400 baud
+## 57. STARTED: slow-clock runs again, at 38400 baud
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants CLKDIV=1; CLKDIV=2] on usbmodem (flashed 16:00).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants CLKDIV=1; CLKDIV=2] on usbmodem.*
 
 38400 baud divides almost exactly at 8 MHz and 4 MHz. UNO A alone on USB,
 reference bit at default, same crashing program. Two runs of 60 s in the
 background: 8 MHz, then 4 MHz. About 2.5 minutes.
 
-## 2026-11-20 16:02 — 58. RESULT of entry 57: at 8 MHz and 4 MHz there are no restarts
+## 58. RESULT of entry 57: at 8 MHz and 4 MHz there are no restarts
 
 UNO A alone on USB, reference bit at default, same crashing program, 60 s
 per run, serial at 38400 baud.
@@ -1536,9 +1534,9 @@ Caveat: this summary only counts start-up banners. It does not yet prove
 the program was progressing normally and not simply stuck. The next batch
 also counts the phase lines the program prints as it goes.
 
-## 2026-11-20 16:02 — 59. STARTED: confirm the clock-speed effect
+## 59. STARTED: confirm the clock-speed effect
 
-*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants CLKDIV=1; CLKDIV=0; CLKDIV=2] on usbmodem (flashed 16:02).*
+*Run with: [tools/variants.sh](tools/variants.sh). Firmware: mcp-readback [variants.sh variants CLKDIV=1; CLKDIV=0; CLKDIV=2] on usbmodem.*
 
 UNO A alone on USB, reference bit at default. Five runs of 60 s at 38400
 baud in the background, about 6 minutes, now also counting progress lines:
@@ -1549,7 +1547,7 @@ baud in the background, about 6 minutes, now also counting progress lines:
 4. 16 MHz
 5. 4 MHz
 
-## 2026-11-20 16:08 — 60. RESULT of entry 59: confirmed, UNO A only fails at full clock speed
+## 60. RESULT of entry 59: confirmed, UNO A only fails at full clock speed
 
 UNO A alone on USB, reference bit at default, same program, 60 s per run,
 38400 baud throughout. "Progress lines" are the status lines the program
@@ -1590,9 +1588,9 @@ Practical outcome: UNO A is not fit for use at 16 MHz. UNO B is. The hours
 of crashes on the bench came from this instrument and say nothing about the
 PCF8574 board.
 
-## 2026-11-20 16:11 — 61. UNO A labelled; UNO B identified; STARTED: A's failing tests on B
+## 61. UNO A labelled; UNO B identified; STARTED: A's failing tests on B
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py), [tools/variants.sh](tools/variants.sh). Firmware: ident on usbmodem (flashed 16:10); mcp-readback [variants.sh variants OLD] on usbmodem (flashed 16:11); ramsoak [-DNOTWI; default] on usbmodem (flashed 16:11).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py), [tools/variants.sh](tools/variants.sh). Firmware: ident on usbmodem; mcp-readback [variants.sh variants OLD] on usbmodem; ramsoak [-DNOTWI; default] on usbmodem.*
 
 - A label reading "BAD AT 16 MHz" was printed for UNO A at the user's
   request.
@@ -1619,14 +1617,14 @@ Running on B in the background, reference bit at default throughout, about
 2. RAM soak without I2C, 45 s. On A: up to 72 restarts.
 3. RAM soak with I2C, 45 s.
 
-## 2026-11-20 16:14 — 62. RESULT of entry 61: A's failing tests on UNO B
+## 62. RESULT of entry 61: A's failing tests on UNO B
 
 Conditions confirmed by the user: nothing on B's headers. Raw summary:
 
 ```
-16:11 variant [OLD]: banners=1 (restarts=0) phase-lines=6 at: 1.78  |   36.41  DONE
-16:12 variant [OLD]: banners=1 (restarts=0) phase-lines=6 at: 1.82  |   36.40  DONE
-16:13 variant [OLD]: banners=1 (restarts=0) phase-lines=6 at: 1.78  |   36.40  DONE
+variant [OLD]: banners=1 (restarts=0) phase-lines=6 at: 1.78  |   36.41  DONE
+variant [OLD]: banners=1 (restarts=0) phase-lines=6 at: 1.82  |   36.40  DONE
+variant [OLD]: banners=1 (restarts=0) phase-lines=6 at: 1.78  |   36.40  DONE
 === ramsoak flags [-DNOTWI]
 banners: 1  RAMERR lines: 0
    1.82  RAMSOAK serial 303147325537690A2132 refbit=default twi=off
@@ -1645,14 +1643,14 @@ restarts per run). The RAM soak ran 4,544 cycles without I2C and 5,686 with
 it, no restart and no error (A: up to 72 restarts). The serial printed by
 the test confirms the board was B.
 
-## 2026-11-20 16:15 — 63. A fourth UNO
+## 63. A fourth UNO
 
 The user found a fourth UNO clone and asked for a label "D" for it, which
 was printed. Boards are now A (bad at 16 MHz), B (good), C and D (untested).
 
-## 2026-11-20 16:17 — 64. STARTED: UNO C and UNO D tested in parallel
+## 64. STARTED: UNO C and UNO D tested in parallel
 
-*Run with: [tools/battery.sh](tools/battery.sh). Firmware: ident on usbmodem (flashed 16:17); mcp-readback [-DOLD -DNOREAD] on usbmodem (flashed 16:17); ramsoak [-DNOTWI; default] on usbmodem (flashed 16:17); ident on usbmodem4 (flashed 16:17); mcp-readback [-DOLD -DNOREAD] on usbmodem4 (flashed 16:17); ramsoak [-DNOTWI; default] on usbmodem4 (flashed 16:17).*
+*Run with: [tools/battery.sh](tools/battery.sh). Firmware: ident on usbmodem; mcp-readback [-DOLD -DNOREAD] on usbmodem; ramsoak [-DNOTWI; default] on usbmodem; ident on usbmodem4; mcp-readback [-DOLD -DNOREAD] on usbmodem4; ramsoak [-DNOTWI; default] on usbmodem4.*
 
 Conditions as stated by the user: C and D both on USB, nothing on their
 headers; C is the one connected through a USB hub.
@@ -1675,9 +1673,9 @@ copies of the test projects ([tools/battery.sh](tools/battery.sh)), about
 3. RAM soak without I2C, 45 s.
 4. RAM soak with I2C, 45 s.
 
-## 2026-11-20 16:21 — 65. RESULT of entry 64: UNO C and UNO D both pass
+## 65. RESULT of entry 64: UNO C and UNO D both pass
 
-*Firmware: scratch sketch blink (not kept) on usbmodem (flashed 16:21).*
+*Firmware: scratch sketch blink (not kept) on usbmodem.*
 
 Reference bit at default, nothing on the headers, both boards tested at the
 same time.
@@ -1717,7 +1715,7 @@ board to appear gets usbmodemFX2348N1 and a second gets a fallback name
 other order. Boards are therefore matched by USB location and confirmed by
 the chip serial, not by port name.
 
-## 2026-11-20 16:35 — 66. Board-to-port mapping confirmed
+## 66. Board-to-port mapping confirmed
 
 The user confirms the triple-flash sketch is running on the board labelled
 C. So the port behind the hub was C and the direct port was D, as assumed in
@@ -1733,9 +1731,9 @@ State of the Arduino question:
   that board); not separated further. Why the reference bit helps is not
   explained.
 
-## 2026-11-20 16:36 — 67. STARTED: the Metro Mini, alone on USB
+## 67. STARTED: the Metro Mini, alone on USB
 
-*Run with: [tools/battery.sh](tools/battery.sh). Firmware: ident on usbserial (flashed 16:36); mcp-readback [-DOLD -DNOREAD] on usbserial (flashed 16:36); ramsoak [-DNOTWI; default] on usbserial (flashed 16:36).*
+*Run with: [tools/battery.sh](tools/battery.sh). Firmware: ident on usbserial; mcp-readback [-DOLD -DNOREAD] on usbserial; ramsoak [-DNOTWI; default] on usbserial.*
 
 Conditions as stated by the user: the Metro Mini (the one intended for the
 test board, not the machine's) is on USB and not plugged into the test
@@ -1753,7 +1751,7 @@ reference bit at default, about 6 minutes in the background:
 3. RAM soak without I2C, 45 s.
 4. RAM soak with I2C, 45 s.
 
-## 2026-11-20 16:40 — 68. RESULT of entry 67: the Metro Mini passes; it is an ATmega328P
+## 68. RESULT of entry 67: the Metro Mini passes; it is an ATmega328P
 
 Metro Mini alone on USB, reference bit at default.
 
@@ -1772,7 +1770,7 @@ Metro Mini alone on USB, reference bit at default.
 The Metro Mini is a sound controller by every test that breaks UNO A, and
 it carries the plain 328P, a different chip from the four UNO clones.
 
-Summary of all controllers tested today:
+Summary of all controllers tested in this session:
 
 | Board | Chip | Result at 16 MHz |
 |---|---|---|
@@ -1782,9 +1780,9 @@ Summary of all controllers tested today:
 | UNO D | ATmega328PB | passes |
 | Metro Mini (bench) | ATmega328P | passes |
 
-## 2026-11-20 16:49 — 69. STARTED: Metro Mini on the test board, first check
+## 69. STARTED: Metro Mini on the test board, first check
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback on usbserial (flashed 16:49); busdiag on usbserial (flashed 16:50).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: mcp-readback on usbserial; busdiag on usbserial.*
 
 Back to the original problem. Conditions as stated by the user: the Metro
 Mini is now plugged into the test board's sockets and is on USB. Not yet
@@ -1797,7 +1795,7 @@ by a read-back of both PCF8574s, UNO supply monitor on). This confirms the
 controller can talk to both chips through the board's own wiring, before
 anything else is attached.
 
-## 2026-11-20 16:51 — 70. RESULT of entry 69: the Metro Mini cannot see the PCF8574s
+## 70. RESULT of entry 69: the Metro Mini cannot see the PCF8574s
 
 Self-check through the Metro Mini on the test board: every read-back came
 back as 0xFFFF (34,527 mismatches in 17,483 writes), and the run finished in
@@ -1828,7 +1826,7 @@ To check with the user: is the board's 5 V LED lit; is the Metro Mini
 seated the right way round and not offset by a pin; what voltage is between
 the board's 5 V and GND pads.
 
-## 2026-11-20 16:51 — 71. Bench solenoid, as characterised by the user
+## 71. Bench solenoid, as characterised by the user
 
 - Coil resistance about 5 Ω (stated earlier).
 - Starts moving at 4 V, drawing about 1 A.
@@ -1846,7 +1844,7 @@ Consequences for the test:
   at 0.4 A switches roughly as much current as five machine solenoids
   dropping together, so it is a fair stand-in for the "several on" case.
 
-## 2026-11-20 16:56 — 72. Cause of entry 70: the Metro Mini was plugged in the wrong way round
+## 72. Cause of entry 70: the Metro Mini was plugged in the wrong way round
 
 Found by the user. That explains the dead bus: reversed, its I2C and supply
 pins land on other positions of the footprint, so the board's 5 V rail and
@@ -1857,9 +1855,9 @@ Metro Mini's favour: it ran the whole self-check and the diagnostic
 normally in that state, with a steady 5.07 V supply. To be verified after
 reseating: the bus diagnostic, then the read-back self-check.
 
-## 2026-11-20 16:57 — 73. Metro Mini reseated; bus diagnostic passes; STARTED: read-back self-check
+## 73. Metro Mini reseated; bus diagnostic passes; STARTED: read-back self-check
 
-*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: busdiag on usbserial (flashed 16:57); mcp-readback on usbserial (flashed 16:57).*
+*Run with: [tools/readserial_ts.py](tools/readserial_ts.py). Firmware: busdiag on usbserial; mcp-readback on usbserial.*
 
 Conditions as stated by the user: Metro Mini reseated the right way round,
 on USB; the board's 5 V LED is on. Bench supply, loads and scope: not
@@ -1880,7 +1878,7 @@ self-check (MCP-style and native writes, both chips read back after every
 write). This is the first run of that test on the same kind of controller
 and wiring as the machine.
 
-## 2026-11-20 16:58 — 74. RESULT of entry 73: read-back self-check through the Metro Mini
+## 74. RESULT of entry 73: read-back self-check through the Metro Mini
 
 ```
 ========================= [SUCCESS] Took 4.81 seconds =========================
@@ -1909,7 +1907,7 @@ supply. Nothing was harmed by the reversed fitting.
 
 The bench is now in the machine's configuration except for the loads.
 
-## 2026-11-20 17:01 — 75. Multimeter readings on the Metro Mini (from the user)
+## 75. Multimeter readings on the Metro Mini (from the user)
 
 Metro Mini on the test board, on USB, test finished so all outputs off (the
 board's pull-ups drawing about 80 mA):
@@ -1928,7 +1926,7 @@ board's pull-ups drawing about 80 mA):
   is the Metro Mini's own input protection. Under the board's full pull-up
   load the 5 V rail the PCF8574s see is therefore about 4.9 V, not 5.1 V.
 
-## 2026-11-20 17:02 — 76. The Mac reports per-port USB current
+## 76. The Mac reports per-port USB current
 
 *Run with: [tools/usbpower.sh](tools/usbpower.sh).*
 
@@ -1952,16 +1950,16 @@ Reading now, Metro Mini on the test board with all outputs off:
   filtered average. It will show steady load and its changes, not
   transients.
 
-## 2026-11-20 17:04 — 77. Mac now on its charger
+## 77. Mac now on its charger
 
 The MacBook battery was at 8 %; the user has plugged in the charger. From
 here on the Mac, and through USB the Metro Mini, the test board ground and
 the scope ground, may be connected to mains earth through the charger. On
 the machine everything was floating (entry "Setup" and the user's earlier
 statements). Not expected to matter for bench tests, but it is a difference
-from the machine's conditions and from this morning's bench runs.
+from the machine's conditions and from the bench runs of entries 1 to 126.
 
-## 2026-11-20 17:06 — 78. Bench supply under computer control
+## 78. Bench supply under computer control
 
 *Run with: [tools/dp100.py](tools/dp100.py).*
 
@@ -1996,7 +1994,7 @@ over-voltage setting is 26.5 V, so it could deliver up to about 20 V. The
 board's bulk capacitor is a 20 V tantalum (C3). The supply must not be set
 above about 16 V on this board.
 
-## 2026-11-20 17:07 — 79. Scope probe positions for the board test (as stated by the user)
+## 79. Scope probe positions for the board test (as stated by the user)
 
 - Probe 1: ground clip on the GND pin of the I2C header (the closest ground
   to the controller the user could reach); tip on "the farthest GND,
@@ -2016,7 +2014,7 @@ Two points to resolve:
    solenoid 15 (counting from 0). It is neither output 0 nor 3 of its bank,
    so it is a suitable place for the solenoid.
 
-## 2026-11-20 17:12 — 80. Probe 1 moved to pin 9 of the rightmost ULN2803; but that is the wrong chip pair for S-3
+## 80. Probe 1 moved to pin 9 of the rightmost ULN2803; but that is the wrong chip pair for S-3
 
 The user moved probe 1's tip to pin 9 (ground) of the rightmost ULN2803.
 That is U4, the driver for the other bank.
@@ -2033,9 +2031,9 @@ matter.
 Asked the user to move the tip to pin 9 of the middle ULN2803 (U5), or pin 8
 of the PCF8574 beside it (U3).
 
-## 2026-11-20 17:16 — 81. STARTED: checking probe 1's position electrically
+## 81. STARTED: checking probe 1's position electrically
 
-*Run with: [tools/probe_check.py](tools/probe_check.py). Firmware: statecycle on usbserial (flashed 17:16).*
+*Run with: [tools/probe_check.py](tools/probe_check.py). Firmware: statecycle on usbserial.*
 
 The user moved probe 1's tip to pin 9 of the middle ULN2803 (U5) and asked
 for confirmation. Bench supply output is off.
@@ -2057,7 +2055,7 @@ order of a millivolt) when the middle chip changes, and less when the right
 one does. If the tip were on an input pin instead of ground, channel 1 would
 swing by volts. Background, about 45 s.
 
-## 2026-11-20 17:17 — 82. RESULT of entry 81: probe 1's tip is not on ground
+## 82. RESULT of entry 81: probe 1's tip is not on ground
 
 Channel 1 at x1, most sensitive range (clips at about +300 mV here):
 
@@ -2082,7 +2080,7 @@ affect the conclusion, which rests on the 13 consistent captures in the
 Channel 2 (S-3 pin 1) stays at 0 V throughout, as expected with the bench
 supply off.
 
-## 2026-11-20 17:21 — 83. Correction to entry 82: the probe was on ground; I had the scope channels the wrong way round
+## 83. Correction to entry 82: the probe was on ground; I had the scope channels the wrong way round
 
 The user sent a photo showing the probe tip on the corner pin of U5:
 
@@ -2124,7 +2122,7 @@ Consequences:
 - The millivolt-level ground-step check of entry 81 has still not actually
   been done on the ground channel.
 
-## 2026-11-20 17:28 — 84. Probe check repeated with the right channel roles: ground probe confirmed
+## 84. Probe check repeated with the right channel roles: ground probe confirmed
 
 The user confirms the probe numbers were mixed up on their side, left the
 probes where they were, and set the attenuation: x1 on the ground probe
@@ -2165,7 +2163,7 @@ The measuring set-up for the solenoid test is therefore: scope CH1 = S-3 pin
 1 at x10; scope CH2 = ground at U5 pin 9 at x1; ground clip on the I2C
 header's GND pin.
 
-## 2026-11-20 17:32 — 85. Scope zero calibration
+## 85. Scope zero calibration
 
 The user suspected an offset in the scope readings. Both probe tips were
 put on the I2C header's GND pin (the same point as the ground clip), with
@@ -2198,7 +2196,7 @@ An ideal scope would read 128 counts at zero. Offsets are relative to that.
 
 From here on the analysis subtracts these zeros.
 
-## 2026-11-20 17:34 — 86. Scope calibration in EEPROM? (question from the user)
+## 86. Scope calibration in EEPROM? (question from the user)
 
 The user recalled that the 6022BE can hold its offsets in its EEPROM. From
 what I know of this scope: it has a small EEPROM, and the OpenHantek6022
@@ -2216,9 +2214,9 @@ specific to the probes as actually set. Writing to the EEPROM also carries
 a small risk, since the same chip holds the bytes the scope needs in order
 to be recognised on USB.
 
-## 2026-11-20 17:41 — 87. Probes re-checked; STARTED: first solenoid switch at 3 V
+## 87. Probes re-checked; STARTED: first solenoid switch at 3 V
 
-*Run with: [tools/dp100.py](tools/dp100.py), [tools/sync_states.py](tools/sync_states.py), [tools/cmd.py](tools/cmd.py), [tools/solenoid_step.py](tools/solenoid_step.py), [tools/usbpower.sh](tools/usbpower.sh). Firmware: statecycle on usbserial (flashed earlier, 11-20 17:16); setstate on usbserial (flashed 17:40).*
+*Run with: [tools/dp100.py](tools/dp100.py), [tools/sync_states.py](tools/sync_states.py), [tools/cmd.py](tools/cmd.py), [tools/solenoid_step.py](tools/solenoid_step.py), [tools/usbpower.sh](tools/usbpower.sh). Firmware: statecycle on usbserial (flashed earlier); setstate on usbserial.*
 
 The user reports the probes are back in place and the solenoid is wired to
 S-3 pin 1, and asked for the probe positions to be checked.
@@ -2256,7 +2254,7 @@ off; then output 15 on for 0.6 s by a native write; then off; supply output
 off again at the end. Expected: about 0 A with outputs off (LEDs do not
 conduct at 3 V), about 0.4 A with the solenoid on.
 
-## 2026-11-20 17:43 — 88. RESULT of entry 87: first solenoid switch at 3 V
+## 88. RESULT of entry 87: first solenoid switch at 3 V
 
 Native write, output 15 on for 0.6 s, then off. Supply 3.0 V, 0.5 A limit.
 
@@ -2305,7 +2303,7 @@ it. Not resolved; to be checked with the user (what the supply's own
 display shows, and whether the reading changes with the solenoid lead
 lifted).
 
-## 2026-11-20 17:43 — 89. STARTED: MCP-style writes with the solenoid held on
+## 89. STARTED: MCP-style writes with the solenoid held on
 
 This is the configuration of the original fault: an energised coil, and
 MCP-style writes, each of which drops every energised output except 0 and 3
@@ -2317,7 +2315,7 @@ read-back of both chips. So the solenoid stays commanded on throughout and
 gets a 90 µs dropout, with its inductive kick, on every write. About 20 s.
 Supply output off at the end.
 
-## 2026-11-20 17:44 — 90. RESULT of entry 89: 2,000 MCP-style writes with the solenoid on, no errors
+## 90. RESULT of entry 89: 2,000 MCP-style writes with the solenoid on, no errors
 
 | Quantity | Value |
 |---|---|
@@ -2332,18 +2330,18 @@ it kick. Neither PCF8574 lost its state once.
 No scope capture was taken during that burst, so there is no picture for
 it. The user has asked for a picture of every scope reading in the journal,
 as the work happens; from here each scope capture is saved and shown.
-Scope readings earlier today that went into the journal as numbers only:
+Scope readings earlier in this session that went into the journal as numbers only:
 the zero calibration (entry 85) and the per-state ground check (entry 87).
 
-## 2026-11-20 17:44 — 91. STARTED: the same burst again, with the scope capturing
+## 91. STARTED: the same burst again, with the scope capturing
 
-*Run with: [tools/burst_scope.py](tools/burst_scope.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/burst_scope.py](tools/burst_scope.py). Firmware: setstate on usbserial (flashed earlier).*
 
 Same conditions: supply 3.0 V, 0.5 A limit, solenoid held on, MCP-style
 writes alternating 8000 / 8001, 5 ms apart, read-back after each. 1,000
 writes. The scope captures 0.75 s at 16 MS/s part-way through.
 
-## 2026-11-20 17:44 — 92. RESULT of entry 91: MCP-style burst with the scope watching
+## 92. RESULT of entry 91: MCP-style burst with the scope watching
 
 ![MCP-style burst at 3 V](journal/burst-mcp-3V.png)
 
@@ -2378,7 +2376,7 @@ For scale: on these chips a disturbance on SDA or SCL has to last about
 cross a logic threshold. What is seen here is short of both, but by a
 factor of a few, not by orders of magnitude, and this is one coil.
 
-## 2026-11-20 17:46 — 93. STARTED: understanding the 0.11 A idle reading on the bench supply
+## 93. STARTED: understanding the 0.11 A idle reading on the bench supply
 
 *Run with: [tools/usbpower.sh](tools/usbpower.sh).*
 
@@ -2404,7 +2402,7 @@ swings the board's 5 V current by about 64 mA (80 mA of pull-up current with
 outputs low, 16 mA with outputs high). If the supply's reading follows, it
 is measuring the board's 5 V return current.
 
-## 2026-11-20 17:47 — 94. RESULT of entry 93: the idle reading partly follows the board's 5 V load
+## 94. RESULT of entry 93: the idle reading partly follows the board's 5 V load
 
 Supply on at 0.5 V, where nothing can draw from the rail. All 16 outputs
 switched low and high four times, 4 s per state.
@@ -2447,7 +2445,7 @@ Next, with the user: the supply's output is being switched on at 3.0 V with
 all outputs off, so the user can read its own display, then unplug the
 supply's data cable and read it again. Also asked: what powers the supply.
 
-## 2026-11-20 17:49 — 95. The idle reading is a ground loop through the supply's data cable (confirmed by the user)
+## 95. The idle reading is a ground loop through the supply's data cable (confirmed by the user)
 
 Supply output on at 3.0 V, all outputs off, solenoid not energised:
 
@@ -2488,9 +2486,9 @@ Plan: for captures that matter, set the supply over USB and switch its
 output on, then have the user unplug its data cable for the measurement, so
 the supply floats as on the machine.
 
-## 2026-11-20 17:51 — 96. STARTED: MCP-style burst with the supply floating
+## 96. STARTED: MCP-style burst with the supply floating
 
-*Run with: [tools/burst_scope.py](tools/burst_scope.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/burst_scope.py](tools/burst_scope.py). Firmware: setstate on usbserial (flashed earlier).*
 
 Conditions: bench supply output on at 3.0 V, 0.5 A limit, **its data cable
 unplugged** (stated by the user), so the supply floats as the machine's
@@ -2500,7 +2498,7 @@ after each, scope capturing 0.75 s at 16 MS/s. The supply is not under
 computer control during this run and stays on afterwards with all outputs
 off.
 
-## 2026-11-20 17:51 — 97. RESULT of entry 96: MCP-style burst with the supply floating
+## 97. RESULT of entry 96: MCP-style burst with the supply floating
 
 ![MCP-style burst at 3 V, supply floating](journal/burst-mcp-3V-floating.png)
 
@@ -2525,7 +2523,7 @@ off.
 State left: supply on at 3.0 V with its data cable unplugged, all outputs
 off, solenoid not energised.
 
-## 2026-11-20 17:53 — 98. Bench supply now controlled through a separate computer
+## 98. Bench supply now controlled through a separate computer
 
 *Run with: [tools/dp100_hidraw.py](tools/dp100_hidraw.py), [tools/psu](tools/psu).*
 
@@ -2546,9 +2544,9 @@ Open point: whether the Pi shares a ground with the Mac by some other route
 (a common monitor, hub or earthed peripherals). The near-zero idle reading
 says there is no low-resistance loop now.
 
-## 2026-11-20 17:56 — 99. STARTED: MCP-style burst at 3.5 V, supply floating and under remote control
+## 99. STARTED: MCP-style burst at 3.5 V, supply floating and under remote control
 
-*Run with: [tools/psu](tools/psu), [tools/cmd.py](tools/cmd.py), [tools/burst_scope.py](tools/burst_scope.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/psu](tools/psu), [tools/cmd.py](tools/cmd.py), [tools/burst_scope.py](tools/burst_scope.py). Firmware: setstate on usbserial (flashed earlier).*
 
 The user asked whether the scope should move to the Pi as well. Answer: no.
 Its ground clip would then tie the board to the Pi alongside the supply's
@@ -2562,7 +2560,7 @@ before: solenoid held on, 1,000 MCP-style writes alternating 8000 / 8001,
 solenoid-output channel is on the next range up (250 mV/div) so that the
 kick, expected near 5.3 V, is not clipped.
 
-## 2026-11-20 17:57 — 100. RESULT of entry 99: MCP-style burst at 3.5 V, about 0.45 A in the coil
+## 100. RESULT of entry 99: MCP-style burst at 3.5 V, about 0.45 A in the coil
 
 The run was done twice. The first pass showed a 7.0 V kick, which was a
 scale error of mine: the scope range that sigrok labels "250 mV" spans
@@ -2603,7 +2601,7 @@ each run and charted.
   resolution, not by the size of the current step.
 - Still no error. 6,000 MCP-style writes in total with an energised coil.
 
-## 2026-11-20 17:59 — 101. Next: the bus and the supply at the chip
+## 101. Next: the bus and the supply at the chip
 
 *Run with: [tools/psu](tools/psu).*
 
@@ -2634,7 +2632,7 @@ level (2.4 V at most), or a glitch on a bus line approaching a logic
 threshold (about 1.5 V and 3.5 V). It is not enough to see millivolt
 ripple.
 
-## 2026-11-20 18:01 — 102. Scope zero with both probes at x10
+## 102. Scope zero with both probes at x10
 
 Both tips on the I2C header's GND pin, both probes at x10 (stated by the
 user). Bench supply output off.
@@ -2660,7 +2658,7 @@ the previous one is kept as tools/scope_zero_ch1x10_ch2x1.json. The 250 mV
 range is the one to use for 5 V signals at x10: it spans about ±10 V at the
 tip.
 
-## 2026-11-20 18:01 — 103. Naming the scope channels by colour
+## 103. Naming the scope channels by colour
 
 Agreed with the user, to avoid a repeat of the mix-up of entries 82 to 84:
 scope CH1 is "yellow" and scope CH2 is "blue". Instructions, journal entries
@@ -2670,9 +2668,9 @@ Positions asked for, for the first capture: yellow on the chip's 5 V (at
 C6 beside U3, or U3 pin 16); blue on SCL at the I2C header; ground clip on
 the I2C header's GND pin.
 
-## 2026-11-20 18:05 — 104. Probe check: yellow on the chip's 5 V, blue on SCL
+## 104. Probe check: yellow on the chip's 5 V, blue on SCL
 
-*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier).*
 
 Positions as stated by the user: yellow on C6 (beside U3), blue on SCL at
 the I2C header. Bench supply output off. Six MCP-style writes of zero, with
@@ -2692,9 +2690,9 @@ read-backs, sent during the capture.
 
 Both probes confirmed.
 
-## 2026-11-20 18:05 — 105. STARTED: 5 V at the chip and SCL during MCP-style writes with the coil energised
+## 105. STARTED: 5 V at the chip and SCL during MCP-style writes with the coil energised
 
-*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier).*
 
 Supply on at 3.5 V (0.5 A limit) through the Pi, supply current tracked.
 Solenoid held on (state 8000) for a second, then 40 MCP-style writes
@@ -2702,7 +2700,7 @@ alternating 8000 / 8001, 5 ms apart, with read-backs. Scope at 16 MS/s for
 0.5 s: yellow = the chip's 5 V at C6, blue = SCL at the I2C header. Supply
 output switched off again afterwards.
 
-## 2026-11-20 18:05 — 106. RESULT of entry 105: the chip's 5 V and SCL during MCP-style writes, coil energised
+## 106. RESULT of entry 105: the chip's 5 V and SCL during MCP-style writes, coil energised
 
 ![5 V at the chip and SCL](journal/chip-mcp-5V-SCL.png)
 
@@ -2738,9 +2736,9 @@ departure of the 5 V rail from its median.
 Limits: one step is 78 mV and one sample is 62 ns, so a dip narrower than
 that, or shallower, would not show.
 
-## 2026-11-20 18:09 — 107. Probe check: blue moved to SDA
+## 107. Probe check: blue moved to SDA
 
-*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier).*
 
 Blue moved from SCL to SDA on the I2C header (stated by the user); yellow
 still on C6. Bench supply output off. Six MCP-style writes of zero with
@@ -2757,9 +2755,9 @@ read-backs.
   nothing to do with the solenoid.
 - **Yellow** is unchanged: 5.07 V, lowest 4.92 V, highest 5.31 V.
 
-## 2026-11-20 18:09 — 108. STARTED: 5 V at the chip and SDA during MCP-style writes with the coil energised
+## 108. STARTED: 5 V at the chip and SDA during MCP-style writes with the coil energised
 
-*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier, 11-20 17:40).*
+*Run with: [tools/psu](tools/psu), [tools/chipcap.py](tools/chipcap.py). Firmware: setstate on usbserial (flashed earlier).*
 
 Same run as entry 105 with blue on SDA: supply on at 3.5 V through the Pi,
 current tracked; solenoid held on, then 40 MCP-style writes alternating
@@ -2768,7 +2766,7 @@ output off afterwards. For comparison the same capture is then repeated
 with the supply left off, so that whatever SDA does with the coil switching
 can be set against what it does anyway.
 
-## 2026-11-20 18:10 — 109. RESULT of entry 108: the chip's 5 V and SDA, coil energised against supply off
+## 109. RESULT of entry 108: the chip's 5 V and SDA, coil energised against supply off
 
 Capture with the coil energised (supply 3.5 V, up to 447 mA):
 
@@ -2818,7 +2816,7 @@ measurable effect is on ground (entries 92, 97, 100), and that is under
 
 Bench supply output off at the end.
 
-## 2026-11-20 18:21 — 110. The scope is not going to the machine: a laptop-only session instead
+## 110. The scope is not going to the machine: a laptop-only session instead
 
 The user will probably not take the scope to the machine. So the machine
 session has to get its evidence from the controller itself. Built for that:
@@ -2844,16 +2842,16 @@ byte specifically or any two-byte write; whether it needs several
 solenoids on; whether a failure is a whole port going to FF; and whether
 the controller itself restarts.
 
-## 2026-11-20 18:21 — 111. STARTED: trying the machine session on the bench
+## 111. STARTED: trying the machine session on the bench
 
-*Run with: [tools/psu](tools/psu), [tools/machine_session.py](tools/machine_session.py). Firmware: machine on usbserial (flashed 18:21).*
+*Run with: [tools/psu](tools/psu), [tools/machine_session.py](tools/machine_session.py). Firmware: machine on usbserial.*
 
 Metro Mini on the test board, solenoid on output 15, LED boards on the
 rest, bench supply on at 3.5 V through the Pi (so the solenoid is energised
 in every pattern and the LEDs barely light). About two minutes. Supply
 output off afterwards.
 
-## 2026-11-20 18:23 — 112. RESULT of entry 111: the machine session runs cleanly on the bench
+## 112. RESULT of entry 111: the machine session runs cleanly on the bench
 
 Bench supply at 3.5 V, solenoid on output 15 (energised in every pattern),
 LED boards on the other outputs. Full log:
@@ -2881,13 +2879,13 @@ restart during the session.
 - The tool works end to end: 12,000 writes with read-back in about two
   minutes, and a table that would show at a glance where a fault appears.
 - On the bench it finds nothing, in any write style, which agrees with
-  everything else measured here today.
+  everything else measured here in this session.
 - Corrected a label in the script: the soak pattern has 11 outputs on, not
   12.
 
 Bench supply output off at the end.
 
-## 2026-11-20 18:49 — 113. Hands-off version: the probe inside the AYAB firmware's test mode
+## 113. Hands-off version: the probe inside the AYAB firmware's test mode
 
 The user's idea: instead of a separate sketch and a laptop script, put the
 test in the AYAB firmware itself, in `Tester::setUp()`, which runs when the
@@ -2928,16 +2926,16 @@ Two problems found and fixed while building:
 [tools/ayab_testmode.py](tools/ayab_testmode.py) stands in for the desktop
 app's test window: it sends the test request and prints the text messages.
 
-## 2026-11-20 18:49 — 114. STARTED: the firmware probe on the bench
+## 114. STARTED: the firmware probe on the bench
 
-*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial (flashed 18:49).*
+*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial.*
 
 Firmware built from the working tree and flashed to the bench Metro Mini on
 the test board. Bench supply on at 3.5 V through the Pi, solenoid on output
 15, LED boards on the rest. Test mode requested with the stand-in script.
 About 20 s. Supply output off afterwards.
 
-## 2026-11-20 18:49 — 115. RESULT of entry 114: the firmware probe works on the bench
+## 115. RESULT of entry 114: the firmware probe works on the bench
 
 Text received, exactly as the desktop app's test window would show it,
 after the usual welcome and help lines:
@@ -2964,7 +2962,7 @@ Test mode was confirmed 15.5 s after the request, with no error.
 
 - The probe runs inside the real firmware, reports through the app's
   normal text channel, and leaves the firmware in a working test mode.
-- On the bench it finds nothing wrong, as with every other test today:
+- On the bench it finds nothing wrong, as with every other test in this session:
   5,000 writes with read-back, no mismatch, no missing acknowledge, supply
   4.98 to 5.02 V.
 - **Free RAM bottomed out at 106 bytes.** That is enough, but it is not
@@ -2981,9 +2979,9 @@ powers up with all outputs high, so with that change every solenoid is
 energised from power-on until the first write, which with this build is
 the end of the probe.
 
-## 2026-11-20 19:04 — 116. Final check of the firmware to be published
+## 116. Final check of the firmware to be published
 
-*Run with: [tools/psu](tools/psu). Firmware: AYAB firmware (branch build) on usbserial (flashed 19:03).*
+*Run with: [tools/psu](tools/psu). Firmware: AYAB firmware (branch build) on usbserial.*
 
 Decisions from the user: solenoids being on by default at power-up is not a
 problem, since they are built for continuous duty; and the published build
@@ -3014,7 +3012,7 @@ Image: `.pio/build/uno/firmware.hex`. Not done: the firmware's unit-test
 suite was not run, and the build was not tried with the real desktop app.
 Bench supply output off.
 
-## 2026-11-20 19:12 — 117. Firmware work committed on a branch
+## 117. Firmware work committed on a branch
 
 At the user's request the firmware changes are committed on a new branch,
 `pcf8574-probe`, in the firmware repository (not pushed):
@@ -3037,9 +3035,9 @@ Left out on purpose:
 The firmware image was rebuilt after the commits so that its version string
 names the new commit.
 
-## 2026-11-20 19:17 — 118. The probe now runs after the test window opens
+## 118. The probe now runs after the test window opens
 
-*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial (flashed 19:16, 19:17).*
+*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial.*
 
 Observed by the user with the real desktop app: the hardware test window
 only opens once `Tester::setUp()` returns. With the probe inside
@@ -3089,9 +3087,9 @@ Committed on the `pcf8574-probe` branch as 61bbeaa. The image was rebuilt
 before, the working tree's unrelated end-of-line sensor edit is not in the
 commit but is in the image. Not tried with the real desktop app by me.
 
-## 2026-11-20 19:25 — 119. Probe version 3 built (progress steps, clear finish); flashing collided with the user's app session
+## 119. Probe version 3 built (progress steps, clear finish); flashing collided with the user's app session
 
-*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial (flashed earlier, 11-20 19:17).*
+*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial (flashed earlier).*
 
 Asked by the user: make it clearer how many steps remain and when the test
 is done. Changes, built but **not yet flashed or committed**:
@@ -3115,9 +3113,9 @@ the app.
 Lesson: check that the serial port is free before flashing, and do not
 chain the supply and the test onto an upload that may fail.
 
-## 2026-11-20 19:41 — 120. Probe version 3 flashed, run on the bench and committed
+## 120. Probe version 3 flashed, run on the bench and committed
 
-*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial (flashed 19:40, 19:41).*
+*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) on usbserial.*
 
 The user quit the AYAB app (closing its window had left it running and
 holding the port; the port check added after entry 119 caught that before
@@ -3160,9 +3158,9 @@ Committed on the `pcf8574-probe` branch (the third commit of the probe);
 image rebuilt so its version string names that commit, and flashed to the
 bench Metro Mini. Bench supply output off.
 
-## 2026-11-20 20:31 — 121. STARTED: probe version 4, with its static RAM cut from 136 to 43 bytes
+## 121. STARTED: probe version 4, with its static RAM cut from 136 to 43 bytes
 
-*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) [-DPCFPROBE_INJECT_FAULT; default] on usbserial (flashed 20:31, 20:32).*
+*Run with: [tools/psu](tools/psu), [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) [-DPCFPROBE_INJECT_FAULT; default] on usbserial.*
 
 Question from the user: does the probe cost free RAM when it is not
 running? Yes. Measured from the built image, version 3 keeps 136 bytes of
@@ -3187,7 +3185,7 @@ option that fakes one wrong read-back in every burst, to exercise that
 path, then with the real build. Bench supply at 3.5 V, solenoid on output
 15.
 
-## 2026-11-20 20:33 — 122. RESULT of entry 121: probe version 4 works, reporting path included
+## 122. RESULT of entry 121: probe version 4 works, reporting path included
 
 The Raspberry Pi that controls the bench supply stopped answering on the
 network during this step (its name no longer resolves), so the supply
@@ -3268,7 +3266,7 @@ RAM, from the built images:
 The image now on the bench Metro Mini is the real build; I confirmed it
 contains no trace of the fault-faking option.
 
-## 2026-11-20 20:39 — 123. Draft pull request opened on the user's fork
+## 123. Draft pull request opened on the user's fork
 
 The user asked whether the probe could use only dynamic memory. It could
 (by allocating its state at start, or by running in a single call so the
@@ -3283,9 +3281,9 @@ https://github.com/jonathanperret/ayab-firmware/pull/3
 It carries the five commits (native writes, then the four probe commits).
 This `pcf8574-probe/` folder is still untracked and is not part of it.
 
-## 2026-11-20 20:51 — 124. The fault was around solenoids 12 to 15; STARTED: a replay of that in the probe
+## 124. The fault was around solenoids 12 to 15; STARTED: a replay of that in the probe
 
-*Run with: [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) [-DPCFPROBE_INJECT_FAULT; default] on usbserial (flashed 20:51).*
+*Run with: [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) [-DPCFPROBE_INJECT_FAULT; default] on usbserial.*
 
 Checks on the pull request: the build action passed and produced an
 artifact, which is what the user's web flasher picks up. The test action
@@ -3329,9 +3327,9 @@ at 1,593 bytes. Not committed or pushed yet.
 Bench runs started in the background: a build with a faked fault at
 solenoid 13 to check the new lines, then the real build.
 
-## 2026-11-20 20:52 — 125. RESULT of entry 124: the replay works on the bench
+## 125. RESULT of entry 124: the replay works on the bench
 
-*Firmware: AYAB firmware (branch build) on usbserial (flashed 20:52).*
+*Firmware: AYAB firmware (branch build) on usbserial.*
 
 The Pi is still unreachable, so both runs were made with the solenoid
 supply as it was left (off).
@@ -3394,9 +3392,9 @@ updates the pull request and gives the web flasher a new build, so that
 waits for the user's go-ahead. The image on the bench Metro Mini is the
 real build of this commit.
 
-## 2026-11-20 20:55 — 126. What was seen on the machine; per-bank count added; pushed
+## 126. What was seen on the machine; per-bank count added; pushed
 
-*Run with: [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) [-DPCFPROBE_INJECT_FAULT; default] on usbserial (flashed 20:53, 20:54).*
+*Run with: [tools/ayab_testmode.py](tools/ayab_testmode.py). Firmware: AYAB firmware (branch build) [-DPCFPROBE_INJECT_FAULT; default] on usbserial.*
 
 The user's clearest memory of the fault: after enabling one of solenoids 12
 to 15, all eight solenoids of that bank came on, and the other bank did
@@ -3420,7 +3418,7 @@ ed85b35 (replay) and 81d7fc0 (per-bank count). The pull request
 description was updated to show the version 6 report. The bench Metro Mini
 runs the build of 81d7fc0 (v1.0.0-12-g81d7fc0).
 
-## 2026-11-22 — 127. RESULT FROM THE MACHINE: the fault is reproduced and characterised
+## 127. RESULT FROM THE MACHINE: the fault is reproduced and characterised
 
 The user ran the PR build (probe 6) on the machine with the fault, twice.
 Controller: ATmega328P, serial 423233303738FF161825.
@@ -3555,7 +3553,7 @@ PCF probe 6 end, total bad 2714
   and the UMW one does not. Not answered; the probe would answer it if run
   on a machine fitted with TI chips.
 
-## 2026-11-22 19:53 — 128. At the machine: same result with the bench supply in place of the wall adapter
+## 128. At the machine: same result with the bench supply in place of the wall adapter
 
 The user is at the machine. Its Metro Mini is on this Mac's USB (a CP2102N
 with a different serial from the bench one); the Mac is on battery.
@@ -3618,7 +3616,7 @@ Compared with the wall-adapter run of entry 127:
 With the bench supply on the machine there is a new lever: its voltage,
 and so the coil current, can be varied.
 
-## 2026-11-22 19:56 — 129. At the machine: probe at 6 V; the threshold moves with the supply
+## 129. At the machine: probe at 6 V; the threshold moves with the supply
 
 Bench supply on the machine set to 6 V by the user, probe 6 re-run:
 
@@ -3692,7 +3690,7 @@ at the edge, 4 (213 mA) failing. So the "5 on" row should show few or no
 faults, the "add p09" line should fail at solenoid 14 and probably not at
 13, and the 9-on and 11-on rows should fail almost every time.
 
-## 2026-11-22 20:00 — 130. At the machine: probe at 9 V; prediction mostly right, and two things I had glossed over
+## 130. At the machine: probe at 9 V; prediction mostly right, and two things I had glossed over
 
 Bench supply on the machine at 9 V:
 
@@ -3773,9 +3771,9 @@ Consequence: the "shortest sequence" I gave the user (switch five on, then
 all off) is not established. It may need the switch back on. To be
 measured directly.
 
-## 2026-11-22 20:02 — 131. STARTED on the machine: which edge resets the chip? (9 V)
+## 131. STARTED on the machine: which edge resets the chip? (9 V)
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed 20:02).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial.*
 
 The user quit the AYAB app and agreed to a test sketch being flashed on the
 machine's Metro Mini (the PR build goes back on afterwards). Bench supply
@@ -3798,7 +3796,7 @@ trials each of:
 
 About a minute.
 
-## 2026-11-22 20:03 — 132. RESULT of entry 131: it is the switch back ON that resets the chip
+## 132. RESULT of entry 131: it is the switch back ON that resets the chip
 
 Machine, bench supply at 9 V, controller supply 4.98 V. Resets out of 20
 isolated trials:
@@ -3847,9 +3845,9 @@ The shortest sequence that resets the chip, now measured: five solenoids
 of bank 8 to 15 on for a few milliseconds, then off and back on within
 about a millisecond.
 
-## 2026-11-22 20:03 — 133. STARTED on the machine: threshold per bank, and time-on needed (9 V)
+## 133. STARTED on the machine: threshold per bank, and time-on needed (9 V)
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-22 20:02).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 Same conditions (machine, 9 V, edge test sketch). Two more experiments in
 the background, about two minutes:
@@ -3859,7 +3857,7 @@ the background, about two minutes:
 - "ontime": 5 and 6 solenoids of bank 8 to 15, left on for 0.1 ms to 100 ms
   before the event.
 
-## 2026-11-22 20:06 — 134. RESULT of entry 133: threshold of four at 9 V; time on does not matter at all
+## 134. RESULT of entry 133: threshold of four at 9 V; time on does not matter at all
 
 ![Threshold and time on, 9 V](journal/machine-threshold-ontime-9V.png)
 
@@ -3910,7 +3908,7 @@ The size of that pulse would be set by the supply voltage and the number
 of outputs doing it together, which is how the fault behaves, and it would
 arrive in the ground and supply pins shared with the PCF8574 next to it.
 
-## 2026-11-22 20:08 — 135. STARTED: supply current per bank, read by the user off the supply display
+## 135. STARTED: supply current per bank, read by the user off the supply display
 
 Asked in entry 132 and unanswered until now: do four solenoids of bank 0 to
 7 draw the same current as four of bank 8 to 15? If bank 0 to 7 drew much
@@ -3920,14 +3918,14 @@ bank 0 to 7 (0F) held on 30 s, all off. Uses the existing `t` command with
 off byte = pattern and a 30 s on-time, so nothing is switched during the
 hold.
 
-## 2026-11-22 20:09 — 136. STARTED: rerun of entry 135 (the user missed the readings)
+## 136. STARTED: rerun of entry 135 (the user missed the readings)
 
 Same sequence: bank 8 to 15 pattern 0F for 30 s, off 8 s, bank 0 to 7
 pattern 0F for 30 s.
 
-## 2026-11-22 20:10 — 137. RESULT of entries 135/136: both banks draw the same current. STARTED: stagger experiment
+## 137. RESULT of entries 135/136: both banks draw the same current. STARTED: stagger experiment
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-22 20:02).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 User's readings off the supply display, 9 V: 6 mA idle (the solenoid power
 LED), 228 to 230 mA with four solenoids of bank 8 to 15, back to 6 mA,
@@ -3943,9 +3941,9 @@ switched off one at a time with 0 to 5 ms between them, left off. Expected
 0 everywhere given that switching off has never caused a reset; it is a
 check of that.
 
-## 2026-11-22 20:12 — 138. RESULT of the stagger run (entry 137). STARTED: which outputs must be switched back on
+## 138. RESULT of the stagger run (entry 137). STARTED: which outputs must be switched back on
 
-*Run with: [tools/which_session.py](tools/which_session.py). Firmware: edgetest on usbserial (flashed 20:11).*
+*Run with: [tools/which_session.py](tools/which_session.py). Firmware: edgetest on usbserial.*
 
 Stagger, 9 V, bank 8 to 15, resets out of 20: 0 in every cell (5, 6 and 7
 solenoids; all at once and one at a time with 0, 0.2, 0.5, 1, 2 and 5 ms
@@ -3964,7 +3962,7 @@ by one write time, about 0.2 ms. Questions:
 - Plain switch-on from cold (00 to 0F, 00 to 7F), and four off with four
   others on in a single write (0F to F0).
 
-## 2026-11-22 20:12 — 139. RESULT of entry 138: the same four outputs must come back, and nothing else may be switching off
+## 139. RESULT of entry 138: the same four outputs must come back, and nothing else may be switching off
 
 Machine board, 9 V, bank 8 to 15, resets out of 20. Start pattern on 5 ms,
 then the off byte, then the back byte about 0.2 ms later.
@@ -4001,9 +3999,9 @@ The user has the bench test board with them and will move the machine's
 solenoids onto it: same solenoids, supply and cables, another copy of the
 board. That is next.
 
-## 2026-11-22 20:22 — 140. STARTED: threshold run with the two solenoid connectors swapped
+## 140. STARTED: threshold run with the two solenoid connectors swapped
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-22 20:11).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 User: "i swapped the solenoid connectors". Taken to mean: on the machine's
 board, the cable of solenoids 0 to 7 is now on the bank 8 to 15 outputs and
@@ -4012,9 +4010,9 @@ which board this is). Supply assumed still at 9 V. Same `threshold` run as
 entry 133. If the resets stay with expander 0x21 the cause is on the board;
 if they move to 0x20 it is the cable or that group of solenoids.
 
-## 2026-11-22 20:29 — 141. Entry 140's run stalled: controller frozen. Restarted with a bus timeout
+## 141. Entry 140's run stalled: controller frozen. Restarted with a bus timeout
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: busdiag on usbserial (flashed 20:28); edgetest on usbserial (flashed 20:28).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: busdiag on usbserial; edgetest on usbserial.*
 
 The run of entry 140 printed nothing for five minutes. Killed it. The
 controller (machine's Metro Mini, serial 423233303738FF161825) answered
@@ -4038,7 +4036,7 @@ connectors still swapped, 9 V, five trials each:
 
 STARTED: the full threshold run again, output unbuffered this time.
 
-## 2026-11-22 20:29 — 142. RESULT of entry 141: with the connectors swapped, the fault stays with expander 0x21
+## 142. RESULT of entry 141: with the connectors swapped, the fault stays with expander 0x21
 
 Machine board, 9 V, solenoid connectors swapped, resets out of 20. The
 table is identical to entry 134:
@@ -4057,9 +4055,9 @@ as the difference between the banks.
 
 Next: the same solenoids on the bench test board.
 
-## 2026-11-22 20:32 — 143. STARTED: bench test board on the machine's solenoids, 9 V
+## 143. STARTED: bench test board on the machine's solenoids, 9 V
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed 20:32).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial.*
 
 User: "bench board is plugged in, supply at 9V, go ahead". Same solenoids,
 cables and supply as the machine board; the bench board's own Metro Mini on
@@ -4067,13 +4065,13 @@ USB. Flashing the test sketch (with bus timeout) and running `threshold`.
 Which way round the two solenoid connectors are on this board: not stated
 yet.
 
-## 2026-11-22 20:33 — 144. Note for entry 143: connector orientation on the bench board
+## 144. Note for entry 143: connector orientation on the bench board
 
 User: the solenoid connectors are on the bench board "as originally on the
 machine" (solenoids 0 to 7 on the 0x20 outputs, 8 to 15 on the 0x21
 outputs). Bench board's USB adapter serial: caeac0f5adf4ef11a6bdc41b6d9880ab.
 
-## 2026-11-22 20:33 — 145. RESULT of entry 143: the bench board does exactly the same. STARTED: follow-up on "extra outputs switched off"
+## 145. RESULT of entry 143: the bench board does exactly the same. STARTED: follow-up on "extra outputs switched off"
 
 Bench test board (Metro Mini chip serial 423233303738FF191804) on the
 machine's solenoids, 9 V, connectors as originally on the machine, resets
@@ -4097,9 +4095,9 @@ switched off and back on, with 0, 1, 2 or 3 further outputs switched off
 at the same moment and left off (0F, 1F, 3F, 7F > 00 > 0F), and the same
 with the extras held on instead (> 10/30/70 > …) for comparison.
 
-## 2026-11-22 20:34 — 146. RESULT of entry 145: one extra output switched off is enough to prevent it; and the high four outputs do not do it. STARTED: every combination of 3, 4 and 5 outputs
+## 146. RESULT of entry 145: one extra output switched off is enough to prevent it; and the high four outputs do not do it. STARTED: every combination of 3, 4 and 5 outputs
 
-*Run with: [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-22 20:32).*
+*Run with: [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 Bench board, 9 V, expander 0x21, resets out of 20, start > off > back
 (back about 0.2 ms after off):
@@ -4130,7 +4128,7 @@ Now: all 56 + 70 + 56 combinations of 3, 4 and 5 outputs of 0x21, each
 switched off and back on (pattern > 00 > pattern), 10 trials each, to see
 which outputs count and by how much.
 
-## 2026-11-22 20:35 — 147. Note from the user: the machine's solenoids do not click
+## 147. Note from the user: the machine's solenoids do not click
 
 I told the user to listen for clicking as a sign the solenoid power was
 reaching the board. User: "the solenoids aren't meant to click, remember
@@ -4138,7 +4136,7 @@ they have no plunger, they're just electromagnets actually." So there is
 no audible sign of activity on the machine; the supply's current display
 is the thing to watch instead (6 mA idle, about 56 mA per solenoid at 9 V).
 
-## 2026-11-22 20:36 — 148. RESULT of entry 146: three never, five always, four only without solenoid 14. STARTED: current of solenoid 14 against solenoid 15
+## 148. RESULT of entry 146: three never, five always, four only without solenoid 14. STARTED: current of solenoid 14 against solenoid 15
 
 ![Every combination of 3, 4 and 5 outputs](journal/combo21-benchboard-9V.png)
 
@@ -4166,14 +4164,14 @@ where it would not show.
 Now: 0x21 output 6 alone (solenoid 14) held on 25 s, off 6 s, output 7
 alone (solenoid 15) held on 25 s; the user reads the supply current.
 
-## 2026-11-22 20:37 — 149. STARTED: rerun of the solenoid 14 / 15 current hold (the user missed it)
+## 149. STARTED: rerun of the solenoid 14 / 15 current hold (the user missed it)
 
 Same as entry 148 but longer: output 6 of 0x21 (solenoid 14) 40 s, off
 8 s, output 7 (solenoid 15) 40 s.
 
-## 2026-11-22 20:38 — 150. Timed holds abandoned; solenoids now held until the user has read the display
+## 150. Timed holds abandoned; solenoids now held until the user has read the display
 
-*Firmware: edgetest on usbserial (flashed 20:38).*
+*Firmware: edgetest on usbserial.*
 
 User: "stop this is confusing, I can't count time". Killed the timed
 sequence of entry 149. Added a `w AA VV` command to the test sketch (write
@@ -4182,7 +4180,7 @@ held until the user reports the reading, then the next.
 
 Solenoid 14 alone is on now (0x21 = 40, read back 4000).
 
-## 2026-11-22 20:39 — 151. Solenoid 14 on the bench board had a bad contact: that is its "lower weight"
+## 151. Solenoid 14 on the bench board had a bad contact: that is its "lower weight"
 
 User, with solenoid 14 alone held on: "current was 6mA but then I touched
 the S-3 connector and it went to 60mA as expected. note the pin headers
@@ -4203,16 +4201,16 @@ were connected; also seen on the machine's board in entry 139).
 
 Solenoid 15 alone is on now (0x21 = 80) for a reading.
 
-## 2026-11-22 20:40 — 152. Solenoid 15 alone: 60 mA. STARTED: four-output combinations again, now that 14 makes contact
+## 152. Solenoid 15 alone: 60 mA. STARTED: four-output combinations again, now that 14 makes contact
 
-*Run with: [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-22 20:38).*
+*Run with: [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 User: "60mA" with solenoid 15 alone (6 mA idle included, so about 54 mA,
 same as 14 after the connector was touched). Rerunning all 70 combinations
 of four outputs of 0x21 on the bench board, 9 V, 10 trials each. Expected
 now: all 70 reset.
 
-## 2026-11-22 20:41 — 153. RESULT of entry 152: all 70 four-output combinations reset. STARTED: back-on window against time on
+## 153. RESULT of entry 152: all 70 four-output combinations reset. STARTED: back-on window against time on
 
 Bench board, 9 V, after the S-3 connector was reseated: 70 of 70
 combinations of four outputs reset, 10 out of 10 each. Confirms entry 151:
@@ -4224,7 +4222,7 @@ chip, for solenoids that had been on 0.1 ms (almost no coil current) and
 window is set by coil current still circulating, it should be much shorter
 after 0.1 ms on.
 
-## 2026-11-22 20:42 — 154. RESULT of entry 153: the back-on window is not a simple cut-off
+## 154. RESULT of entry 153: the back-on window is not a simple cut-off
 
 ![Back-on window against time on](journal/window-benchboard-9V.png)
 
@@ -4257,15 +4255,15 @@ where in the swing the outputs come back on. That would be the voltage on
 the driver outputs ringing after the coils are released. It needs the
 scope on a driver output to check.
 
-## 2026-11-22 20:43 — 155. STARTED: bench board on the machine's solenoids at 12 V: threshold, then back-on window
+## 155. STARTED: bench board on the machine's solenoids at 12 V: threshold, then back-on window
 
-*Run with: [tools/edge_session.py](tools/edge_session.py), [tools/window_session.py](tools/window_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-22 20:38).*
+*Run with: [tools/edge_session.py](tools/edge_session.py), [tools/window_session.py](tools/window_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 User: "supply is at 12V, go ahead". Last test of the day. `threshold`
 (20 trials per cell, both expanders), then the back-on window sweep of
 entry 153 with 2, 3, 4 and 7 solenoids.
 
-## 2026-11-22 20:45 — 156. RESULT of entry 155: at 12 V the threshold at 90 µs is still four, but three reset in a second window at 1.5 to 2 ms
+## 156. RESULT of entry 155: at 12 V the threshold at 90 µs is still four, but three reset in a second window at 1.5 to 2 ms
 
 Bench board on the machine's solenoids, 12 V.
 
@@ -4302,17 +4300,17 @@ Facts:
 - Seven solenoids: the two windows merge, up to 3 ms (5 ms once).
 - Nothing at 10 ms in any row.
 
-End of today's session at the machine. Remaining: put the machine's board
+End of the session at the machine. Remaining: put the machine's board
 back and flash the PR firmware onto its Metro Mini.
 
-## 2026-11-22 22:52 — 157. New fact from the user: the ULN2803s are UMW parts too
+## 157. New fact from the user: the ULN2803s are UMW parts too
 
 User: "I've been focusing on how the UMW PCF8574 may differ from the TI
 part but actually on my boards the original TI ULN2803ADWR (discontinued)
 was also replaced with UMW ULN2803A."
 
 So "boards with TI parts work" compares two substitutions at once, and the
-driver is as much a suspect as the expander. Everything measured today is
+driver is as much a suspect as the expander. Everything measured in this session is
 about driver events: outputs switched on within 3 ms of being switched
 off, a count of outputs, more sensitive at higher solenoid voltage, only
 with solenoid power.
@@ -4338,11 +4336,11 @@ To check: scope on a driver output and on the expander's ground during a
 failing sequence; or fit a TI or other-make ULN2803 at U5 on one board and
 rerun the threshold.
 
-## 2026-11-22 22:57 — 158. Driver datasheets compared: TI ULN2803A against UMW ULN2803
+## 158. Driver datasheets compared: TI ULN2803A against UMW ULN2803
 
 The user flashed the PR firmware back onto the machine's Metro Mini
 themselves, and downloaded both datasheets: ti-uln2803a.pdf (SLRS049C,
-9 pages) and umw-uln2803a.pdf (Jun. 2025, 12 pages), in ~/Downloads.
+9 pages) and umw-uln2803a.pdf (12 pages), in ~/Downloads.
 
 | Item | TI | UMW |
 |---|---|---|
@@ -4360,7 +4358,7 @@ Facts:
 - The one dynamic guarantee in the TI sheet has no counterpart in the UMW
   sheet: that with an inductive load switched off and on again every 40 µs,
   the output still returns to the supply voltage. TI names it a latch-up
-  test. Its stimulus is today's failing stimulus: outputs switched back on
+  test. Its stimulus is the failing stimulus of entries 127 to 156: outputs switched back on
   while the coil is still discharging through the clamp diode.
 - Neither sheet gives a diode recovery time, so the recovery idea of entry
   157 cannot be checked on paper.
@@ -4370,7 +4368,7 @@ with the driver being the part that misbehaves, either as in entry 157 or
 by an output staying on or conducting to the substrate after such a
 sequence. It is an absence in a datasheet, not a measurement.
 
-## 2026-11-22 23:11 — 159. Discussion with the user: the latch-up test, and what is and is not shown about the driver
+## 159. Discussion with the user: the latch-up test, and what is and is not shown about the driver
 
 **TI's latch-up test (Figure 9 of SLRS049C), as explained to the user.**
 One output drives 2 mH in series with 163 Ω from 50 V, COM tied to the same
@@ -4440,7 +4438,7 @@ Practical position: native single-byte writes never switch an output off
 and straight back on, and nothing else reset the expander in any isolated
 test, so the PR firmware avoids the trigger whatever the root cause.
 
-## 2026-11-22 23:46 — 160. Discussion with the user after the session: theories weighed, and the plan for the next visit
+## 160. Discussion with the user after the session: theories weighed, and the plan for the next visit
 
 No measurements in this entry. Everything here is reasoning or planning.
 
@@ -4547,7 +4545,7 @@ USB host bridging to Wi-Fi (firmware to write).
 **Parts.** Unchecked candidates for a driver swap remain ST ULN2803A and
 Toshiba TBD62083A (entry 159).
 
-## 2026-11-23 00:23 — 161. User's objection to the signal-pin route; its weight lowered
+## 161. User's objection to the signal-pin route; its weight lowered
 
 User: "but pcf8574 is a bidirectional expander, it expects stuff to happen
 on its pins". Correct. Reasoning only, no measurement:
@@ -4574,7 +4572,7 @@ supply, or of the bus lines as it sees them, takes most of the difference;
 "unknown" takes the rest. The scope plan of entry 160 is unchanged: the
 port-pin capture is still cheap and would rule this in or out directly.
 
-## 2026-11-23 00:27 — 162. User's question: could the I2C bus cause the "reset"? Two ways it could; a firmware-only test
+## 162. User's question: could the I2C bus cause the "reset"? Two ways it could; a firmware-only test
 
 Reasoning only, no measurement.
 
@@ -4628,7 +4626,7 @@ supply collapse or anything not involving the bus should not care.
 Hardware counterpart, if wanted: a few hundred ohms in series with SDA and
 SCL at the expander limits any such current.
 
-## 2026-11-23 00:38 — 163. Bit-banged write test added to the in-firmware probe (version 7), pushed to the PR. Not run on hardware
+## 163. Bit-banged write test added to the in-firmware probe (version 7), pushed to the PR. Not run on hardware
 
 User: "add the bit-banged I2C test to the probe in the PR". Done as commit
 1673053 on branch pcf8574-probe, pushed; the Archive Build action passed,
@@ -4673,7 +4671,7 @@ text. No board was connected to the Mac, so this was built only. It must
 be run once on the bench board (no solenoids needed: expect ff 0 and ack
 10 10 10) before anyone at a machine is asked to flash it.
 
-## 2026-11-24 16:35 — 164. Probe version 7, first run: bench board, 7 solenoids, 9 V
+## 164. Probe version 7, first run: bench board, 7 solenoids, 9 V
 
 Run by the user, reported in chat. Set-up as they described it: bench
 board, seven equivalent solenoids on S-3 (solenoids 8-15; one pin of the
@@ -4727,8 +4725,8 @@ What the lines say, before any interpretation:
   expander acknowledged the address (no extra complaints) and the data
   byte (first count 10 on every line).
 - The fault reproduces with these seven solenoids, on the bank 8-15 only
-  (0 times on 0-7, 2679 on 8-15), as with the machine's solenoids on
-  2026-11-22.
+  (0 times on 0-7, 2679 on 8-15), as with the machine's solenoids in
+  entries 127 to 156.
 - Every one of the seven lines of the new stage reset 10 times out of 10,
   the hardware-clocked reference included.
 - On the four lines where the controller leaves the data line alone, the
@@ -4746,7 +4744,7 @@ What the lines say, before any interpretation:
 Missing control: this stage has never run on a board where nothing
 resets, so "10 0 0" has no baseline. The prediction for a healthy run is
 "10 10 10" (an expander holds its acknowledge for the whole clock pulse),
-and the hardware reported one refused write per reset on 2026-11-22,
+and the hardware reported one refused write per reset in entries 127 to 156,
 which agrees, but the same board with the 9 V switched off should be run
 once to confirm.
 
@@ -4773,12 +4771,12 @@ Interpretation (mine, pending that control):
    the second lobe at 1.5-2 ms nor the "one extra switched off" oddity.
    Not tested.
 
-## 2026-11-24 16:50 — 165. Control for entry 164: same board, 9 V off
+## 165. Control for entry 164: same board, 9 V off
 
 Run by the user, reported in chat: same bench board and firmware, the
 9 V supply off. They also point out that nothing is plugged into the
 connector for solenoids 0-7 on this set-up, so "0-7 never reset" in
-entry 164 says nothing about that bank (the 2026-11-22 runs, with the
+entry 164 says nothing about that bank (entries 143 to 156, with the
 machine's solenoids on both banks, still stand).
 
 ```
@@ -4829,9 +4827,9 @@ not checked). 101 bytes of margin left.
 The user has quit the web tool; the bench board's Metro Mini is free
 for me to flash and drive from the Mac.
 
-## 2026-11-24 17:22 — 166. Bench board with the user's 7 solenoids: threshold run from the Mac
+## 166. Bench board with the user's 7 solenoids: threshold run from the Mac
 
-*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed 17:22).*
+*Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial.*
 
 Port checked free (lsof), edgetest flashed on the bench board's Metro
 Mini (6528 bytes, verified). Starting the "threshold" experiment of
@@ -4841,7 +4839,7 @@ toggled should reset if it is), and whether these seven solenoids give
 the same threshold as the machine's. Result to
 /private/tmp/claude-501/-Users-jonathanperret-src-ayab-firmware/aa742363-503d-419f-b7e5-1115f9b11e0a/scratchpad/out/threshold-bench7-1124.json.
 
-Result (17:22): 0/20 in every cell, both banks, both columns; controller
+Result: 0/20 in every cell, both banks, both columns; controller
 READY, vcc 4979, read-back 0000. With the probe having reset 10/10 on
 this same set-up an hour earlier, the likeliest reading is that the 9 V
 is still off since the control run. Not confirmed; asked the user.
@@ -4856,16 +4854,16 @@ once per cell. It fits where the ones appear ("9 on" native follows the
 verified by a run; if right, it is not a failure of native writes in
 steady use.
 
-## 2026-11-24 17:25 — 167. Bench board, the user's 7 solenoids, 9 V back on: threshold, then window
+## 167. Bench board, the user's 7 solenoids, 9 V back on: threshold, then window
 
-*Run with: [tools/edge_session.py](tools/edge_session.py), [tools/window_session.py](tools/window_session.py), [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/edge_session.py](tools/edge_session.py), [tools/window_session.py](tools/window_session.py), [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user reports the 9 V is back on. Rerunning the threshold experiment
 of entry 166, then [window_session.py](tools/window_session.py) (resets
 by gap before back-on and by time on beforehand). Results to
 /private/tmp/claude-501/-Users-jonathanperret-src-ayab-firmware/aa742363-503d-419f-b7e5-1115f9b11e0a/scratchpad/out/threshold-bench7-1124b.json and /private/tmp/claude-501/-Users-jonathanperret-src-ayab-firmware/aa742363-503d-419f-b7e5-1115f9b11e0a/scratchpad/out/window-bench7-1124.json.
 
-Results, 17:25 to 17:28 (controller READY, vcc 4979, read-back 0000
+Results (controller READY, vcc 4979, read-back 0000
 before and after each run).
 
 Threshold, resets out of 20, pattern on 5 ms first:
@@ -4911,7 +4909,7 @@ What this shows:
   the expander and driver switch it just the same. So the cause is in
   what the coils do, not in the expander's or driver's own switching.
 - Counting real coils, the threshold at ~90 us is four, the same as with
-  the machine's solenoids on both boards (entries of 2026-11-22). Rows
+  the machine's solenoids on both boards (entries 127 to 156). Rows
   "0F" above are three real coils, "7F" six.
 - Same two lobes as on the machine: a first one from 0, and a second
   around 1-2 ms that needs milliseconds of on-time and that three coils
@@ -4928,7 +4926,7 @@ the diodes to be carrying coil current, and there is least of it after
 on-time. I do not have a mechanism that fits both lobes. The scope is
 the next step, not more software runs.
 
-## 2026-11-24 17:34 — 168. Scope moved to the Raspberry Pi; zero levels taken
+## 168. Scope moved to the Raspberry Pi; zero levels taken
 
 *Run with: [tools/scope_loadfw.py](tools/scope_loadfw.py), [tools/scope.py](tools/scope.py).*
 
@@ -4954,19 +4952,19 @@ ground:
 | 500 mV | 130.13 | 0.34 | 130.56 | 0.50 |
 | 1 V | 130.21 | 0.41 | 130.41 | 0.50 |
 
-Saved as [tools/scope_zero.json](tools/scope_zero.json); the table of
-2026-11-20 is kept as tools/scope_zero_1120.json. Probe attenuation
+Saved as [tools/scope_zero.json](tools/scope_zero.json); the earlier table
+is kept as tools/scope_zero_1120.json. Probe attenuation
 settings during this calibration were not stated; assumed x10 on both,
 to be confirmed. (CH1 at 250 mV sits exactly on a count boundary, hence
 the low noise figure.)
 
 Open point before clipping on: whether the Pi shares a ground with the
-board by another path (the bench supply's data cable was on this Pi on
-2026-11-20). If it does, the ground clip must only go on a ground point.
+board by another path (the bench supply's data cable was on this Pi in
+the first session). If it does, the ground clip must only go on a ground point.
 
-## 2026-11-24 18:01 — 169. First capture of the reset: port pin and expander supply
+## 169. First capture of the reset: port pin and expander supply
 
-*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_plot.py](tools/scope_plot.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_plot.py](tools/scope_plot.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user: probes on, both x10 (also during the calibration of entry
 168), supply data cable unplugged from the Pi. Ground clip on U3 pin 8,
@@ -4979,7 +4977,7 @@ Capture on the Pi during it: 24 MS/s, both channels, 250 mV range
 (about ±10 V at the tips), 0.5 s. New script
 [tools/scope_trial.py](tools/scope_trial.py).
 
-18:03 — capture 1 taken (reply: resets 100 of 100). Before reading
+Capture 1 taken (reply: resets 100 of 100). Before reading
 it, four comparison captures with the probes untouched, same timing,
 different sets of outputs: 0E (3 coils including solenoid 9, should not
 reset), 02 (solenoid 9 alone), 7C (5 coils, not solenoid 9, should
@@ -5056,9 +5054,9 @@ Interpretation (mine):
   reset), but it lasts through the first lobe of the window (about the
   first 0.3 ms). I do not know what in the driver draws that current.
 
-## 2026-11-24 18:10 — 170. How the probes are attached; capture to see where the yellow tip is
+## 170. How the probes are attached; capture to see where the yellow tip is
 
-*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user: "Probes are clipped on U3's legs", with a photo.
 
@@ -5081,9 +5079,9 @@ still on pin 5 and the control has not been done. The capture repeats
 entry 169's first one: pin 16 lowest 3.24, highest 6.75 V at the back-on
 edges. Capture in the scratchpad's out/cap2.npy.
 
-## 2026-11-24 18:13 — 171. Pickup control: yellow tip on pin 8 with the ground clip
+## 171. Pickup control: yellow tip on pin 8 with the ground clip
 
-*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user: "Both grabbers on pin 8. Hopefully not touching pin 7."
 
@@ -5149,9 +5147,9 @@ Next capture planned: ground clip still on U3 pin 8, yellow on U5 pin 9
 (driver ground), blue on U5 pin 17 (output for solenoid 9), blue on the
 500 mV range since the output goes above 9 V.
 
-## 2026-11-24 18:22 — 172. Driver side: U5 ground and the output for solenoid 9
+## 172. Driver side: U5 ground and the output for solenoid 9
 
-*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user: "Moved the grabbers. Also tried to mitigate lead length by
 connecting probe tips and ground clips to the grabbers closer."
@@ -5170,7 +5168,7 @@ Not run: the Metro Mini's serial port (/dev/cu.usbserial-10) is gone
 from the Mac, and no USB serial device is listed at all. Nothing was
 captured. Asked the user to check the USB cable.
 
-18:23 — Metro Mini plugged back in (/dev/cu.usbserial-10); running the four captures of this entry.
+Metro Mini plugged back in (/dev/cu.usbserial-10); running the four captures of this entry.
 
 Results. Replies: 7E resets 100/100, 0E 0/100, 02 0/100, 7C 100/100;
 read-back 0000 after each. Captures: out/cap4_7E.npy, cap4_0E.npy,
@@ -5231,7 +5229,7 @@ Interpretation, and a retraction:
 Next: trim both probes on a square wave at the ranges in use, then
 repeat the captures of entry 169 and of this entry.
 
-## 2026-11-24 18:29 — 173. Probe compensation check on the scope's calibration output
+## 173. Probe compensation check on the scope's calibration output
 
 *Run with: [tools/scope_comp.py](tools/scope_comp.py).*
 
@@ -5299,7 +5297,7 @@ inside one metal armature, so some magnetic sharing is plausible
 ("maybe something for later"); and all the coils share a single supply
 wire from the board.
 
-## 2026-11-24 18:32 — 174. Live page for trimming the probes
+## 174. Live page for trimming the probes
 
 *Run with: [tools/scope_live.py](tools/scope_live.py).*
 
@@ -5313,7 +5311,7 @@ and its excess in percent. Opened on the Mac at
 http://raspberrypi.local:8000/. While it runs it holds the scope, so no
 other capture can be taken.
 
-## 2026-11-24 18:34 — 175. Yellow probe trimmed
+## 175. Yellow probe trimmed
 
 *Run with: [tools/scope_comp.py](tools/scope_comp.py).*
 
@@ -5338,7 +5336,7 @@ for levels after steps.
 
 scope_trial.py, scope_plot.py and scope_compare.py now use 16 MS/s.
 
-## 2026-11-24 18:35 — 176. Live page for the captures
+## 176. Live page for the captures
 
 *Run with: [tools/scope_page.py](tools/scope_page.py).*
 
@@ -5353,9 +5351,9 @@ scope pictures of the journal folder. The page shows pictures of
 finished captures, a few seconds after each; it is not a continuous
 trace (the scope is only read during a capture).
 
-## 2026-11-24 18:45 — 177. Driver output with the other probe, and the clamp rail
+## 177. Driver output with the other probe, and the clamp rail
 
-*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py), [tools/scope_page.py](tools/scope_page.py), [tools/scope_offonly.py](tools/scope_offonly.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py), [tools/scope_page.py](tools/scope_page.py), [tools/scope_offonly.py](tools/scope_offonly.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user: probes on (asked beforehand whether to connect both ground
 clips; answered yes, both to the U3 pin 8 grabber). As asked in entry
@@ -5364,7 +5362,7 @@ solenoid 9), CH2 (blue, +1 %) on U5 pin 10 (clamp diodes' common, 9 V
 net). Both on the 500 mV range (195 mV per count), 16 MS/s, 0.5 s.
 Same stimulus and four sets of outputs as before: 7E, 0E, 02, 7C.
 
-18:47 — the four captures are in (replies: 7E 100/100, 0E 0/100, 02
+The four captures are in (replies: 7E 100/100, 0E 0/100, 02
 0/100, 7C 100/100). Before writing them up, a follow-on with the probes
 untouched: the same outputs switched off and NOT switched back on, to
 see how long the output stays up at its clamp level (how long the clamp
@@ -5377,9 +5375,9 @@ script declared a variable called "top", a name browsers reserve, so
 the script never ran; the server itself was answering, which is all I
 had checked. Renamed, server restarted.
 
-## 2026-11-24 18:50 — 178. Scope server on the Pi: live view and recordings through one program
+## 178. Scope server on the Pi: live view and recordings through one program
 
-*Run with: [tools/scope_daemon.py](tools/scope_daemon.py), [tools/scope_page.py](tools/scope_page.py), [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_offonly.py](tools/scope_offonly.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
+*Run with: [tools/scope_daemon.py](tools/scope_daemon.py), [tools/scope_page.py](tools/scope_page.py), [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_offonly.py](tools/scope_offonly.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user asked that the page show live raw data from the scope, as
 long as it does not get in the way of the analyses.
@@ -5402,7 +5400,7 @@ long as it does not get in the way of the analyses.
   the server: 7E and 0E, on for 5 ms and for 0.1 ms, switched off and
   left off.
 
-## 2026-11-24 19:20 — 179. Results: driver output and clamp rail (entry 177), and how long the clamp diodes conduct
+## 179. Results: driver output and clamp rail (entry 177), and how long the clamp diodes conduct
 
 Captures at 16 MS/s through the scope server: out/cap5_7E, cap5_0E,
 cap5_02, cap5_7C (off and back on, gap measured 94 us), and
@@ -5492,7 +5490,7 @@ diodes (Schottky) from each output to the 9 V pad, which take the
 coils' current instead of the driver's own diodes. If the resets stop,
 that is both the proof and the cure.
 
-## 2026-11-24 19:25 — 180. DHO814 check
+## 180. DHO814 check
 
 The user is considering a Rigol DHO814 and asked whether I could use it
 the same way; I answered from memory, then had the details checked in
@@ -5505,9 +5503,9 @@ two, 5 with three or four); the scope is not earthed through its
 adapter and floats until its ground cable or a USB/HDMI connection
 grounds it. They want this topic continued in a separate conversation.
 
-## 2026-11-24 18:56 — 181. Switching back on in two stages
+## 181. Switching back on in two stages
 
-*Firmware: edgetest on usbserial (flashed 18:56).*
+*Firmware: edgetest on usbserial.*
 
 The user has no Schottky diodes at hand. A software test of the same
 idea instead. If what matters is how many clamp diodes are caught
@@ -5557,7 +5555,7 @@ What this shows:
   within the window. That was the prediction of the clamp diode idea.
 - One exception to "four or more in the same write": "4 then 2" does not
   reset at its first stage, where four switch on together while two
-  others are still off. It is the oddity of 2026-11-22 again (four
+  others are still off. It is the oddity of entry 146 again (four
   toggled with one extra switched off and left off: no reset; five with
   one or two left off: reset). So coils that are off but still
   discharging through their clamp diodes at that instant make a reset
@@ -5573,9 +5571,9 @@ native-write firmware already does (it never switches an output off and
 back on), but if such a sequence were ever needed, doing it three
 outputs at a time would avoid the reset on this board.
 
-18:59 — The user has no diodes of any kind at hand (asked about
+The user has no diodes of any kind at hand (asked about
 1N4148 / 1N914 as a substitute for Schottkys). The external-diode test
-waits for parts. What can still be done today with wire only: a twisted
+waits for parts. What can still be done in this session with wire only: a twisted
 pair soldered from U5 pin 10 and pin 9 to the "9V" and "GND2" pads by
 the supply jack (wire tests C and A of entry 162), which gives the
 spike a shorter loop; a higher threshold with it fitted would show the
@@ -5584,7 +5582,7 @@ ordering for the next session: Schottky diodes (1N5819 or similar, 16),
 ceramic capacitors 100 nF and 1-10 uF, a ULN2803A from another maker
 (ST) and a TBD62083A, resistors 220-330 ohm.
 
-## 2026-11-24 19:03 — 182. Where the spike current flows on the board (from the layout)
+## 182. Where the spike current flows on the board (from the layout)
 
 *Run with: [tools/pcb_ground.py](tools/pcb_ground.py).*
 
@@ -5666,9 +5664,9 @@ from U5 pin 10 to the 9V pad. It takes the pulse off the track that
 leads past the controller. If the threshold rises or the resets stop,
 steps 3 and 4 are confirmed.
 
-## 2026-11-24 19:16 — 183. Expander ground against controller ground
+## 183. Expander ground against controller ground
 
-*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_bounce.py](tools/scope_bounce.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 18:56).*
+*Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_bounce.py](tools/scope_bounce.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user asked whether the pulse should not be visible on the scope.
 Answered: only its aftermath (62 ns per sample, 20 MHz), not separable
@@ -5729,10 +5727,10 @@ ringing), or the ground jump is not what resets the expander. Same
 limits as stated before the run.
 
 Unexpected, and possibly more telling: "4 then 2" now resets, 100 out
-of 100, where it did not reset once in 20 at 19:00 (entry 181). Reran
-the staged table at 19:18 with the probes as they are now:
+of 100, where it did not reset once in 20 in entry 181. Reran
+the staged table with the probes as they are now:
 
-| Sequence | 19:00, clips on U3 pin 8, tips on U5 pins 17 and 10 | 19:18, clips on GND pad, tips on U3 pins 8 and 14 |
+| Sequence | entry 181, clips on U3 pin 8, tips on U5 pins 17 and 10 | rerun, clips on GND pad, tips on U3 pins 8 and 14 |
 |---|---|---|
 | six at once | 20 | 20 |
 | 3 then 3 (two splits) | 0 | 0 |
@@ -5747,7 +5745,7 @@ the staged table at 19:18 with the probes as they are now:
 
 Only the marginal case changed, and completely (0/20 to 20/20, twice).
 Nothing was changed between the two runs but where the probes and
-their ground clips sit. With no scope attached at all (2026-11-22,
+their ground clips sit. With no scope attached at all (entries 139 and 146,
 both boards), "four toggled with one extra left off" did not reset
 either. So the present probe position makes the board more prone to
 reset. Candidates: the probe and lead now hanging on the clock line at
@@ -5755,9 +5753,9 @@ the expander (pin 14), the lead from the expander's ground to the
 scope, or the scope's ground no longer being attached at the
 expander. To be separated by removing one thing at a time.
 
-## 2026-11-24 19:21 — 184. Which probe makes "4 then 2" reset: blue removed from the clock line
+## 184. Which probe makes "4 then 2" reset: blue removed from the clock line
 
-*Run with: [tools/staged_table.py](tools/staged_table.py), [tools/rate.py](tools/rate.py), [tools/drift.py](tools/drift.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 18:56).*
+*Run with: [tools/staged_table.py](tools/staged_table.py), [tools/rate.py](tools/rate.py), [tools/drift.py](tools/drift.py). Firmware: edgetest on usbserial (flashed earlier).*
 
 The user unclipped only the blue grabber from U3 pin 14; everything
 else as in entry 183 (both ground clips on the GND pad by the Metro
@@ -5766,14 +5764,14 @@ Mini, yellow on U3 pin 8). Rerunning the staged table
 
 Results, blue off the clock line.
 
-Staged table at 19:21 (resets out of 20): six at once 20, 3 then 3 0,
+Staged table (resets out of 20): six at once 20, 3 then 3 0,
 4 then 2 (1E first) 10, 4 then 2 (78 first) 20, 2 then 4 20, 5 then 1
 20, five as 3 then 2 0, four as 3 then 1 0, four at once 20, three at
 once 0, 4 then 2 (1E first) again 7.
 
 First time in this whole investigation that a cell is neither 0 nor
 full. Then 200 trials of each marginal sequence in four blocks of 50,
-the sequences interleaved, 19:22:00 to 19:22:43
+the sequences interleaved, 43 s in all
 ([tools/rate.py](tools/rate.py)):
 
 | Sequence | block 1 | 2 | 3 | 4 | total |
@@ -5785,9 +5783,9 @@ the sequences interleaved, 19:22:00 to 19:22:43
 | four at once | 50 | 50 | 50 | 50 | 200/200 |
 
 What this shows: the rate of the marginal cases falls steadily while
-the test runs, from every time (19:15-19:18) to half (19:21) to none
-(19:22:40), over about seven minutes of nearly continuous switching
-that followed a quarter of an hour with everything off. The 19:00 run
+the test runs, from every time (the reruns) to half (the staged table) to
+none (the last blocks), over about seven minutes of nearly continuous switching
+that followed a quarter of an hour with everything off. The run of entry 181
 that gave 0/20 came after a long stretch of captures.
 
 So my reading in entry 183 was premature: the change of "4 then 2" may
@@ -5805,7 +5803,7 @@ high and falls again, it is drift with use, and the marginal cases are
 a thermometer, not a probe detector. Running in the background, probes
 untouched: [tools/drift.py](tools/drift.py).
 
-## 2026-11-24 19:29 — 185. Coil measurements from the user's component tester
+## 185. Coil measurements from the user's component tester
 
 Reported in chat (measured earlier, on these bench solenoids): 150 ohm;
 about 55 mH with the armature away from the core, 95 mH with the
@@ -5839,12 +5837,12 @@ these numbers.
 The armature's position changes the inductance by 70 %, so it is one
 more thing that could move a marginal case.
 
-## 2026-11-24 19:31 — 186. Drift test result: the marginal case follows use, not the probes
+## 186. Drift test result: the marginal case follows use, not the probes
 
 Run of [tools/drift.py](tools/drift.py), probes untouched (blue still
-off the clock line), 19:23:13 to 19:29:38. Resets out of 20:
+off the clock line), six and a half minutes. Resets out of 20:
 
-- 19:23:13, thirty seconds after the blocks of entry 184 had fallen to
+- Thirty seconds after the blocks of entry 184 had fallen to
   0-1 in 50: 4 then 2 (1E first) 20/20, (3C first) 20/20.
 - All off for 300 s.
 - Then blocks every 2.7 s, each 20 trials of 1E-first, 3C-first and
@@ -5862,7 +5860,7 @@ What this shows:
 - The marginal sequences reset every time when the board has rested,
   for about 40 s of continuous testing, then less and less often. Half
   a minute with everything off is enough to bring them back to every
-  time (19:22:43 nearly none, 19:23:13 all).
+  time (nearly none at the end of the blocks, all half a minute later).
 - The blue probe was off the clock line throughout, so the 100 % seen
   with it on (entry 183) needs no probe to explain it. The suspicion
   raised there against the clock line is withdrawn. Likewise the 0/20
@@ -5880,10 +5878,10 @@ supply's behaviour under a pulsed load is not excluded either.
 Consequence for method: a marginal sequence can only be compared
 between two set-ups if both are measured the same way, e.g. after a
 60 s rest and within the first 20 s. The oddity "extra coils left off
-prevent the reset" (2026-11-22, entry 181) should be re-measured that
+prevent the reset" (entry 181) should be re-measured that
 way before being relied on.
 
-## 2026-11-24 23:12 — 187. End of session: state left
+## 187. End of session: state left
 
 The user had to leave. State:
 
@@ -5898,10 +5896,10 @@ The user had to leave. State:
   (scope_loadfw.py reloads it).
 - The page server on the Mac (http://localhost:8010/) lives only as
   long as this session.
-- Captures of today are in the session's scratchpad (out/, live/),
+- This session's captures are in the session's scratchpad (out/, live/),
   which a reboot may clear; the pictures used in the journal are in
   journal/.
-- Machine's Metro Mini: flashed back by the user on 2026-11-22.
+- Machine's Metro Mini: flashed back by the user after entry 156.
 
 Where things stand: trigger established (four or more outputs switched
 on at the same instant while their clamp diodes still carry the coils'
@@ -5912,18 +5910,18 @@ with one coil to see the current; re-measure the "extra coils left off"
 oddity after a fixed rest. Not committed: the pcf8574-probe folder is
 still untracked.
 
-Correction to entry 187, 23:13: two statements in it were written
+Correction to entry 187: two statements in it were written
 before the commands' results were in, and both commands failed. The
 Metro Mini is no longer on the Mac's USB and the Pi does not answer on
 the network, so the user has presumably already unplugged things.
 Therefore: (1) there was no read-back "just now"; the last one is the
-0000 at 19:29:38, at the end of the drift test, with all outputs
+0000 at the end of the drift test, with all outputs
 written off. (2) The scope server on the Pi was NOT stopped by me; if
 the Pi is still powered it is still running (it holds the scope, uses
 some processor time, nothing else); stop it with "sudo pkill -f
 scope_daemon" on the Pi, or it ends with the Pi's power.
 
-## 2026-11-24 23:18 — 188. Coil inductance deduced from the captures
+## 188. Coil inductance deduced from the captures
 
 The user (checking in remotely): with all the captures of the driver
 output, can the inductance not be deduced? They are confident of the
@@ -6032,7 +6030,7 @@ with a large coil current: the transistor must take that current over
 the instant it switches on, so the output cannot fall as fast. Not
 tested.
 
-## 2026-11-24 23:58 — 189. How to measure the coils' inductance without the driver in the way
+## 189. How to measure the coils' inductance without the driver in the way
 
 The user asked how to measure the inductance (armature open and
 closed) without the driver confounding the reading.
@@ -6072,11 +6070,11 @@ Cross-check without the board at all: coil plus resistor straight on
 the bench supply through any switch, scope across the resistor, same
 fit on the rising part after the contact has settled.
 
-## 2026-11-25 00:02 — 190. Current measurement: INA180 breakout instead of a bare resistor
+## 190. Current measurement: INA180 breakout instead of a bare resistor
 
 The user has an INA180 breakout they could put on the high side. Better
 than the resistor of entry 189. From memory of the part, not checked
-against its datasheet today: current-sense amplifier with its output
+against its datasheet: current-sense amplifier with its output
 referred to ground, inputs allowed up to 26 V, supply 2.7-5.5 V, one
 direction of current only, fixed gain by variant (A1 20, A2 50, A3 100,
 A4 200) with bandwidth from about 350 kHz (A1) down to about 100 kHz
@@ -6094,7 +6092,7 @@ scope with the ground clip on board ground.
 To learn from the user: the gain variant and the shunt value on their
 breakout, to choose the scope range (53 mA per coil).
 
-00:04 — the user's breakout is an INA180A1 (gain 20) with a 100 milliohm
+The user's breakout is an INA180A1 (gain 20) with a 100 milliohm
 shunt: 2 V per ampere. One coil (53.7 mA) gives 107 mV, six give
 0.64 V. For the scope: the probe on the amplifier's output at x1
 (3.9 mV per count on the 100 mV range, span ±0.5 V: 27 counts for one
@@ -6106,7 +6104,7 @@ typically, up to some tens by its data sheet, from memory), so currents
 of a few milliamperes could be clipped; cure if needed: hold the
 seventh coil on throughout as a pedestal of 107 mV.
 
-00:06 — The breakout will sit on a breadboard. Answered: fine for this
+The breakout will sit on a breadboard. Answered: fine for this
 measurement (the shunt and amplifier are on the breakout itself, so the
 breadboard's contact resistance is outside what is measured and only
 adds a little to the 0.65 ohm of wiring; 0.4 A at most; frequencies of
@@ -6117,7 +6115,7 @@ tolerate; and the added wiring changes the board slightly, so rerun
 the threshold table with the breakout in place before comparing with
 earlier results.
 
-## 2026-11-25 00:08 — 191. Were the bursts on the expander's 5 V pin written off as pickup?
+## 191. Were the bursts on the expander's 5 V pin written off as pickup?
 
 The user's question. Answer given: no, not entirely, and the journal
 should not be read that way. Recap of what exists:
@@ -6145,7 +6143,7 @@ then both real and a candidate cause. Set-up: short leads, blue on
 pin 16, yellow on pin 8 beside the ground clip as a running control,
 16 MS/s, three coils at gaps of 0.2, 0.5, 0.8, 1.2, 1.7, 2.2, 3.2 ms.
 
-## 2026-11-25 00:33 — 192. Did the expander outputs / driver inputs fluctuate at the edges, and is that normal?
+## 192. Did the expander outputs / driver inputs fluctuate at the edges, and is that normal?
 
 The user's question. Recap given, all from entry 169 (yellow on U3
 pin 5, which is also U5's input 2; yellow was then untrimmed, +22 %,
@@ -6166,7 +6164,7 @@ sample). Not looked at: a pin held ON while others switch; any pin
 with the good probe and short leads at 16 MS/s; the last microsecond
 before a reset on a pin of the expander.
 
-00:35 — Follow-up question: so no back-feeding from the driver's outputs
+Follow-up question: so no back-feeding from the driver's outputs
 to its inputs? Answer given: none seen, with these bounds. (1) A pin
 left off while five other outputs switched off and back on (7C, entry
 169) stayed at 0.00-0.08 V through the 100 us of their discharge; that
@@ -6181,7 +6179,7 @@ through the transistor's collector-base capacitance while the output
 swings, a few milliamperes for some tens of nanoseconds, behind the
 input's 2.7 kohm; too short and small for this set-up to show.
 
-2026-11-25 00:36 — The user: "faster scope is in the mail" (presumably the
+The user: "faster scope is in the mail" (presumably the
 Rigol DHO814 of entry 180; model not restated). The sub-microsecond
 questions wait for it: the burst on the expander's 5 V pin (entry
 191), the expander's ground against the controller's (entry 183), the
@@ -6189,7 +6187,7 @@ port pins just before a reset (entry 192), the clamp rail at the
 driver (entry 179). The INA180 current measurement and the three-coil
 gap run do not need it.
 
-## 2026-11-25 10:45 — 193. Theoretical chart: air core against solid iron core; scratchpad purge
+## 193. Theoretical chart: air core against solid iron core; scratchpad purge
 
 *Run with: [tools/coil_model_chart.py](tools/coil_model_chart.py).*
 
@@ -6214,10 +6212,10 @@ a short circuit, with no diode. Currents from the model, mA:
 | 2.0 | 52.1 | 38.1 | 38.6 | 1.3 | 15.3 | 14.7 |
 | 4.0 | 53.3 | 49.0 | 47.0 | 0.0 | 4.4 | 6.3 |
 
-Housekeeping, found while drawing it: at midnight a clean-up removed
+Housekeeping, found while drawing it: between sessions a clean-up removed
 older files from the session's scratchpad, among them the contents of
-its Python environment (installed 2026-11-20), which stopped working.
-Yesterday's captures were still there. Done:
+its Python environment (installed in the first session), which stopped working.
+The previous session's captures were still there. Done:
 
 - New Python environment in the project folder, .venv (numpy,
   matplotlib, pyserial, pyusb from the package index). All tools are
@@ -6228,7 +6226,7 @@ Yesterday's captures were still there. Done:
   read captures/. Both folders carry a .gitignore that ignores their
   contents.
 - Lost with the scratchpad's older files (not checked one by one):
-  whatever was written there before about 2026-11-22 and not copied
+  whatever was written there before the session of entries 127 to 163 and not copied
   into the project, e.g. the datasheet extracts in ds/ and the helper
   w.py may or may not survive the next clean-up. Paths hard-coded to
   the scratchpad in tools (scope_trial.py, scope_comp.py) still need
@@ -6236,7 +6234,7 @@ Yesterday's captures were still there. Done:
 
 Tools scope_trial.py and scope_comp.py now write to captures/.
 
-## 2026-11-25 10:58 — 194. The address pins, and how 5 V actually reaches U3
+## 194. The address pins, and how 5 V actually reaches U3
 
 *Run with: [tools/pcb_ground.py](tools/pcb_ground.py).*
 
@@ -6300,7 +6298,7 @@ pin 2), which makes both expanders answer at 0x20; possible on the
 bench board with the reset detected by coil current instead of
 read-back, but fiddly.
 
-## 2026-11-25 11:21 — 195. Picture of the paths from each expander to its capacitor
+## 195. Picture of the paths from each expander to its capacitor
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py).*
 
@@ -6331,7 +6329,7 @@ outside it. A third difference between the two expanders, and the one
 that best fits "only 0x21 resets" so far. Still inference: no
 measurement shows the supply at U3's pins collapsing.
 
-## 2026-11-25 11:25 — 196. Where an 0603 capacitor could go on U3 without long wires
+## 196. Where an 0603 capacitor could go on U3 without long wires
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py).*
 
@@ -6363,7 +6361,7 @@ Advice given: pins 1-2 first because it takes two minutes and no
 wires, but a "no change" there proves little (still 55 mm of loop);
 the wire across the chip is the conclusive version.
 
-## 2026-11-25 11:30 — 197. Vias near U3's pin 16; pictures redrawn
+## 197. Vias near U3's pin 16; pictures redrawn
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py).*
 
@@ -6392,7 +6390,7 @@ both read by hand from the track list). Also visible in the redrawn
 picture: the bottom-layer ground track passes directly under pin 16's
 pad.
 
-11:31 — At the user's request, the two wire-free positions for an 0603
+At the user's request, the two wire-free positions for an 0603
 drawn to scale on a close-up of U3 (pcb_paths.py can now draw a part
 between two points):
 
@@ -6404,17 +6402,17 @@ right, one end on each (both need their solder mask scraped). Some
 labels in the picture overlap (the two pin labels at the top, the scale
 bar and the legend); positions and sizes are right.
 
-2026-11-25 11:32 — The user has also ordered through-hole ceramic capacitors
+The user has also ordered through-hole ceramic capacitors
 (values not stated). With those the conclusive version of the test
 becomes easy: body lying on top of U3, one leg down to pin 16 and the
 other to pin 8, legs as short as the reach allows (the pins are about
 13 mm apart diagonally).
 
-2026-11-25 11:38 — At the user's request, the absolute path to the firmware's lib
+At the user's request, the absolute path to the firmware's lib
 folder in the nine sketches' platformio.ini files was replaced by the
 relative ../../lib. All nine build.
 
-2026-11-25 11:42 — At the user's request, the absolute paths in battery.sh,
+At the user's request, the absolute paths in battery.sh,
 variants.sh, burst_scope.py and solenoid_step.py were made relative to
 the script's own location. The two shell scripts used copies of the
 sketches and a Python environment in the session scratchpad, which the
@@ -6426,7 +6424,7 @@ the supply and the scope). Whether the project's sketches are identical
 to the scratchpad copies those scripts last ran with could not be
 checked, the copies being gone.
 
-## 2026-11-25 11:44 — 198. Captures compressed
+## 198. Captures compressed
 
 *Run with: [tools/scope_offonly.py](tools/scope_offonly.py).*
 
@@ -6440,7 +6438,7 @@ files. The analysis scripts read either form through
 compressed captures gives the same figures as in entry 179. Where
 entries name a capture as "….npy", the file is now "….npz".
 
-## 2026-11-25 12:12 — 199. Scripts and test firmwares made readable
+## 199. Scripts and test firmwares made readable
 
 The user asked for the test scripts and firmwares to be made
 human-readable. Done in two steps, each checked mechanically, since
@@ -6476,7 +6474,7 @@ so they are not lost:
 
 - analyze.py scales the 250 mV range with a x10 probe as 12.5 V per 128
   counts, chipcap.py and all later scripts as 10 V. One of the two is
-  wrong; readings in the entries of 2026-11-20 that came through
+  wrong; readings in the entries of the first session that came through
   analyze.py may be 25 % off. To be checked against a known voltage.
 - scope_compare.py: "lowest in the 100 us before" is a 150 us window
   since the change to 16 MS/s (the window is in samples). Same kind of
@@ -6515,9 +6513,9 @@ reads 1.92-1.93 V, in line with 1.90 V on the 100 mV range and 1.95 V
 on the 500 mV range, whose scales are not in question; with 12.5 it
 would read 2.4 V. So any channel 2 voltage that came through
 analyze.py on the 250 mV range is 25 % too high. Which entries of
-2026-11-20 that touches has not been gone through yet.
+the first session that touches has not been gone through yet.
 
-## 2026-11-25 12:38 — 200. Past entries now name the scripts and firmware; housekeeping decisions
+## 200. Past entries now name the scripts and firmware; housekeeping decisions
 
 The user asked whether the journal names the tools and firmwares that
 were run. It did so only in part (six scripts were never named, about
@@ -6547,8 +6545,7 @@ Limits of those lines:
 - Runs made by the user (entries 127-130, 164-165) and firmware flashed
   through the web tool are not in my commands and are not annotated.
 - Scripts called by other scripts are not listed separately.
-- Flashes that failed are not counted (14:02 and 19:20 and 19:39 on
-  2026-11-20).
+- Flashes that failed are not counted (three in the first session).
 
 The user also asked whether I ever edited tools after running them.
 Yes, routinely; from the command record, with changes in behaviour:
@@ -6566,7 +6563,7 @@ axis. Offered to the user: commit the folder so changes are tracked
 from here on, and a table of when each script's behaviour changed; not
 decided.
 
-Other housekeeping today, at the user's request or decision:
+Other housekeeping, at the user's request or decision:
 
 - The captures stay as they are (35 files, compressed without loss,
   folder 72 MB). Deleting three groups, and trimming to the active
@@ -6581,12 +6578,12 @@ Other housekeeping today, at the user's request or decision:
   whether yellow's leftover overshoot belongs to the probe or to
   channel 1 (entry 175); offered, optional.
 
-2026-11-25 12:41 — At the user's request the probe folder was committed for the
+At the user's request the probe folder was committed for the
 first time, on the branch pcf8574-probe (201 files: journal, pictures,
 tools, sketches, captures). Not pushed. From here on, changes to
 scripts and sketches are tracked.
 
-## 2026-11-25 12:44 — 201. A summary document alongside the journal
+## 201. A summary document alongside the journal
 
 At the user's request there is now a short document,
 [SUMMARY.md](SUMMARY.md), giving the findings and the current status of
@@ -6595,7 +6592,7 @@ not established, ideas withdrawn, next steps, state of the equipment.
 Unlike this journal it is rewritten as things change, and is to be
 kept up to date whenever a finding, a withdrawal or the plan changes.
 
-## 2026-11-25 12:49 — 202. "Bit-banged" replaces "hand-clocked"; probe version 8; summary given entry numbers
+## 202. "Bit-banged" replaces "hand-clocked"; probe version 8; summary given entry numbers
 
 The user prefers the standard term "bit-banging" to my "hand-clocked /
 clocking by hand", and asked for it to be changed everywhere.
@@ -6616,19 +6613,19 @@ clocking by hand", and asked for it to be changed everywhere.
 
 The user also asked why the summary gave a date and no entry number for
 "only 0x21 resets". Because I wrote that line from memory of the
-session of 2026-11-22 without looking the entries up. Now cited:
+session of entries 127 to 156 without looking the entries up. Now cited:
 entries 134 and 142; and entry numbers added to the other lines of the
 summary that had none (the table of sequences, the two-board
 statement, the reason the MCP23008-style write triggers it, the state
 of the machine's controller).
 
-2026-11-25 12:51 — At the user's request the description of PR #3 on the fork
+At the user's request the description of PR #3 on the fork
 was cleared, and it will not be maintained from now on: the PR exists
 only to trigger a firmware build. What the probe prints and how to read
 it is in the firmware's own comments (src/ayab/pcfprobe.h) and in this
 journal (entries 163-165, 202).
 
-2026-11-25 12:52 — The user has ordered Schottky diodes (1N5819). With the
+The user has ordered Schottky diodes (1N5819). With the
 through-hole ceramic capacitors and the faster scope, everything the
 next steps need is now on order. For the diode test: one across each
 coil, cathode (the banded end) towards the coils' 9 V side, so that it
@@ -6636,12 +6633,12 @@ takes the coil's current at switch-off in place of the driver's own
 clamp diode; three or four coils fitted is enough to see the threshold
 move. [SUMMARY.md](SUMMARY.md) updated.
 
-## 2026-11-25 14:08 — 203. INA180: the output floor checked against the datasheet; my figure was wrong
+## 203. INA180: the output floor checked against the datasheet; my figure was wrong
 
 The user asked whether the floor I had mentioned for the INA180's
 output (entry 190 and its follow-up: "a few millivolts typically, up to
 some tens by its data sheet, from memory") is really in the datasheet.
-Checked in TI's datasheet SBOS741H (revised July 2022), electrical
+Checked in TI's datasheet SBOS741H, electrical
 characteristics at 25 degrees C, 5 V supply:
 
 | Item | Typical | Maximum | Condition |
@@ -6695,7 +6692,7 @@ Also in hand since the last entries, not yet journalled:
   what the current capture should show for each description of the coil
   (journal/coil-current-preview.png).
 
-## 2026-11-25 14:30 — 204. Slow model of a coil and its driver channel: fitted, and written for ngspice and LTspice
+## 204. Slow model of a coil and its driver channel: fitted, and written for ngspice and LTspice
 
 *Run with: [tools/sim_extract.py](tools/sim_extract.py), [tools/sim_fit.py](tools/sim_fit.py), [tools/sim_spice.py](tools/sim_spice.py), [tools/sim_ltspice.py](tools/sim_ltspice.py), [tools/asc_netlist.py](tools/asc_netlist.py). No board involved: existing captures only.*
 
@@ -6820,7 +6817,7 @@ Two false starts on the way: the first solver stalled on some settings
 and my time limit for it crashed the run; replaced by a fixed-step
 solver that takes the same 25 ms for any setting.
 
-2026-11-25 14:37 — The user opened sim/coil_driver.asc in LTspice and ran it;
+The user opened sim/coil_driver.asc in LTspice and ran it;
 screenshot of the plot:
 
 ![The model run in LTspice by the user](journal/sim-ltspice-run.png)
@@ -6840,7 +6837,7 @@ turned round, so that coil current counts positive from supply to
 output; wiring rechecked with asc_netlist.py (same circuit). This
 second version has not been run in LTspice yet.
 
-2026-11-25 18:49 — The user asked whether LTspice can be automated. Tried it:
+The user asked whether LTspice can be automated. Tried it:
 LTspice 17.2.4 on this Mac does run in batch mode on a netlist
 ("LTspice -b file.net"): it wrote the waveform file and a log in a
 tenth of a second, with the stepped runs and a measurement directive
@@ -6853,7 +6850,7 @@ complete netlist. So a chain "schematic edited by hand in LTspice ->
 netlist -> batch run -> results read back by a script" is feasible
 here. Not built yet. Test files in the session scratchpad only.
 
-## 2026-11-25 18:52 — 205. LTspice automated: schematic to netlist to background run to results
+## 205. LTspice automated: schematic to netlist to background run to results
 
 *Run with: [tools/ltspice_run.py](tools/ltspice_run.py), [tools/asc_netlist.py](tools/asc_netlist.py). No board involved.*
 
@@ -6905,10 +6902,10 @@ Limits: flat schematics made of LTspice's library symbols; transient
 analyses; the waveform reader handles the binary format LTspice writes
 by default.
 
-## 2026-11-25 19:06 — 206. The test job in CI: two repairs to the test script, one failure left that is not in the code
+## 206. The test job in CI: two repairs to the test script, one failure left that is not in the code
 
 The user pointed out that tests fail in CI. The "Run Tests" job had
-failed on every push to this branch since the first, on 2026-11-20;
+failed on every push to this branch since the first;
 the firmware build ("Archive Build"), which the web tool uses, has
 passed throughout. Nothing to do with the investigation's changes:
 
@@ -6934,7 +6931,7 @@ LTspice; they wanted a second simulator's confirmation of the model,
 which entry 205 gives. The converter and runner stay in tools/ but
 will not be developed further.
 
-## 2026-11-25 19:22 — 207. What-if simulation of the fast pulse: the 5 V across the expander hardly moves
+## 207. What-if simulation of the fast pulse: the 5 V across the expander hardly moves
 
 *Run with: [tools/sim_fast.py](tools/sim_fast.py), [tools/pcb_paths.py](tools/pcb_paths.py). No board involved.*
 
@@ -7023,14 +7020,14 @@ ground pad by the jack should reduce the ground movement at the
 expander. If the capacitor does cure the reset, the model is missing
 what matters.
 
-2026-11-25 19:28 — At the user's request, the circuit of the what-if simulation of
+At the user's request, the circuit of the what-if simulation of
 entry 207 as a diagram, drawn by
 [tools/sim_fast_schematic.py](tools/sim_fast_schematic.py) from the
 same figures the simulation uses ([sim/fast_whatif.svg](sim/fast_whatif.svg)):
 
 ![Circuit of the fast what-if simulation](journal/sim-fast-whatif-circuit.png)
 
-## 2026-11-25 19:42 — 208. The pulse produced by the circuit itself: the two simulations joined
+## 208. The pulse produced by the circuit itself: the two simulations joined
 
 *Run with: [tools/sim_pulse.py](tools/sim_pulse.py). No board involved.*
 
@@ -7121,7 +7118,7 @@ never does. So the model reproduces "needs coil current still flowing"
 and "from rest never", and fails on what separates reset from no reset
 among the cases with current. Something not in it decides that.
 
-2026-11-25 20:14 — The user asks to be shown the simulation's schematic whenever
+The user asks to be shown the simulation's schematic whenever
 it changes. Circuit of the joined simulation of entry 208
 ([sim/pulse_from_driver.svg](sim/pulse_from_driver.svg), drawn by
 [tools/sim_fast_schematic.py](tools/sim_fast_schematic.py) with the
@@ -7130,7 +7127,7 @@ coils as a constant current, the clamp diodes, and the driver's switch.
 
 ![Circuit of the joined simulation](journal/sim-pulse-from-driver-circuit.png)
 
-## 2026-11-25 20:19 — 209. The datasheets checked for the simulation's assumed values; datasheets moved into the project
+## 209. The datasheets checked for the simulation's assumed values; datasheets moved into the project
 
 The user asked whether I had checked the UMW datasheets in case some
 of the values I assumed in the simulations are in them. I had not, for
@@ -7205,11 +7202,11 @@ What this changes:
   for theirs while UMW state nothing. Entry numbers of the earlier
   work on the high-speed mode are in the first days of this journal.
 
-## 2026-11-25 20:25 — 210. High-speed mode and resets: never tried; a test prepared
+## 210. High-speed mode and resets: never tried; a test prepared
 
 The user asked whether I ever tried to see if enabling fast mode on the
 expander changes how often it resets. No. What was done (entry 4,
-2026-11-20, bare board, no coils): the UMW expander's bus input filter
+bare board, no coils): the UMW expander's bus input filter
 ignores a 62 ns pulse and acts on 125 ns or more in normal mode; after
 the high-speed code it also acts on 62 ns; and the byte 0x09 of the
 MCP23008-style write does not put it in that mode. Whether resets with
@@ -7232,7 +7229,7 @@ Prepared, not run (no board is connected):
   expander's filters are at their fast setting from before the
   switch-off until the stop. Builds: 7038 bytes of flash, 473 bytes of
   RAM. Not flashed. The bit-banging follows the routines of the probe
-  firmware, which ran on the bench board on 2026-11-24.
+  firmware, which ran on the bench board in entry 164.
 - [tools/hs_session.py](tools/hs_session.py) runs seven sequences
   three ways (hardware, bit-banged, high-speed) in rested blocks with
   the order rotated, because borderline cases drift with use (entry
@@ -7243,7 +7240,7 @@ to the hardware's but not identical, hence the bit-banged column as
 the proper comparison for the high-speed one; and the other expander
 on the bus enters high-speed mode too, which should not matter.
 
-## 2026-11-25 20:28 — 211. Wording: reverse recovery, not "storage time"; and a bench reminder
+## 211. Wording: reverse recovery, not "storage time"; and a bench reminder
 
 The user points out that "diode storage time" sounds like something
 that belongs to step-recovery diodes, and asks whether we are not
@@ -7287,7 +7284,7 @@ Reminder recorded for the next bench session, at the user's request:
 run the high-speed mode comparison of entry 210 (flash edgetest, then
 tools/hs_session.py).
 
-## 2026-11-25 20:34 — 212. Characterising the driver's clamp diodes: plan, and where the 9 V track can be cut
+## 212. Characterising the driver's clamp diodes: plan, and where the 9 V track can be cut
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py). No board involved.*
 
@@ -7337,7 +7334,7 @@ Points for doing it:
 - The fast part (the recovery) needs the new scope and short
   connections.
 
-## 2026-11-26 08:16 — 213. Proposed by the user: several coils on one driver output
+## 213. Proposed by the user: several coils on one driver output
 
 The user suggests connecting several solenoids to a single driver
 output. That separates two things every test so far has varied
@@ -7371,7 +7368,7 @@ Only wiring changes; the test firmware and scripts stay as they are,
 since a pattern simply selects outputs. To be run after a fixed rest
 (entry 186). Added to the bench list.
 
-## 2026-11-26 10:08 — 214. Proposed by the user: several driver outputs on one coil
+## 214. Proposed by the user: several driver outputs on one coil
 
 The complement of entry 213: several outputs tied together onto a
 single solenoid. Then several expander pins and driver channels switch
@@ -7411,9 +7408,9 @@ so four channels pull it down harder than one, which makes the edge
 faster. No firmware change: the existing sequences and the staged
 ones (3 then 3, 4 then 2) apply as they are.
 
-## 2026-11-26 10:12 — 215. First capture planned for the new scope
+## 215. First capture planned for the new scope
 
-The user expects the new scope on Monday 2026-11-30, and proposes to
+The user expects the new scope in a few days, and proposes to
 probe the expander's ground and 5 V and trigger on the 5 V going below
 4 V. Agreed as the first capture, with these points:
 
@@ -7440,7 +7437,7 @@ probe the expander's ground and 5 V and trigger on the 5 V going below
   repeated with the new scope before any reading is believed.
 - Two channels at most, for 625 million samples per second each.
 
-## 2026-11-26 10:18 — 216. Order of work for the next bench session: the capacitor first
+## 216. Order of work for the next bench session: the capacitor first
 
 The user will have the capacitors before the scope and will try the
 capacitor across the expander's supply pins first. They can solder
@@ -7470,7 +7467,7 @@ diodes' recovery ends abruptly (entries 208, 211). A change only in
 the borderline sequences would need the rested comparison to be
 believed (entry 186).
 
-## 2026-11-26 12:28 — 217. Clarifications on entries 216 and 212; the no-cut reading would be small
+## 217. Clarifications on entries 216 and 212; the no-cut reading would be small
 
 No run. Three points from discussion with the user.
 
@@ -7509,7 +7506,7 @@ which way it goes, and a null result would mean little. It does not
 replace the resistor, which gives 0.3 V for 300 mA at any speed and
 53 mV for one coil's slow current.
 
-## 2026-11-26 12:40 — 218. What the driver's datasheet schematic leaves out
+## 218. What the driver's datasheet schematic leaves out
 
 No run. The user asked whether a ULN2803's internals differ much from
 the schematic in the datasheet. From general knowledge of this kind of
@@ -7540,7 +7537,7 @@ measured: coil current (INA180, next step 4) minus clamp-pin current
 (entry 212) is the share going to the substrate. Schottky diodes
 across the coils (next step 3) take the whole structure out of play.
 
-## 2026-11-26 13:30 — 219. Proposed: provoke the reset directly, one way in at a time
+## 219. Proposed: provoke the reset directly, one way in at a time
 
 No run. The user asked whether the expander's reset can be triggered
 directly. So far every test has used the coils and the driver to make
@@ -7581,7 +7578,7 @@ lift pin 16. The edgetest sketch needs a command that writes 00,
 makes the edge on a spare controller pin and reads back; not written
 yet.
 
-## 2026-11-26 13:34 — 220. Entry 219's supply dip with the controller unplugged instead of a lifted pin
+## 220. Entry 219's supply dip with the controller unplugged instead of a lifted pin
 
 No run. The user proposed taking the Metro Mini off the bench board,
 which leaves the board's whole 5 V rail unpowered, and feeding that
@@ -7606,7 +7603,7 @@ pull-ups R7/R8; LEDs D5 and D6; R2 (62 Ω); both expanders.
   resistor has to be chosen from the rail's measured current.
 - Tests B and C get easier with the controller on a breadboard.
 
-## 2026-11-26 13:37 — 221. One track cut isolates U3's supply pin
+## 221. One track cut isolates U3's supply pin
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py), plus a one-off
 flood fill of the layout's copper typed at the prompt (not kept). No
@@ -7652,7 +7649,7 @@ the pins, a filtered supply for this expander alone, as a variant of
 the capacitor test. To be done after the plain capacitor test
 (entry 216), which wants the board as built.
 
-14:12 — The user found that the picture did not show clearly where to
+The user found that the picture did not show clearly where to
 cut. Redrawn as a close-up with a cut mark (pcb_paths.py can now draw
 one: a part whose label starts with "cut"). The mark is at about
 (4597, 198), the place along the diagonal with the most room: 1.7 to
@@ -7660,13 +7657,13 @@ one: a part whose label starts with "cut"). The mark is at about
 the via beside pin 1, that is about 6.5 mm up the diagonal, 2.5 mm
 before it turns horizontal.
 
-14:13 — The user could not read the text in that picture: vias were drawn
+The user could not read the text in that picture: vias were drawn
 over the legend and the pin labels. pcb_paths.py changed so that the
 legend is opaque and on top, and pin labels sit to the upper left of
 their pad on a background patch. Picture redrawn; earlier pictures
 made with the tool are unchanged.
 
-## 2026-11-26 14:17 — 222. Circuits for provoking the reset directly, drawn
+## 222. Circuits for provoking the reset directly, drawn
 
 *Run with: [tools/direct_reset_schematic.py](tools/direct_reset_schematic.py). No board involved.*
 
@@ -7694,7 +7691,7 @@ A' is the slow dip with the controller off the board (entry 220); C is
 B applied to a bus line, the least clean because the controller's own
 pin and U2 share the line.
 
-14:24 — The user asked whether, in test A, the expander could supply
+The user asked whether, in test A, the expander could supply
 itself through the other pull-up network. Yes, I had missed it. RN3
 (pull-ups of port pins 4 to 7) stays on the board's 5 V. Writing those
 pins low only keeps them at ground while the chip can drive its output
@@ -7718,7 +7715,7 @@ Consequences for test A:
 
 Notes under panel A of the picture in entry 222 corrected.
 
-14:25 — "Two controller pins in parallel", explained to the user: two
+"Two controller pins in parallel", explained to the user: two
 output pins of the controller wired together onto the supply pin, so
 that each carries half the current (an ATmega328P pin is meant for
 about 20 mA, 40 mA at the very most). Both must be on the same port
@@ -7727,7 +7724,7 @@ other; 22 to 47 Ω in series with each makes such a slip harmless and
 evens out the sharing. A small transistor driven by one pin (2N7000
 or similar) does the same job.
 
-14:34 — How a falling edge takes the port pin below ground in test B,
+How a falling edge takes the port pin below ground in test B,
 explained to the user: at rest pin D is at 5 V and the port pin at
 0 V, so the capacitor is charged to 5 V. A capacitor's voltage cannot
 change at once, so when pin D drops to 0 V the other plate is carried
@@ -7737,7 +7734,7 @@ volt negative, and current flows out of the chip's pin through C and
 R until the capacitor is discharged (about R x C). The same principle
 as a charge pump making a negative supply.
 
-14:36 — The user asked whether the controller could float its SDA pin
+The user asked whether the controller could float its SDA pin
 during test C. Answer given:
 
 - With the line idle high the controller's pin already floats (the
@@ -7759,7 +7756,7 @@ during test C. Answer given:
 - U2 stays on the line in any case. Both expanders then receive the
   same injection, which makes a comparison rather than a flaw.
 
-## 2026-11-27 17:43 — 223. The new scope has arrived; not yet visible from the Pi
+## 223. The new scope has arrived; not yet visible from the Pi
 
 The user reports the new scope is here and connected by USB to the
 Pi. Checked from the Mac over ssh: the Pi, booted four minutes
@@ -7768,7 +7765,7 @@ earlier, lists only its own keyboard and hubs on USB, has no
 in since boot. The 6022BE is not listed either. Neither pyusb nor
 pyvisa is installed on the Pi's system Python. Nothing else done.
 
-17:47 — Correction to the above, written before dho.py had been run as
+Correction to the above, written before dho.py had been run as
 a whole: its first version sent the driver's "clear" request on
 opening, and with that every query timed out. Three attempts to keep
 a clear command working (a pause, a sacrificed query, closing and
@@ -7782,13 +7779,13 @@ in its header.
 
 Tested after that, in this order, all answered: screen picture
 (67 kB), probe ratio of channel 1 set to 10x
-(the only setting changed today; the scale reads 0.5 V/div as a
+(the only setting changed in this session; the scale reads 0.5 V/div as a
 result), second screen picture, identification.
 The scope's error queue held a run of -110 "Command header err"
 entries left from the stuck period; read out until empty, after which
 a command leaves no error.
 
-2026-11-27 17:59 — The user is soldering probe wires to IC pins (U3
+The user is soldering probe wires to IC pins (U3
 pins 8 and 16 done) and asked which others are worth having. Answer
 given, in order of use: U3 pin 12 (port pin without a coil: reset
 marker, and injection point of entry 219's test B); U3 pin 14 (SCL,
@@ -7798,11 +7795,11 @@ a coil, and its driver output); a ground point at the controller as
 the reference for a ground jump. Reminder given that the pin 8 wire
 should reach across the chip to beside pin 16.
 
-## 2026-11-27 18:12 — 225. Reset loop for the first look with the new scope
+## 225. Reset loop for the first look with the new scope
 
-*Run with: [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest (the build with modes 5 to 8, 7038 bytes) on /dev/cu.usbserial-10, flashed 18:12.*
+*Run with: [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest (the build with modes 5 to 8, 7038 bytes) on /dev/cu.usbserial-10.*
 
-Started at 18:12, before any result. The user has a probe on channel 1
+Started before any result. The user has a probe on channel 1
 of the DHO814 and will hold its tip and ground clip against the wires
 on U3 pins 16 and 8. Asked for a firmware that resets in a loop.
 
@@ -7814,7 +7811,7 @@ rest; about 25 trials a second, reported per 100.
 Not checked by me: that the 9 V supply is on and the coils connected.
 The reset counts will tell.
 
-18:13 — First minute of the loop: 0 resets in every batch of 100, no
+First minute of the loop: 0 resets in every batch of 100, no
 unacknowledged writes, both expanders answering (state 0000 at
 start, controller supply 4979 mV). The bench supply is not among the
 Pi's USB devices, so I cannot read or switch the 9 V from here. Most
@@ -7822,7 +7819,7 @@ likely the coils have no 9 V; the other possibility is that the board
 no longer resets since the wires were soldered on. Not decided.
 Loop left running.
 
-18:16 — The user: probe at 10x, 9 V on. Resets began at 18:15:33 (78
+The user: probe at 10x, 9 V on. Resets began within a minute (78
 of that batch, then 100 of 100 in every batch, each with its
 unacknowledged write, as in earlier sessions). So the zero counts
 before were the missing 9 V, and the board still resets with the
@@ -7833,7 +7830,7 @@ bandwidth limit off; 100 ns/div; 1.25 GSa/s, 100 kpts; edge trigger
 on channel 1, falling, normal sweep. Probe held by the user: tip on
 the pin 16 wire, ground spring on the pin 8 wire, at most 1 cm between
 the spring's end and the tip, the user's hand on the probe's plastic
-body only. (Corrected the same evening: I had written "the ordinary
+body only. (Corrected later: I had written "the ordinary
 clip lead, not a spring", an assumption.)
 
 Pictures first.
@@ -7883,12 +7880,11 @@ What they do not show:
 Side effect: my measurement queries opened the scope's "Result"
 panel, which now covers the right edge of the screen pictures.
 
-## 2026-11-27 18:19 — 226. Control capture: the probe by itself picks up a tenth of a volt
+## 226. Control capture: the probe by itself picks up a tenth of a volt
 
-*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Same loop still running (100 resets of 100 in every batch throughout,
-last checked 18:19:07). The user moved the probe tip onto the pin 8
+Same loop still running (100 resets of 100 in every batch throughout). The user moved the probe tip onto the pin 8
 ground wire, ground spring still on that wire. Channel 1 offset set to
 0 V, everything else as in entry 225. Single captures on a falling
 edge, normal sweep, at decreasing levels, waiting 15 to 25 s (some
@@ -7926,26 +7922,26 @@ Reading:
   6.13 V (entry 208). That setting was one of three tried, so the
   agreement in size counts for little by itself.
 
-18:21 — Correction from the user: both captures (entries 225 and 226)
+Correction from the user: both captures (entries 225 and 226)
 were taken with the probe's ground spring, not the clip lead; at most
 1 cm between the spring's end and the tip; hand on the plastic body
 only. Both entries corrected above. This makes the result firmer: a
 spring leaves a loop of a few square millimetres, and the control
 confirms it picks up about 0.1 V here.
 
-## 2026-11-27 18:23 — 227. How deep the supply dips go: trigger lowered step by step
+## 227. How deep the supply dips go: trigger lowered step by step
 
-*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Started at 18:23, before any result. Probe tip back on the pin 16 wire,
+Started before any result. Probe tip back on the pin 16 wire,
 ground spring on the pin 8 wire (the user's report). Reset loop
 restarted for 10 minutes. Channel 1 offset back to -3 V; single
 captures on a falling edge at 3.5, 3.0, 2.5, 2.0, 1.5 and 1.0 V,
 waiting up to 20 s at each, stopping at the first level that does
 not fire.
 
-18:26 — Results. Loop: 100 resets of 100 in every batch from 18:23:44
-until I stopped the script at about 18:26 (the board finishes its
+Results. Loop: 100 resets of 100 in every batch until I stopped
+the script (the board finishes its
 batch and rests with everything off).
 
 A false start first: my first pass reported "3.5 V fired, 3.0 V did
@@ -7998,11 +7994,11 @@ Reading:
   arriving on other pins at the same instant.
 - Still not known: which event of the trial the burst belongs to.
 
-## 2026-11-27 18:27 — 228. The supply burst against the reset itself: second probe on pin 12
+## 228. The supply burst against the reset itself: second probe on pin 12
 
-*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Started at 18:27, before any result. The user has put a second probe
+Started before any result. The user has put a second probe
 on the pin 12 wire (port bit 7: no coil, never written high by the
 loop's pattern 7E, so it rises only when the expander resets).
 Channel 1 as before (pin 16 against pin 8, 1 V/div, 0 V three
@@ -8011,8 +8007,8 @@ divisions below centre. Trigger: channel 2 rising through 2.0 V,
 normal sweep, single captures at 100 ns/div, 1 µs/div and 20 µs/div.
 Two channels on: 625 MSa/s each. Reset loop restarted.
 
-18:29 — Results. Loop: 100 resets of 100 in every batch from 18:27 to
-18:28:33 at least; script stopped by me afterwards. Settings read
+Results. Loop: 100 resets of 100 in every batch for at least a
+minute and a half; script stopped by me afterwards. Settings read
 back after each capture and as sent. The first capture at 100 ns/div
 did not fire within 20 s (the loop was just starting); it was
 repeated after the two slower ones.
@@ -8062,7 +8058,7 @@ the reset. A port pin held low by the chip being taken more than a
 volt below ground just before would be the kind of injection
 entry 219's test B was meant to imitate.
 
-18:30 — The user: the second probe's ground is a wire to the ground of
+The user: the second probe's ground is a wire to the ground of
 the board's I2C connector, not at the chip. So the blue trace of this
 entry is pin 12 against the I2C connector's ground, plus whatever the
 ground wire's loop picks up. Its excursions before the rise (up to
@@ -8082,11 +8078,11 @@ about 4.3 V) since it coincides with the reset:
 2. Second tip on the pin 8 wire: shows the chip's ground against the
    connector's ground, plus that pickup.
 
-## 2026-11-27 18:31 — 229. Controls for the second probe, grounded at the I2C connector
+## 229. Controls for the second probe, grounded at the I2C connector
 
-*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Started at 18:31, before any result. At the user's request the reset
+Started before any result. At the user's request the reset
 loop now runs until they say stop (started with a limit of 10 hours).
 Channel 1 unchanged (pin 16 against pin 8, spring). Channel 2:
 1 V/div, 0 V two divisions below centre, its ground wire on the I2C
@@ -8096,7 +8092,7 @@ connector's ground as before. Trigger: channel 1 falling through
 Control 1: second tip on the I2C connector's ground (the user's
 report), i.e. tip and ground wire on the same point: pickup alone.
 
-18:32 — Control 1 results. Loop resetting 100 of 100 (18:31:56).
+Control 1 results. Loop resetting 100 of 100.
 Settings read back as sent.
 
 ![Control 1 at 20 ns/div: second tip on its own ground point](journal/dho814-ctl1-2e-8.png)
@@ -8113,18 +8109,18 @@ either way. The excursions it showed on pin 12 (entry 228: up to
 1.5 V, then below -1 V) are two to three times that: not all pickup,
 but too close to it to be measured this way.
 
-18:36 — Control 2 started: second tip on the pin 8 wire (the user's
+Control 2 started: second tip on the pin 8 wire (the user's
 report), its ground wire still on the I2C connector's ground. Same
 settings and trigger as control 1.
 
-18:38 — Control 2 results.
+Control 2 results.
 
 Two incidents first.
 
 - While the user moved the probe, the loop reported bus trouble:
-  no reply to two commands (18:37:03 and 18:37:22) and two batches
+  no reply to two commands and two batches
   with "hung 1", over 300 unacknowledged writes and about 60 dirty
-  trials each. From 18:37:40 it was back to 100 resets, 100
+  trials each. Within a minute it was back to 100 resets, 100
   unacknowledged writes, 0 dirty. Most likely a probe tip touching a
   bus pin on the way; not investigated.
 - My first pass of this control found the scope with other settings
@@ -8168,11 +8164,11 @@ Reading:
   0 V by the controller looks like -1.3 V and then +1.5 V to the
   chip.
 
-## 2026-11-27 18:42 — 230. The clock pin against the chip's own ground at the reset
+## 230. The clock pin against the chip's own ground at the reset
 
-*Run with: [tools/reset_loop.py](tools/reset_loop.py) (still the run of entry 229), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: [tools/reset_loop.py](tools/reset_loop.py) (still the run of entry 229), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Started at 18:42, before any result. Asked of the user: channel 1 as
+Started before any result. Asked of the user: channel 1 as
 before (tip on the pin 16 wire, spring on the pin 8 wire); channel 2
 with a ground spring too, tip on U3 pin 14 (SCL), spring on the pin 8
 wire. The user holds one probe in each hand and warned that getting
@@ -8190,10 +8186,9 @@ centre; trigger channel 1 falling through 4.3 V, normal sweep,
 single; 100 kpts. Time bases in turn: 20 ns, 100 ns, 2 µs, 20 ns,
 100 ns, 2 µs per division.
 
-18:43 — Results. Loop resetting 100 of 100 throughout (last line
-18:43). Settings read back as sent after each of the six captures.
+Results. Loop resetting 100 of 100 throughout. Settings read back as sent after each of the six captures.
 
-Captures 1 to 3 (18:42:36 to 18:42:52) were taken while the probes
+Captures 1 to 3 were taken while the probes
 were being placed: channel 1 flat at 4.3 V, or swinging from 0 to
 5.5 V. Set aside, pictures not kept. Captures 4 to 6:
 
@@ -8248,11 +8243,11 @@ Reading:
 - Only one capture each at 100 ns and 2 µs/div shows the clock; the
   timing should be confirmed on more.
 
-18:44 — Second round started, probes reported still in place: the same
+Second round started, probes reported still in place: the same
 set-up, time bases 20 ns, 20 ns, 20 ns, 100 ns, 100 ns, 2 µs per
 division (pictures dho814-scl-7 to 12).
 
-18:45 — Second round results. Loop resetting 100 of 100 (18:44:38).
+Second round results. Loop resetting 100 of 100.
 Settings read back as sent after each capture. All six captures show
 both probes in place.
 
@@ -8288,8 +8283,8 @@ An input with the usual hysteresis would not see the clock go back
 low. The hypothesis is weakened, not excluded: the UMW part's actual
 thresholds are not known.
 
-18:48 — The user will fit the ceramic capacitor between pins 8 and 16
-as today's last test and asked which value between 10 pF and 10 µF.
+The user will fit the ceramic capacitor between pins 8 and 16
+as the session's last test and asked which value between 10 pF and 10 µF.
 Advice given: 100 nF, or any ceramic from 100 nF to 1 µF; legs as
 short as possible, which matters more than the value. Reasons: the
 burst rings at 40 MHz, where a leaded capacitor of 10 nF or more is
@@ -8298,24 +8293,24 @@ and not by its value; small values (below about 1 nF) hold too little
 charge and can resonate with the 76 mm supply track near the burst's
 own frequency. Also said: stop the loop and switch the 9 V off before
 soldering, and take the baseline of entry 216 (threshold runs without
-the capacitor) first, since today's only baseline is the six-coil
+the capacitor) first, since this session's only baseline is the six-coil
 loop at 100 %.
 The loop of entries 229 and 230 has ended by itself: the controller's
-serial port disappeared from the Mac at about 18:45:50 (unplugged, I
+serial port disappeared from the Mac (unplugged, I
 take it, for the soldering) and the script stopped with a read
-error. Its record: started 18:31; 205 batches of 100 resets in 100;
-the two "no reply" and two "hung" batches of 18:37 (entry 229); four
-batches between 18:42:31 and 18:42:47, while the probes were being
+error. Its record: 205 batches of 100 resets in 100;
+the two "no reply" and two "hung" batches of entry 229; four
+batches while the probes were being
 placed for entry 230, with 6 to 51 read-backs that were neither
 correct nor FF; and a last batch of 37 resets with 37 unacknowledged
 writes when the controller went away. So the baseline runs of
 entry 216 cannot be taken now without plugging it back in.
 
-## 2026-11-27 18:53 — 231. Ceramic capacitor fitted between U3 pins 16 and 8
+## 231. Ceramic capacitor fitted between U3 pins 16 and 8
 
-*Run with: a read-back check typed at the prompt, [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: a read-back check typed at the prompt, [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Started at 18:53, before any result. The user sent a photograph of the
+Started before any result. The user sent a photograph of the
 capacitor in place and plugged the controller back in. No baseline
 threshold runs were taken before fitting it (see the end of
 entry 230); the comparison is against the six-coil loop at 100 % and
@@ -8331,34 +8326,33 @@ pins the legs land on, nor exclude a solder bridge; hence the
 read-back check first: each expander written with 00, each single
 bit, and FF in turn (9 V state unknown to me), read back each time.
 
-18:54 — First results.
+First results.
 
-Read-back check at 18:53:48: both expanders return exactly what was
+Read-back check: both expanders return exactly what was
 written for 00, each of the eight single bits, and 00 again; the
 other expander stays at 00 each time; controller supply 4979 mV. No
 short between neighbouring port pins and none that stops the bus.
 
-Reset loop started 18:53:56 (same sequence as all evening: pattern
+Reset loop started (same sequence as in entries 225 to 230: pattern
 7E, mode 1, on for 5 ms): 0 resets, 0 unacknowledged writes in each
 of the first eight batches of 100.
 
 Not yet a result: I cannot see from here whether the 9 V is on. The
-same zeros appeared at 18:12 this evening with the 9 V off
-(entry 225). To be confirmed by the user before this is read as the
+same zeros appeared in entry 225 with the 9 V off. To be confirmed by the user before this is read as the
 capacitor's effect.
 
-18:57 — The user: 9 V is on, the capacitor is 100 nF, probe 1 is back on
+The user: 9 V is on, the capacitor is 100 nF, probe 1 is back on
 the pin 16 and pin 8 wires. Supply captures started: channel 1 only
 (1.25 GSa/s), 1 V/div, falling-edge trigger stepped up from 4.3 V
 until it fires, full set-up sent before each capture.
 
-18:58 — Results with the 100 nF capacitor on U3, 9 V on.
+Results with the 100 nF capacitor on U3, 9 V on.
 
 Loop: 0 resets and 0 unacknowledged writes in every batch of 100
-since 18:53:56, without exception (65 batches by 18:58:02).
-The user confirmed the 9 V at about 18:57; I do not know when
+since it started, without exception (65 batches so far).
+The user confirmed the 9 V about four minutes in; I do not know when
 exactly it came on, so the batches that certainly count are those
-from 18:57 on, more than ten (over 1000 trials) so far. Before the
+from then on, more than ten (over 1000 trials) so far. Before the
 capacitor the same sequence reset 100 times in 100, for 205 batches
 in a row.
 
@@ -8399,12 +8393,12 @@ Reading:
   The measured burst without the capacitor matched the abrupt case in
   size; this outcome goes the same way.
 
-## 2026-11-27 18:58 — 232. Harder sequences with the 100 nF capacitor on U3
+## 232. Harder sequences with the 100 nF capacitor on U3
 
-*Run with: [tools/rate.py](tools/rate.py), then [tools/window_session.py](tools/window_session.py). Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
+*Run with: [tools/rate.py](tools/rate.py), then [tools/window_session.py](tools/window_session.py). Firmware: edgetest on /dev/cu.usbserial-10.*
 
-Started at 18:58, before any result. Loop of entry 231 stopped at the
-user's request: 74 batches of 100 from 18:53:56 to 18:58:36, 0 resets
+Started before any result. Loop of entry 231 stopped at the
+user's request: 74 batches of 100, 0 resets
 in each.
 
 rate.py, 5 blocks of 20 trials of each sequence, interleaved, all on
@@ -8419,9 +8413,9 @@ Before the capacitor, from earlier sessions: 7E and 7F two-byte and
 both 4-then-2 stagings reset every time on a rested board, 3 then 3
 never (entries 181, 186).
 
-19:00 — Results. No reset in any sequence.
+Results. No reset in any sequence.
 
-rate.py (18:58:52 to 18:59:33), resets out of 100 per sequence, 5
+rate.py, resets out of 100 per sequence, 5
 blocks of 20, every block 0:
 
 | Sequence | Resets | Before the capacitor (earlier sessions) |
@@ -8436,7 +8430,7 @@ blocks of 20, every block 0:
 | bit-banged, seven coils | 0/100 | not run |
 | bit-banged in high-speed mode, seven coils | 0/100 | not run |
 
-window_session.py (from 18:59:40): 0 resets out of 10 in all 80
+window_session.py: 0 resets out of 10 in all 80
 cells: patterns 03, 07, 0F and 7F; on for 0.1, 5 or 50 ms; gaps from
 0 to 10 ms. Before the capacitor the four- and seven-coil rows reset
 out to gaps of about 0.8 ms (0.1 ms on) and 2.2 ms (5 ms on)
@@ -8449,27 +8443,27 @@ Reading:
 - With 100 nF across pins 16 and 8 of U3, none of the sequences that
   used to reset the expander does so: 1700 trials in these two runs,
   7400 in the loop before them, no reset.
-- Reservations: the 9 V was confirmed on by the user at about 18:57
+- Reservations: the 9 V was confirmed on by the user during entry 231
   and I had no way to check it during these two runs (they followed
   within three minutes; no probe capture was taken alongside). The
   bit-banged and high-speed rows have no "before" on this build, so
   they say nothing about high-speed mode (entry 210's question stays
   open; it needs the capacitor off, or the other board).
-- One board, one evening, one capacitor. The machine's own board and
+- One board, one session, one capacitor. The machine's own board and
   a longer run are the next checks before calling it a fix.
 
-19:01 — The user: the 9 V was on the whole time, and the solenoids could
+The user: the 9 V was on the whole time, and the solenoids could
 be heard working. The reservation about the 9 V in this entry and in
 entry 231 is lifted: all 74 batches of the loop (7400 trials) and
 both runs of this entry (1700 trials) count.
 
-## 2026-11-27 21:17 — 233. The UMW datasheet does ask for a 10 µF capacitor at the supply pin
+## 233. The UMW datasheet does ask for a 10 µF capacitor at the supply pin
 
 *Read with pdftotext from [datasheets/umw-pcf8574.pdf](datasheets/umw-pcf8574.pdf) and [datasheets/ti-pcf8574.pdf](datasheets/ti-pcf8574.pdf). No board involved.*
 
 The user pointed out that the PCF8574 datasheet calls for 10 µF. It
 does, and I missed it when I went through the UMW datasheets
-(entry 209) and when advising on the value today.
+(entry 209) and when advising on the value in entry 231.
 
 - UMW PCF8574, pin description table, VCC: "Supply voltage pin. It is
   recommended to add a 10uF decoupling capacitor". No other mention
@@ -8490,7 +8484,7 @@ What this does and does not change:
   fits the reports that TI parts do not show the problem, and UMW's
   unusual 10 µF recommendation may be their way of covering a chip
   that is more sensitive to its supply.
-- Tonight's test does not say whether the value or the place matters.
+- Entry 231's test does not say whether the value or the place matters.
   100 nF at the pins cured it. Whether 10 µF would cure it at C6's
   position, where the board has a footprint, is not known; my
   estimate is that 76 mm of track defeats any capacitor at 40 MHz,
@@ -8501,19 +8495,19 @@ What this does and does not change:
   pins; if not, following the datasheet at the existing footprint is
   enough, which would be the easier fix for boards in the field.
 
-21:22 — The user: 10 µF is huge for a single IC. Agreed in chat: the
+The user: 10 µF is huge for a single IC. Agreed in chat: the
 usual figure is 100 nF per chip with one larger capacitor per board,
 and this chip draws microamperes, so it has no use for the charge.
 A 10 µF ceramic is also no better than a 100 nF one at 40 MHz, where
 both are limited by their connections; the larger value only helps
 against slow dips, below about a megahertz. So the recommendation
-either addresses something slower than the burst seen tonight, or is
+either addresses something slower than the burst seen in entries 225 to 232, or is
 a blanket line in UMW's datasheets, or reflects a sensitivity they
 know of. I do not know which; it is a lead, not an explanation.
 
-21:23 — The user asked whether 10 µF per expander would exceed the
+The user asked whether 10 µF per expander would exceed the
 capacitance allowed on USB VBUS. Answer given, from memory of the USB
-2.0 specification (section 7.2.4.1, not looked up tonight): a device
+2.0 specification (section 7.2.4.1, not looked up here): a device
 may present at most 10 µF across VBUS when plugged in, and at least
 1 µF. The board's 5 V rail is the controller's USB supply (it reads
 4.98 V, so no diode in between; the controller's own schematic not
@@ -8525,7 +8519,7 @@ tolerate; and ceramic 10 µF parts lose a third or more of their
 value at 5 V. Since 100 nF at the pins was enough, there is no need
 to go there.
 
-2026-11-28 10:33 — Three notes from a review of yesterday's captures
+Three notes from a review of the captures of entries 225 to 232
 with the user; nothing run.
 
 - **Screen pictures, not samples.** Every DHO814 capture of entries
@@ -8553,8 +8547,8 @@ with the user; nothing run.
   network port for commands (5555 on other Rigol scopes, from
   memory).
 
-2026-11-28 11:18 — The user, after reading the walkthrough of
-yesterday's captures: it does sound like the supply swing was the
+The user, after reading the walkthrough of
+the captures of entries 225 to 232: it does sound like the supply swing was the
 cause of the reset. Agreed as the leading reading, with two things
 still unseparated. First, the capacitor at the pins may also have
 changed the chip's ground jump (entry 229), which has not been
@@ -8564,7 +8558,7 @@ that stays above 3.4 V resets the chip is not known. The direct test
 of entry 221 (a dip of chosen depth on U3's supply alone, nothing
 else switching) would show the first without the coils.
 
-2026-11-28 11:20 — Asked by the user whether the datasheet
+Asked by the user whether the datasheet
 actually says the chip only resets below 2.4 V. Checked in both
 files with pdftotext. It does not say that; I had overstated it.
 
@@ -8591,17 +8585,17 @@ the UMW part's absolute maximum, for some 10 ns at a time, at every
 reset. I had not compared the two before. With the capacitor the peak
 is 5.27 V.
 
-2026-11-28 11:38 — How the UMW parts came to be on these boards.
+How the UMW parts came to be on these boards.
 Asked by the user; read from the transcripts of the earlier sessions
-in the ayab-hardware project (bill of materials work of 2026-10-26)
+in the ayab-hardware project (the bill of materials work, before the boards were ordered)
 and from that repository's `bom-update` branch. Nothing run on the
 bench.
 
 The UMW expander was chosen for availability and package fit. Its
 datasheet was not compared with TI's before the boards were ordered.
-Three steps, all on 2026-10-26:
+Three steps, all on one day:
 
-1. 16:23, as the alternate in the main bill of materials. The
+1. As the alternate in the main bill of materials. The
    existing alternate (NXP PCF8574T) was obsolete. The assistant
    proposed UMW's PCF8574DWR as "a straight copy of the same TI part
    in the same 16-pin wide SOIC, like the UMW ULN2803A", and said in
@@ -8609,11 +8603,11 @@ Three steps, all on 2026-10-26:
    one". The user answered that the UMW part is a drop-in
    replacement. It went in as the alternate, TI remaining the main
    part.
-2. 17:53, the LCSC column. TI's part was on backorder at LCSC
+2. The LCSC column. TI's part was on backorder at LCSC
    (C2652271); UMW's was in stock (C22396383, 1313 pieces). The
    assistant proposed the UMW number, on the reasoning "put the
    number that has stock".
-3. 18:27, the bill of materials for JLCPCB assembly. The user had
+3. The bill of materials for JLCPCB assembly. The user had
    asked for one that works for JLCPCB, substituting Western brands
    "as long as the component values and footprints are respected",
    with "the best (stocked, cheap) compatible parts from LCSC". The
@@ -8629,8 +8623,7 @@ generic copy of the original Darlington part, so it behaves
 identically to what has always been fitted". That was assumed, not
 checked.
 
-The first look at the UMW expander's datasheet came on 2026-11-16,
-after the boards had arrived, when the user asked whether the 1 kΩ
+The first look at the UMW expander's datasheet came the boards had arrived, when the user asked whether the 1 kΩ
 pull-up arrays suit it. That question was about output current; the
 datasheet's recommendation of a 10 µF capacitor at the supply pin
 (entry 233) and its 6 V absolute maximum did not come up.
@@ -8640,11 +8633,11 @@ to behave like the TI part it replaces. "Why the UMW parts and
 reportedly not the TI ones" stays open, with no evidence so far on
 either side beyond the two datasheets.
 
-2026-11-28 11:47 — Sample download added to
+Sample download added to
 [tools/dho.py](tools/dho.py), at the user's request. Not tried on
-the scope: the Pi does not answer on the network today.
+the scope: the Pi does not answer on the network.
 
-*Changed: [tools/dho.py](tools/dho.py). Reference added: [datasheets/rigol-dho800-900-programming-guide.pdf](datasheets/rigol-dho800-900-programming-guide.pdf) (Rigol's DHO800/DHO900 programming guide, 452 pages, file dated 2025-04-22, from the link on Rigol North America's DHO800 page).*
+*Changed: [tools/dho.py](tools/dho.py). Reference added: [datasheets/rigol-dho800-900-programming-guide.pdf](datasheets/rigol-dho800-900-programming-guide.pdf) (Rigol's DHO800/DHO900 programming guide, 452 pages, from the link on Rigol North America's DHO800 page).*
 
 New command: `dho.py wav <out.csv> [channel ...]`. It refuses unless
 the scope is stopped, then reads every sample in the scope's memory
@@ -8681,7 +8674,7 @@ met this case as far as I know.
 
 The copy of dho.py on the Pi (~/scope/dho.py) is still the old one.
 
-## 2026-11-28 14:15 — 234. Note: zooming in vertically moves the trigger level off the screen
+## 234. Note: zooming in vertically moves the trigger level off the screen
 
 The user, using the DHO814 by hand, zoomed in vertically and the
 trigger level went off the screen.
@@ -8702,12 +8695,12 @@ traces (:MATH<n>:EXPand CENTer|GND), none for the input channels, so
 dho.py cannot set it. Sending both scale and offset, as dho.py's
 set-up already does, gives the same result whatever the setting.
 
-## 2026-11-28 14:25 — 235. Note: the vertical expand setting, checked in the user guide
+## 235. Note: the vertical expand setting, checked in the user guide
 
 The user asked me to check the user guide for the setting I gave
 from memory in the previous note. It is there as I described it.
 
-Rigol's DHO800 User Guide (266 pages, file dated 2024-12-17, from the
+Rigol's DHO800 User Guide (266 pages, from the
 "User Guide" link on Rigol North America's DHO800 page), section 21.2
 "Basic Settings", pages 229-230: "In the Utility menu, click or tap
 Setup to enter the basic setting menu." Among the items there:
@@ -8732,7 +8725,7 @@ Seen in passing in section 21.1, of use for the network plan: the
 scope has an mDNS switch and a host name in its network settings, so
 it may be reachable by name once on the network.
 
-## 2026-11-28 14:55 — 236. Do the simulations predict the burst measured on the 5 V across U3?
+## 236. Do the simulations predict the burst measured on the 5 V across U3?
 
 *Run with: [tools/sim_vs_scope.py](tools/sim_vs_scope.py). No board involved.*
 
@@ -8811,7 +8804,7 @@ Reading:
    modest excitation. What it cannot tell is where the excitation
    comes from.
 
-## 2026-11-28 15:03 — 237. Note: candidates for what disturbs the 5 V across U3, if the disturbance is real
+## 237. Note: candidates for what disturbs the 5 V across U3, if the disturbance is real
 
 The user asked what the candidates are for the 5 V disturbance, "if
 it exists". My answer, none of it tested.
@@ -8862,15 +8855,15 @@ there, candidate 2 that it is gone); the same with coil-less outputs
 only; and the 5 V taken to pin 16 by a wire away from the driver
 instead of the 76 mm track.
 
-## 2026-11-28 15:11 — 238. Note: the captures proposed in the previous note, in detail
+## 238. Note: the captures proposed in the previous note, in detail
 
 The user asked for the captures to be explained again in detail.
 Refined while writing it out; this replaces the three tests listed at
 the end of the previous note.
 
 Common set-up. The 100 nF across U3 pins 16 and 8 has to come off
-first, since it removes what is to be looked at. Channel 1 as on
-2026-11-27: tip on pin 16, ground spring on pin 8, 10x, 1 V/div.
+first, since it removes what is to be looked at. Channel 1 as in
+entries 225 to 230: tip on pin 16, ground spring on pin 8, 10x, 1 V/div.
 Channel 2 on a driver (U5) output that has a coil, 10x, 5 V/div, its
 ground wherever convenient: it only marks the instant of switch-on,
 which is when that output falls from 9 V. Trigger on channel 2, not
@@ -8916,9 +8909,9 @@ A is the cheapest and splits the list in two. If the burst is as large
 from rest, where the chip never resets, then the burst by itself is
 not what resets it, and the size of the dip is not the whole story.
 
-## 2026-11-28 15:16 — 239. Note: trigger from a controller pin; probe points drawn
+## 239. Note: trigger from a controller pin; probe points drawn
 
-*Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (built, 16254 bytes in all sections; not flashed, the board is not connected today). New: [tools/pcb_probe_points.py](tools/pcb_probe_points.py).*
+*Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (built, 16254 bytes in all sections; not flashed, the board is not connected). New: [tools/pcb_probe_points.py](tools/pcb_probe_points.py).*
 
 The user proposed triggering the scope on a controller pin instead of
 on a driver output, and asked for pictures of the probe points.
@@ -8949,7 +8942,7 @@ Probe points, from the layout file (component side):
 ![Probe points](journal/probe-points.png)
 
 - Channel 1 tip on U3 pin 16, ground spring on U3 pin 8 (the two
-  soldered wires), 10x, 1 V/div, as on 2026-11-27.
+  soldered wires), 10x, 1 V/div, as in entries 225 to 230.
 - Channel 2 tip on the controller's D12, ground on its GND pin, 10x,
   2 V/div; trigger on channel 2 at 2.5 V, rising for capture A,
   falling for the others.
@@ -8961,7 +8954,7 @@ The controller is drawn as the layout file has it; I have not checked
 its orientation against the board, so the Metro Mini's own pin labels
 are the ones to go by.
 
-## 2026-11-28 15:25 — 240. Note: control C needs no longer wire; it is entry 226 again
+## 240. Note: control C needs no longer wire; it is entry 226 again
 
 The user pointed out that control C, as I described it, would need a
 longer pin 8 wire. It does not, and my description was wrong-headed.
@@ -8970,8 +8963,8 @@ pin 16 (entry 217), precisely so that the spring sits next to the
 tip; the probe spans at most 1 cm from spring to tip. In the real
 measurement the two contacts are therefore side by side, not a
 pin-row apart as I wrote in the note on the candidates. And the
-control with tip and spring both on the pin 8 wire was done on
-2026-11-27 (entry 226): at most 0.1 V. That stands as the answer to
+control with tip and spring both on the pin 8 wire was done in
+entry 226: at most 0.1 V. That stands as the answer to
 "is it probe pickup". The objection I raised against it in the
 candidates note (that the control did not have the measurement's
 loop) is withdrawn.
@@ -8979,7 +8972,7 @@ loop) is withdrawn.
 Control C is reduced to repeating entry 226 as it was done, once, for
 the sake of having samples of it; no change to the wires.
 
-## 2026-11-28 15:28 — 241. Correction from the user: how the stubs and the probe sit
+## 241. Correction from the user: how the stubs and the probe sit
 
 The previous note has the geometry wrong again. The user: the stub on
 pin 8 and the stub on pin 16 both reach to the top of the chip, and
@@ -8999,7 +8992,7 @@ tenfold. The capacitor result (entry 231) says the same independently.
 If the pin 8 stub is redone anyway, a few millimetres more on it
 settles the point.
 
-## 2026-11-28 15:34 — 242. Note: controller 5 V against expander 5 V was never measured
+## 242. Note: controller 5 V against expander 5 V was never measured
 
 The user asked whether we ever measured the controller's 5 V against
 the expander's. Checked the journal: no. What was measured: the supply
@@ -9025,7 +9018,7 @@ comes in from further back (candidate 3, or the 5 V feed from the
 controller). Needs two short stubs on C6's pads. Added to the list as
 capture E.
 
-## 2026-11-28 15:36 — 243. Note: capture E on C6's pads directly, one probe at a time
+## 243. Note: capture E on C6's pads directly, one probe at a time
 
 The user: C6's pads can probably be probed directly, without stubs.
 Agreed: C6 is a 1206 part, its pads about 3 mm apart, which a tip and
@@ -9048,7 +9041,7 @@ Picture of the probe points redrawn with C6
 ([journal/probe-points.png](journal/probe-points.png), same file as in
 the note on the trigger above).
 
-## 2026-11-28 19:19 — 244. Note: where the 40 MHz comes from, and how well it is known
+## 244. Note: where the 40 MHz comes from, and how well it is known
 
 The user asked where the 40 MHz comes from.
 
@@ -9080,7 +9073,7 @@ ring at about 1.6 MHz and well damped (not looked for in entry 231's
 pictures); and capture E across C6 says whether the ringing lives
 between C6 and the chip at all.
 
-## 2026-11-28 22:24 — 245. Plan: one capture with the capacitor still on, before it comes off
+## 245. Plan: one capture with the capacitor still on, before it comes off
 
 The user asked whether I think something kicks the supply loop
 without oscillating itself. I had assumed so. It is not shown: the
@@ -9107,7 +9100,7 @@ off; 0 (baseline); A (from rest); E (across C6); B (coils unplugged);
 C (probe control repeated); D (supply by a wire) only if the others
 leave it open.
 
-## 2026-11-28 22:27 — 246. Note: a resistor in series with U3's supply pin
+## 246. Note: a resistor in series with U3's supply pin
 
 The user asked whether a resistor before the chip's supply would
 help. My answer, reasoning only, nothing simulated or tried.
@@ -9138,7 +9131,7 @@ disturbance comes along the 5 V track; if they go on or get worse, it
 enters at the chip. Offered to the user as a cheaper stand-in for
 capture D; not added to the plan unless asked.
 
-## 2026-11-28 22:28 — 247. Note: straight wires from C6 to U3's supply pins
+## 247. Note: straight wires from C6 to U3's supply pins
 
 *Run with: a one-off variant of the simulation of entry 236 typed at the prompt (not kept). No board involved.*
 
@@ -9151,7 +9144,7 @@ so the supply loop falls from about 98 nH to about 20 nH.
 By reasoning: C6 then stands about five times closer, electrically.
 At 40 to 50 MHz it would be about 5 ohm from the chip, against the
 chip's own 100 pF at about 35 ohm, so C6 would begin to hold the
-pins, where today it does not. The loop's own ringing would move up
+pins, where now it does not. The loop's own ringing would move up
 to about 110 MHz, beyond what the scope shows faithfully. I would
 expect the swing to shrink by a factor of two to five; the 100 nF at
 the pins (1 nH) remains far better.
@@ -9176,7 +9169,7 @@ As a test it is close to capture D without cutting anything: if the
 wire alone stops the resets, the length of the 5 V route is what
 matters.
 
-## 2026-11-28 22:30 — 248. Correction: C6 is 1 µF, not 100 nF; and would a larger C6 help
+## 248. Correction: C6 is 1 µF, not 100 nF; and would a larger C6 help
 
 The user asked whether increasing C6 could work. Looking up its
 present value I found entry 233 wrong: it says "U3 has 100 nF (C6)
@@ -9202,12 +9195,12 @@ It stays worth trying because it is cheap, already on the list
 matters"), it is what UMW's datasheet asks for, and if it did stop
 the resets my model of the supply loop would be wrong.
 
-2026-11-28 22:53 — The user: JLCPCB will have fitted what is on the parts list, on
+The user: JLCPCB will have fitted what is on the parts list, on
 both boards. So C6 is 1 µF on the bench board and on the machine's
 board, as far as the assembly goes; the open point at the end of the
 correction above is closed that way (not by measuring the part).
 
-## 2026-11-28 22:55 — 249. Note: why the other expander does not reset; a capture on U2 proposed
+## 249. Note: why the other expander does not reset; a capture on U2 proposed
 
 The user is still wondering why the expander at 0x20 (U2) never
 resets. Nothing measured answers it. The supply across U2 has never
@@ -9240,7 +9233,7 @@ apart for tip and spring. Offered to the user, not yet in the plan.
 The other way to separate the two readings is to swap the two chips,
 which is more work and risk than a capture.
 
-## 2026-11-28 22:56 — 250. Correction from the user: two boards behave alike, so it is not the individual chip
+## 250. Correction from the user: two boards behave alike, so it is not the individual chip
 
 The user: the behaviour is the same on two distinct boards, so chip
 variation can be excluded. Right, and already on record: entry 145
@@ -9259,7 +9252,7 @@ what decides, and the difference is elsewhere in U3's surroundings
 (its driver's ground return, the address pin at 5 V, the port pins'
 routing to U5). Swapping the chips is dropped.
 
-## 2026-11-28 22:58 — 251. Note: the wire from C6 would make U3's supply path shorter than U2's
+## 251. Note: the wire from C6 would make U3's supply path shorter than U2's
 
 The user: would the direct wire from C6 supply U3 the way U2 is
 supplied? On length, more than that: U2 has 39 mm of track from its
@@ -9278,7 +9271,7 @@ still returns its ground the long way.
 Suggested order if the user tries it: wire alone first (nothing
 cut), reset table; cut only if the result is unclear.
 
-## 2026-11-28 22:59 — 252. Plan: for the wire test, the hardest sequence only
+## 252. Plan: for the wire test, the hardest sequence only
 
 The user: no full reset table for the wire test, just the hardest
 sequence. Agreed. The hardest on record is the two-byte write with
@@ -9298,7 +9291,7 @@ nothing more. Something in between would call for the six-coil
 pattern and a rested board, since in-between cases drift with use
 (entry 186).
 
-2026-11-28 23:01 — The user: with probes to hold, tests should be short. The
+The user: with probes to hold, tests should be short. The
 minute in the plan above had no good reason. Revised: the wire test
 is one batch of 100 (4 s) without the wire and three batches (12 s)
 with it, and needs no probe at all. For the captures: I arm the
@@ -9307,9 +9300,9 @@ within a trial or two (under a second), and the probe can come off
 at once; the scope is stopped and the samples are read out
 afterwards.
 
-## 2026-11-28 23:04 — 253. edgetest runs the reset loop by itself from start-up
+## 253. edgetest runs the reset loop by itself from start-up
 
-*Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (builds, 7434 bytes of program; NOT flashed and not run: no controller is connected to this computer today).*
+*Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (builds, 7434 bytes of program; NOT flashed and not run: no controller is connected to this computer).*
 
 The user asked for the test firmware to run the reset loop by default
 at start-up, so that things can be tried at the bench without me
@@ -9342,7 +9335,7 @@ for "on").
 Consequence to keep in mind: with this firmware the coils start
 clicking as soon as the controller has power and 9 V is on.
 
-## 2026-11-28 23:09 — 254. Checked: the interface board's C1 and C2 duplicate capacitors on the Metro Mini
+## 254. Checked: the interface board's C1 and C2 duplicate capacitors on the Metro Mini
 
 The user asked whether the controller's decoupling capacitors on the
 interface board are redundant, then told me to check the Metro Mini's
@@ -9354,7 +9347,7 @@ From Adafruit's design files (github.com/adafruit/Adafruit-METRO-328-PCB,
 10 µF on its 5 V rail (its C2), 100 nF on AREF (its C4), two 100 nF on
 the microcontroller's supply (C6, C10), 10 µF on VIN and on 3.3 V.
 The V2 is the version with the CP2102N converter, which is what the
-machine's module has (entry of 2026-11-22); the bench module's
+machine's module has (entries 127 to 156); the bench module's
 version is not on record.
 
 From the interface board's layout: its C1 (1 µF) and C2 (100 nF) both
@@ -9369,7 +9362,7 @@ would matter only with a controller module that had no capacitors of
 its own. No bearing on the reset: all of this is at the far end of
 the 5 V run from U3.
 
-## 2026-11-28 23:11 — 255. Correction: the boards are revision G (the user's branch); I had been reading revision F's layout
+## 255. Correction: the boards are revision G (the user's branch); I had been reading revision F's layout
 
 The user: these boards are built from their branch, which among other
 changes does not connect AREF to 5 V. So my statement in the previous
@@ -9409,11 +9402,11 @@ the lower edge.
 Not re-derived on G: the ground-return lengths of entries 194 and
 195 and the track cut of entry 221; they lie in the unchanged area.
 
-2026-11-28 23:12 — The user: both Metro Minis are the same, V2. So the schematic
+The user: both Metro Minis are the same, V2. So the schematic
 read in the note on C1 and C2 applies to the bench board's module as
 well as the machine's; the open point there is closed.
 
-## 2026-11-28 23:14 — 256. Note: C1 and C2 could be left off the parts list
+## 256. Note: C1 and C2 could be left off the parts list
 
 The user: so C1 and C2 could be omitted from the BOM. Checked on the
 revision G layout: both are between the board's single 5 V net and
@@ -9428,14 +9421,14 @@ except the controller itself.
 What it saves: C2 is the only 100 nF part on the board, so one line
 of the parts list goes; C1 is one placement fewer of a part still
 needed for C4, C5 and C6. A matter of cents. The parts list's
-"minimal" variant (S1, Q1, R1, R4 left out) does not omit them today.
+"minimal" variant (S1, Q1, R1, R4 left out) does not omit them at present.
 
 Reason to keep them: a different controller module with little or no
 capacitance of its own on 5 V. With the V2 on both boards, none.
 
 Nothing to do with the reset either way.
 
-2026-11-28 23:18 — Follow-up on C1 and C2. Both earlier Metro Mini revisions
+Follow-up on C1 and C2. Both earlier Metro Mini revisions
 (Rev A with FT231X, Rev B with CP2104; same Adafruit repository) also
 have 10 µF on 5 V, 100 nF on AREF and two 100 nF at the
 microcontroller, so C1 and C2 are redundant with any Metro Mini. The
@@ -9445,7 +9438,7 @@ pages: C14663 (100 nF, C2) and C1848 (1 µF, C1 and C4 to C6) are both
 their own price only, cents per board. They stay; parts list
 unchanged.
 
-## 2026-11-30 12:09 — 257. Plan: the DHO814 on Wi-Fi through a USB dongle
+## 257. Plan: the DHO814 on Wi-Fi through a USB dongle
 
 The user has the TP-Link dongle and wants the scope on the network.
 Looked up first; nothing done yet.
@@ -9453,7 +9446,7 @@ Looked up first; nothing done yet.
 - Rigol's user guide and programming guide do not mention Wi-Fi at
   all (searched both texts); the network settings they describe are
   for the Ethernet socket. So this is not an official feature.
-- Community reports (Voltlog no. 470, Hackaday 2024-01-18, the EEVblog
+- Community reports (Voltlog no. 470, Hackaday, the EEVblog
   thread on these scopes): the scope runs Android and its system
   already has the driver for Realtek RTL8188EU adapters. The TP-Link
   TL-WN725N in hardware version 2 or 3 is the one reported working
@@ -9476,12 +9469,12 @@ the settings, the user picks the network on the touch screen;
 commands on port 5555 answer, then make dho.py speak to it over the
 network and at last try the sample download.
 
-This scope's firmware is 00.01.04 (dho.py header, 2026-11-27), later
+This scope's firmware is 00.01.04 (dho.py header, entry 223), later
 than the one in the failure report; whether that matters is unknown.
 
-## 2026-11-30 12:13 — 258. Wi-Fi for the scope: dongle identified, scope found on Ethernet
+## 258. Wi-Fi for the scope: dongle identified, scope found on Ethernet
 
-Started at about 12:10. The user: scope on Ethernet and powered on,
+Started before any result. The user: scope on Ethernet and powered on,
 dongle plugged into the Mac, scope's USB also plugged into the Mac.
 
 - Dongle, read on the Mac: Realtek "802.11n NIC", USB ID 0bda:8179.
@@ -9506,7 +9499,7 @@ Next: the user moves the dongle to the scope's USB socket; I watch
 for the wlan interface, then open Android's Wi-Fi settings on the
 scope's screen for the user to choose the network.
 
-2026-11-30 12:14 — The user moved the dongle to the scope while it was running. The
+The user moved the dongle to the scope while it was running. The
 interface wlan0 appeared 36 s into my watch (MAC c0:3a:55:ef:9c:53),
 with the driver's messages in the kernel log: so on this firmware the
 dongle is taken without a restart, contrary to one report. Android's
@@ -9520,7 +9513,7 @@ shows Wi-Fi "Off":
 Now with the user: switch it on, choose the network, type the
 password. I watch for an address on wlan0.
 
-2026-11-30 12:15 — The user switched Wi-Fi on and chose a network (Android now says
+The user switched Wi-Fi on and chose a network (Android now says
 "Wi-Fi is enabled", a password dialog has the focus) but cannot type
 the password: the scope's Android has no on-screen keyboard at all
 ("ime list -a" is empty). New helper
@@ -9529,7 +9522,7 @@ computer without showing it and sends it to the scope's focused field
 as key presses through adb. The user runs it, so the password does
 not pass through me.
 
-2026-11-30 12:16 — The scope is on Wi-Fi. 111 s into my watch wlan0 had the
+The scope is on Wi-Fi. 111 s into my watch wlan0 had the
 address 192.168.0.159 (signal -49 dBm, 72 Mbit/s, channel at
 2437 MHz, supplicant state COMPLETED). *IDN? sent to that address on
 port 5555 is answered by the scope. This is with the Ethernet cable
@@ -9543,7 +9536,7 @@ showed "offline" while the first was open.
 Now with the user: pull the Ethernet cable. I watch for the Ethernet
 address to stop answering and then query through 192.168.0.159.
 
-## 2026-11-30 12:18 — 259. The scope works over Wi-Fi alone; dho.py over the network; first sample download
+## 259. The scope works over Wi-Fi alone; dho.py over the network; first sample download
 
 *Run with: [tools/dho.py](tools/dho.py) on the Mac. Scope: DHO814, firmware 00.01.04, at 192.168.0.159 through the TP-Link dongle. No board involved.*
 
@@ -9595,7 +9588,7 @@ Still open on the Wi-Fi side: whether the scope reconnects by itself
 after a power cycle (reports differ), and whether the router keeps
 giving it the same address.
 
-## 2026-11-30 12:22 — 260. Sample download checked on a real signal: the trigger output D12 on channel 2
+## 260. Sample download checked on a real signal: the trigger output D12 on channel 2
 
 *Run with: [tools/dho.py](tools/dho.py) on the Mac over Wi-Fi. Firmware: edgetest (the build with the D12 trigger output and the automatic loop) on /dev/cu.usbserial-110, flashed at the start of this entry.*
 
@@ -9609,7 +9602,7 @@ signal of known height. Then full set-up of channel 2 sent to the
 scope, memory at 100000 samples so that the download takes two
 requests, one single capture, picture and samples.
 
-2026-11-30 12:24 — Results.
+Results.
 
 Firmware: flashed (7434 bytes written and verified) after checking
 that nothing had the port open. The USB adapter's serial number
@@ -9675,9 +9668,9 @@ be checked on the picture, and sent last.
 
 Scope left running with this set-up.
 
-## 2026-11-30 12:27 — 261. Second try of the new edgetest: the expanders had been shorted by two wire stubs
+## 261. Second try of the new edgetest: the expanders had been shorted by two wire stubs
 
-*Run with: a serial listener typed at the prompt, then [tools/dho.py](tools/dho.py). Firmware: edgetest on /dev/cu.usbserial-110 (flashed today).*
+*Run with: a serial listener typed at the prompt, then [tools/dho.py](tools/dho.py). Firmware: edgetest on /dev/cu.usbserial-110.*
 
 Started before any result. The user: two of the wire stubs on U3 were
 shorting each other, which explains "state FFFF"; fixed, try again.
@@ -9687,7 +9680,7 @@ controller; nothing is sent, so the automatic loop keeps running).
 Not known to me: whether the 9 V is on, and whether the 100 nF is
 still across U3's pins (if it is, the loop should count no resets).
 
-2026-11-30 12:28 — Results. The user, meanwhile: the 9 V is not on.
+Results. The user, meanwhile: the 9 V is not on.
 
 Serial line from a fresh start, nothing sent:
 
@@ -9729,7 +9722,7 @@ So the trigger output behaves as intended and the download holds up
 on a second signal, with edges away from the join between the two
 requests. Scope left running on this set-up.
 
-2026-11-30 12:29 — The user: the lights fitted on these boards are all blue; call
+The user: the lights fitted on these boards are all blue; call
 them D6, D5, +5V and +9V. So "green" and "yellow", which I took from
 the knitting firmware's comments, mean nothing on these boards. From
 here on: D5 lit = last automatic trial did not reset; D6 lit (with
@@ -9737,10 +9730,10 @@ the controller's own D13) = it reset; +5V and +9V are the two supply
 lights. Comments and names in
 [edgetest/src/main.cpp](edgetest/src/main.cpp) changed accordingly;
 the built program is byte for byte the one already on the board, so
-nothing was flashed. Earlier notes of today that say green or yellow
+nothing was flashed. Earlier notes that say green or yellow
 mean D5 and D6.
 
-## 2026-11-30 12:38 — 262. The lights D5 and D6 are lit by a low level; edgetest corrected and flashed
+## 262. The lights D5 and D6 are lit by a low level; edgetest corrected and flashed
 
 *Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp) on /dev/cu.usbserial-110 (7440 bytes, written and verified; nothing else had the port open).*
 
@@ -9770,7 +9763,7 @@ Side note for the knitting firmware, not looked into: its comments
 say that writing HIGH to these pins switches the lights on; on this
 board revision it is the other way round.
 
-2026-11-30 13:07 — The user asked me to check the schematic too. Netlist of the
+The user asked me to check the schematic too. Netlist of the
 schematic on the boards' branch (interface-910-fix,
 ayab-interface/schematic/ayab_rs.net): net 5V has D5-1 and D6-1;
 D5-2 goes to R5-2 and D6-2 to R6-2; R5-1 is on net D5 with the
@@ -9786,19 +9779,19 @@ So these lights have always been lit by a low level, and the knitting
 firmware's comments ("LOW ... LED off") have it the wrong way round
 for every revision.
 
-2026-11-30 13:09 — For completeness, the Arduino shield (ayab-hardware, branch main,
+For completeness, the Arduino shield (ayab-hardware, branch main,
 ayab-shield/arduino_shield.kicad_sch, netlist exported with
 kicad-cli): its green and yellow lights are wired +5 V, resistor,
 light, controller pin as well, so they too are lit by a low level.
 The knitting firmware's "LOW = LED off" comments in src/ayab/fsm.cpp
 match neither board.
 
-## 2026-11-30 13:29 — 263. Capture F prepared: the supply across U3 with the capacitor still on
+## 263. Capture F prepared: the supply across U3 with the capacitor still on
 
-*Run with: [tools/dho.py](tools/dho.py) over Wi-Fi. Firmware: edgetest (automatic loop, lights corrected) on /dev/cu.usbserial-110, flashed today.*
+*Run with: [tools/dho.py](tools/dho.py) over Wi-Fi. Firmware: edgetest (automatic loop, lights corrected) on /dev/cu.usbserial-110.*
 
 The user asked what we wanted to measure while the capacitor is still
-there. From the plan of 2026-11-28: capture F, the supply across U3
+there. From the plan of entry 245: capture F, the supply across U3
 (pin 16 against pin 8) at the switch-on that used to reset, to see
 whether the ripple that remains is slow (about 1.6 MHz: the supply
 loop was struck once and rang by itself) or still at 40 to 55 MHz
@@ -9833,11 +9826,11 @@ then kept running after the port was closed (checked on the scope for
 Needed from the user: 9 V on, channel 1's tip on pin 16 and spring on
 pin 8 for a second or two.
 
-## 2026-11-30 13:45 — 264. Capture F taken: with the capacitor on, the probe shows a burst larger than the scope's range
+## 264. Capture F taken: with the capacitor on, the probe shows a burst larger than the scope's range
 
 *Run with: [tools/dho.py](tools/dho.py) over Wi-Fi; analysis typed at the prompt. Firmware: edgetest, automatic loop (seven coils, 7F), bench board, 9 V on.*
 
-13:43 — The user: probe on pins 8 and 16.
+The user: probe on pins 8 and 16.
 
 A mistake of mine first. I armed the capture without sending the
 set-up again, against the standing rule; the user had meanwhile set
@@ -9850,8 +9843,8 @@ use for the question:
 
 Set-up sent again in full and read back as sent 15 s later (as in
 the previous entry: channel 1 0.5 V/div about 5 V, a million samples
-at 625 MSa/s, trigger on D12 falling at 2.5 V), single capture at
-13:43:51. The probe was still in place.
+at 625 MSa/s, trigger on D12 falling at 2.5 V), single capture.
+The probe was still in place.
 
 ![Capture F: supply across U3 (yellow) and D12 (blue)](journal/dho814-capF2.png)
 
@@ -9876,13 +9869,13 @@ text file deleted):
 - Loop's counts just afterwards, 9 V on: 0 resets of 100, twice.
 
 This is not what entry 231 found with the same capacitor (4.50 to
-5.27 V): today's burst is as large as, or larger than, the bursts
-measured without the capacitor on 2026-11-27 (3.5 to 6.7 V), and yet
+5.27 V): this burst is as large as, or larger than, the bursts
+measured without the capacitor in entries 227 and 228 (3.5 to 6.7 V), and yet
 the chip does not reset. I do not know why the two days differ.
 What differs between them, any of which could matter:
 
-- seven coils today (7F), six then (7E);
-- the wire stubs have been moved since (two were shorting today);
+- seven coils now (7F), six then (7E);
+- the wire stubs have been moved since (two were shorting in entry 261);
   where the probe now touches relative to the capacitor's legs is
   not known to me. If tip and spring sit on stubs away from where
   the capacitor joins, the probe reads the stubs as well as the
@@ -9896,14 +9889,14 @@ known that the probe is reading across the capacitor, that answers
 nothing.
 
 Checks proposed, each a second of probe holding: (1) the control,
-tip and spring both on the pin 8 stub, with today's loop; (2) the
+tip and spring both on the pin 8 stub, with the present loop; (2) the
 same capture with tip and spring directly on the capacitor's two
 legs; (3) the same with six coils, commanded by me.
 
 The controller's serial port changed from usbserial-110 to
 usbserial-10 during this (replugged by the user, I assume).
 
-## 2026-11-30 13:51 — 265. The probe was on the capacitor's legs; more captures with it left in place
+## 265. The probe was on the capacitor's legs; more captures with it left in place
 
 *Run with: new [tools/scope_shot.py](tools/scope_shot.py) (full set-up, single capture, picture, samples) over Wi-Fi. Firmware: edgetest, automatic loop 7F, bench board, 9 V on.*
 
@@ -9920,7 +9913,7 @@ Seen on the photos: the tip is on one leg of the capacitor on top of
 U3; the ground spring's wire leaves the probe's collar, runs out some
 15 to 20 mm as a hairpin and comes back to the other leg at the
 chip's corner. That is a larger loop than "at most 1 cm between the
-spring's end and the tip" of 2026-11-27 (entry 226), and it lies
+spring's end and the tip" of entry 226, and it lies
 between U3 and U5. Lights: D5, +5V and +9V lit, D6 dark, which is the
 corrected firmware's "no reset" and confirms the lights.
 
@@ -9930,16 +9923,16 @@ event at 1 V/div so that nothing leaves the range; (2) the switch-on
 from rest (trigger on D12 rising), capture A of the plan but with
 the capacitor on.
 
-2026-11-30 13:52 — Results. Both set-ups read back as sent (channel 1 at 1 V/div
+Results. Both set-ups read back as sent (channel 1 at 1 V/div
 about 5 V, range 0.6 to 9.4 V; a million samples at 625 MSa/s; trigger
 on D12 at 2.5 V).
 
-Capture at 13:51:33, trigger on D12 falling (the event that used to
+First capture, trigger on D12 falling (the event that used to
 reset):
 
 ![Switch-on with coil current, 1 V/div](journal/dho814-capF3-1Vdiv.png)
 
-Capture at 13:51:46, trigger on D12 rising (switch-on from rest):
+Second capture, trigger on D12 rising (switch-on from rest):
 
 ![Switch-on from rest, 1 V/div](journal/dho814-capF4-from-rest.png)
 
@@ -9962,42 +9955,42 @@ What this shows, and it changes the picture:
   switch-on that used to reset, and the chip has never reset from
   rest. So a burst of this size on this probe is not what decides a
   reset. It goes with the outputs switching on, not with the coils'
-  current (candidate 1 of 2026-11-28, coupling from the outputs'
+  current (candidate 1 of entry 237, coupling from the outputs'
   9 V swing, predicted exactly this; candidates 2 and 3 predicted the
   burst gone from rest).
 - It is also there, at full size, with 100 nF between the very points
   the probe touches. A real 4 V across a 100 nF capacitor for 10 ns
   would take a current of tens of amperes, which is absurd. So most
-  of what the probe shows today is not a voltage between the pins: it
+  of what the probe shows here is not a voltage between the pins: it
   is picked up by the probe's own loop (the hairpin of the ground
   spring between U3 and U5) or by the capacitor's legs.
-- That puts the measurements of 2026-11-27 in doubt as well. The
+- That puts the measurements of entries 225 to 230 in doubt as well. The
   control then showed 0.1 V with tip and spring on one wire, but with
   a different arrangement of spring and stubs, six coils, and sizes
   read off the screen. Whether the 3.5 to 6.7 V "supply burst" of
   that day was a voltage between the pins is no longer established.
   What stands from that day: the capacitor stops the resets (9100
-  trials), today again (every batch 0 with seven coils).
+  trials), and again here (every batch 0 with seven coils).
 
 So the question "what does the supply across the chip do" is open
-again, and today's probe arrangement cannot answer it. Needed first:
-the control in today's arrangement, tip and spring on the same leg,
+again, and the present probe arrangement cannot answer it. Needed first:
+the control in the present arrangement, tip and spring on the same leg,
 holder and spring otherwise untouched.
 
-## 2026-11-30 13:58 — 266. Probe reseated; the same two captures again
+## 266. Probe reseated; the same two captures again
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop 7F, bench board.*
 
 Started before any result. The user: I misread the photo; the wire I
 described as the ground spring running out 15 to 20 mm as a hairpin
 is not that. So my description of the probe's loop in the previous
-entry is withdrawn, and with it the comparison with the 2026-11-27
-arrangement; what the wire is, I do not know. The argument from the
+entry is withdrawn, and with it the comparison with the arrangement of
+entry 226; what the wire is, I do not know. The argument from the
 capacitor (4 V across 100 nF is not possible) does not depend on it.
 The user has reseated the probe and asks for another try: same two
 captures, falling then rising edge of D12, 1 V/div.
 
-2026-11-30 13:59 — Results, probe reseated. Both set-ups read back as sent.
+Results, probe reseated. Both set-ups read back as sent.
 
 ![After reseating: trigger on D12 falling](journal/dho814-reseat-fall.png)
 
@@ -10005,7 +9998,7 @@ captures, falling then rising edge of D12, 1 V/div.
 
 ![Before and after reseating, from the samples](journal/capF-reseated.png)
 
-| reading across the capacitor's legs | before reseating (13:51) | after reseating (13:58) |
+| reading across the capacitor's legs | before reseating (entry 265) | after reseating |
 |---|---|---|
 | switch-on with coil current | 2.31 to 8.78 V | 4.38 to 5.79 V |
 | switch-on from rest | 0.93 to 8.29 V | 4.38 to 5.56 V |
@@ -10018,12 +10011,12 @@ captures/dho814-reseat-rise.npz.
   sat, not from the board: reseated, the same events read four to
   eight times smaller. Most likely one of its two contacts was poor
   (I have no way to tell which). The absurd figures are gone, and
-  with them most of my alarm about 2026-11-27: today's 4.38 to 5.79 V
-  with the capacitor is of the same order as that day's 4.50 to
+  with them most of my alarm about entries 225 to 232: this 4.38 to 5.79 V
+  with the capacitor is of the same order as entry 231's 4.50 to
   5.27 V (six coils then, seven now).
 - What I take from the episode all the same: this measurement is very
   sensitive to the probe's contact, a bad contact reads large, and a
-  hand-held reading of 2026-11-27 without the capacitor (3.5 to
+  hand-held reading of entries 227 and 228 without the capacitor (3.5 to
   6.7 V) could have been inflated in the same way. It should be
   repeated with the holder once the capacitor is off.
 - The burst with the capacitor on is the same from rest as with coil
@@ -10045,14 +10038,14 @@ captures/dho814-reseat-rise.npz.
 
 Scope left running; loop running; 9 V on as far as I know.
 
-## 2026-11-30 19:58 — 267. Scope set for the user to watch the burst live; it reads large again
+## 267. Scope set for the user to watch the burst live; it reads large again
 
 *Run with: [tools/dho.py](tools/dho.py). Loop running, 9 V on.*
 
 The user wants to see the burst on the scope and could not isolate
 it by hand. A delay after D12's edge will not hold it on a fast
 screen: the switch-on came 306.5, 302.4 and 307.2 us after D12 fell
-in three captures today, so it wanders by several microseconds from
+in three captures, so it wanders by several microseconds from
 trial to trial. Set the scope to trigger on the burst itself instead
 (sent in full, read back as sent): channel 1 0.5 V/div about 5 V;
 channel 2 (D12) 5 V/div, moved to the top of the screen; 50 ns/div,
@@ -10065,13 +10058,13 @@ alternating; 10000 samples. Left running like this.
 
 In this picture the burst leaves the screen both ways again (above
 7 V, below 3 V), as before the reseating and unlike the captures of
-13:58. D12 is low, so this is the switch-on with coil current. So
+entry 266. D12 is low, so this is the switch-on with coil current. So
 the reading has changed again without my doing anything; which of
 the two sizes is the true one I cannot say. Both keep the same rest
 level (4.87 V), so both contacts conduct in both cases. The live
 view is the way to find out: watch the size while moving the probe.
 
-## 2026-11-30 20:07 — 268. edgetest: bit-banged automatic loop with D12 marking the switch-ons exactly
+## 268. edgetest: bit-banged automatic loop with D12 marking the switch-ons exactly
 
 *Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (7572 bytes). Run with: [tools/scope_shot.py](tools/scope_shot.py).*
 
@@ -10081,7 +10074,7 @@ hardware is served by an interrupt after the start, the address and
 each data byte, with the clock held low meanwhile; when another
 interrupt (most likely the Arduino millisecond timer; not measured)
 is being served at that instant, the pause grows by a few
-microseconds. Today's captures: switch-off 211.4, 208.0, 212.3 us
+microseconds. These captures: switch-off 211.4, 208.0, 212.3 us
 after D12 falls, switch-on 95.1, 94.4, 95.0 us later.
 
 Change: new mode 9 for the t command, used by the automatic loop.
@@ -10094,7 +10087,7 @@ falls at the switch-on that ends the event. Modes 0 to 8 are
 unchanged. To check now: that the loop still runs and counts, and
 where the burst sits after D12's edges.
 
-2026-11-30 20:09 — Results (resumed in the evening; flashed at about 20:07).
+Results (resumed after a break; firmware flashed first).
 
 Flashed (7572 bytes written and verified, nothing else had the port
 open; the port is now /dev/cu.usbserial-10). Start-up: "READY ...
@@ -10119,16 +10112,16 @@ read back as sent): channel 1 0.5 V/div about 5 V; channel 2 (D12)
 trigger on channel 2 falling at 2.5 V, normal sweep, hold-off back to
 its minimum.
 
-## 2026-11-30 20:10 — 269. Mode 9 trigger: where the burst sits after D12's edges
+## 269. Mode 9 trigger: where the burst sits after D12's edges
 
-*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest with mode 9 in the automatic loop (flashed today), bench board.*
+*Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest with mode 9 in the automatic loop, bench board.*
 
 Started before any result. The user: try again (the probe being back
 on U3, I take it). Three captures on D12 falling and three on D12
 rising, 1 V/div, 200 ns/div, set-up sent in full each time.
 
-2026-11-30 20:11 — Results. All six set-ups read back as sent; captures 20:10:03
-to 20:10:41. Channel 1 rests at 4.87 V, so its probe is back on U3.
+Results. All six set-ups read back as sent; captures taken
+within a minute. Channel 1 rests at 4.87 V, so its probe is back on U3.
 
 ![Trigger on D12 falling](journal/dho814-mode9-fall1.png)
 
@@ -10139,7 +10132,7 @@ to 20:10:41. Channel 1 rests at 4.87 V, so its probe is back on U3.
 (Samples of two captures per edge kept: captures/dho814-mode9-fall1,
 -fall2, -rise1, -rise2 .npz.)
 
-- No burst of the afternoon's size anywhere in the 1.6 ms of any
+- No burst of entry 266's size anywhere in the 1.6 ms of any
   capture: the supply stays within 0.25 V of rest, mostly within
   0.1 V.
 - Right at D12's edge (5 to 30 ns after it) one capture in three on
@@ -10156,15 +10149,15 @@ to 20:10:41. Channel 1 rests at 4.87 V, so its probe is back on U3.
   dirty 0" (every write acknowledged, every read-back as written).
   Loop restarted afterwards.
 
-Why the burst is twenty times smaller than at 13:58 (0.9 V then,
-0.05 V now): the simplest explanation is that the 9 V is off this
-evening, so that the driver's outputs do not swing; not known to me,
+Why the burst is twenty times smaller than in entry 266 (0.9 V then,
+0.05 V now): the simplest explanation is that the 9 V is off in
+this run, so that the driver's outputs do not swing; not known to me,
 to be asked. If so, the 50 mV wiggle is what the expander's own
 switching does to its supply with nothing else going on
 (candidate 4), which is worth having. If the 9 V is on, then the
-afternoon's 0.9 V was the probe again.
+0.9 V of entry 266 was the probe again.
 
-## 2026-11-30 20:12 — 270. Mode 9 with the 9 V on
+## 270. Mode 9 with the 9 V on
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop in mode 9, bench board, 100 nF on U3.*
 
@@ -10173,8 +10166,8 @@ entry, it is on now, nothing else changed. So the previous entry's
 captures are the expander switching its outputs with no 9 V on the
 driver: about 50 mV either way on its supply. Same six captures now.
 
-2026-11-30 20:14 — Results. All six set-ups read back as sent; captures 20:12:50
-to 20:13:31; samples kept (captures/dho814-mode9-9v-fall1 to 3,
+Results. All six set-ups read back as sent; captures taken
+within a minute; samples kept (captures/dho814-mode9-9v-fall1 to 3,
 -rise1 to 3 .npz).
 
 ![Trigger on D12 falling, 9 V on](journal/dho814-mode9-9v-fall1.png)
@@ -10211,9 +10204,9 @@ Reading:
      loop is the one in the model, and what strikes it needs the
      coils' current, as the current pulse in the driver's loop does
      (candidates 2 and 3) and the outputs' swing does not.
-- The spike today is a fifth of what I measured at 13:58 (0.9 V) and
-  a fortieth of 13:51, same board, same capacitor, same event, the
-  probe "reseated" in between and again put back this evening. The
+- The spike now is a fifth of what I measured in entry 266 (0.9 V) and
+  a fortieth of entry 265, same board, same capacitor, same event, the
+  probe "reseated" in between and again put back since. The
   rest level is the same every time. So the size of the fast spike
   on this probe is not a trustworthy number yet; the smallest reading
   is the one to believe until a control says otherwise, since a poor
@@ -10222,11 +10215,11 @@ Reading:
 
 Without the capacitor, the same loop rings at tens of megahertz
 instead, and what strikes it with coil current would then make a
-much larger swing: that is the picture of 2026-11-27 again, now with
+much larger swing: that is the picture of entries 227 and 228 again, now with
 the cause of the ringing tied to the coils' current. To be measured
 once the capacitor is off, with the holder.
 
-## 2026-11-30 20:28 — 271. The burst again, after the user moved the probe
+## 271. The burst again, after the user moved the probe
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on as far as I know.*
 
@@ -10234,8 +10227,8 @@ Started before any result. The user: look at the burst now, has it
 changed; it seems very sensitive to the probe's position. Two
 captures on each D12 edge, same set-up as the previous entry.
 
-2026-11-30 20:29 — Results. Set-ups read back as sent; captures 20:28:21 to
-20:28:45; samples kept (captures/dho814-moved-fall1, -fall2, -rise1,
+Results. Set-ups read back as sent; captures taken
+within half a minute; samples kept (captures/dho814-moved-fall1, -fall2, -rise1,
 -rise2 .npz). The user, meanwhile: the Pi is back up and controlling
 the 9 V supply.
 
@@ -10245,7 +10238,7 @@ the 9 V supply.
 
 ![Before and after the probe was moved](journal/moved-probe.png)
 
-| supply across U3, from its rest level | 20:13, before | 20:28, after the probe was moved |
+| supply across U3, from its rest level | entry 270, before | after the probe was moved |
 |---|---|---|
 | fast spike, switch-on with coil current | +130 to +200 mV | none upward (+5 to +15 mV); the trace goes straight into the slow dip |
 | fast spike, switch-on from rest | +80 to +260 mV | none (-33 to +45 mV, the noise) |
@@ -10257,7 +10250,7 @@ Yes, it has changed, and in the most useful way:
 - The fast spike is gone in both cases, with nothing altered but the
   probe's position. So the fast spike was the probe: something it
   picks up from the driver's outputs swinging, more or less according
-  to where it sits. That settles today's 4 V, 0.9 V and 0.2 V
+  to where it sits. That settles the 4 V, 0.9 V and 0.2 V of entries 264 to 271
   readings of "the same event": none of them was a voltage across
   the capacitor. It also means the switch-on from rest does nothing
   measurable to U3's supply with the capacitor on.
@@ -10265,10 +10258,10 @@ Yes, it has changed, and in the most useful way:
   tens of nanoseconds, before and after. That one is real: the supply
   loop ringing at 2.3 MHz against the 100 nF, struck when the outputs
   switch on while the coils' current flows, and only then.
-- For 2026-11-27 (no capacitor, hand-held): the bursts of 3.5 to
+- For entries 227 and 228 (no capacitor, hand-held): the bursts of 3.5 to
   6.7 V at about 40 to 55 MHz are in the frequency range where this
   probe picks things up, so their size cannot be trusted. What can
-  be said is what today shows directly: the loop is struck by the
+  be said is what these captures show directly: the loop is struck by the
   current pulse; without the capacitor it would ring at tens of
   megahertz and larger. How large is the measurement still to make,
   with a control at the same probe position each time.
@@ -10278,7 +10271,7 @@ one with the tip on the point and one with the tip moved onto the
 ground contact without shifting the probe otherwise; only what
 differs between them counts.
 
-2026-11-30 20:31 — The user: the tip cannot be moved onto the ground contact
+The user: the tip cannot be moved onto the ground contact
 without shifting the probe. Right; the method I wrote at the end of
 the previous entry cannot be carried out as stated, and is
 withdrawn. Proposed instead:
@@ -10298,7 +10291,7 @@ withdrawn. Proposed instead:
    by side, away from the driver, and whatever the control pair shows
    is pickup.
 
-## 2026-11-30 21:00 — 272. Twisted pairs fitted; first captures on the control pair
+## 272. Twisted pairs fitted; first captures on the control pair
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py) (now with the mid-screen voltage as an argument). Firmware: edgetest, loop in mode 9, bench board.*
 
@@ -10310,15 +10303,15 @@ pair. Not known to me: the pairs' length, whether the 100 nF is still
 on, whether the 9 V is on. Two captures on each D12 edge, channel 1
 at 0.2 V/div about 0 V.
 
-2026-11-30 21:02 — Results on the control pair.
+Results on the control pair.
 
 Two false starts of mine, both discarded. First, the scope ignored
 the channel offset I sent as "-0" and kept -5 V, so the trace was off
 the screen; scope_shot.py now sends "0" and stops if channel 1's
 scale or offset do not read back as sent. Second, the first good
-captures (21:01:00 to 21:01:23) showed nothing at all, within 17 mV:
+captures showed nothing at all, within 17 mV:
 the bench supply, read through the Pi, was "output off". Switched on
-by me at about 21:01:40 ("output ON, measured 8.999 V, 0.142 A";
+by me ("output ON, measured 8.999 V, 0.142 A";
 0.12 to 0.16 A while the loop runs). Left on.
 
 With the 9 V on, set-ups read back as sent (channel 1 at 0.2 V/div
@@ -10343,7 +10336,7 @@ at the switch-on, repeatably (the two captures of each kind agree to
 floor for the signal pair. Next: the probe on the signal pair's end,
 same captures at 1 V/div about 5 V.
 
-2026-11-30 21:02 — Photo from the user of the arrangement:
+Photo from the user of the arrangement:
 
 ![Twisted pairs from U3 to a piece of protoboard, probe in its holder](journal/bench-twisted-pairs.jpg)
 
@@ -10354,7 +10347,7 @@ holder. The 100 nF capacitor is still on U3. Channel 1 reads about
 0 V on average at this moment (-0.08 V), so the probe is still on the
 control pair. 9 V on (8.998 V, 0.12 A).
 
-## 2026-11-30 21:04 — 273. Signal pair: the supply across U3 with the capacitor on, against the control pair
+## 273. Signal pair: the supply across U3 with the capacitor on, against the control pair
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on (supply read through the Pi).*
 
@@ -10362,7 +10355,7 @@ Started before any result. The user: the probe is on the signal pair.
 Two captures on each D12 edge at 0.2 V/div about 4.9 V (range 4.03
 to 5.77 V), to compare with the control pair's at the same scale.
 
-2026-11-30 21:05 — No result. The four captures (21:04:38 to 21:05:00) show
+No result. The four captures show
 channel 1 flat at the bottom of its range (below 4.03 V), and on a
 wide range the channel reads about 0 V (average -0.07 V, between
 -0.19 and +0.02 V) where the signal pair should carry 4.9 V. 9 V on
@@ -10372,15 +10365,15 @@ from pin 16 is not connected at one end, or the two pairs are the
 other way round from what the user believes. Asked the user to check
 with a meter for 5 V between the signal pair's two pads.
 
-2026-11-30 21:33 — Results, the probe now on the signal pair (channel 1 averages
+Results, the probe now on the signal pair (channel 1 averages
 4.75 V before the first capture). 9 V on (9.001 V, 0.11 A; one read
 of the supply through the Pi answered "DP100 not found", the next
 worked). Set-ups read back as sent.
 
-At 0.2 V/div about 4.9 V (21:30:48 to 21:31:11; samples
+At 0.2 V/div about 4.9 V (samples
 captures/dho814-pair-signal-fall1, -fall2, -rise1, -rise2 .npz) the
 switch-on goes off the range both ways; at 1 V/div about 5 V
-(21:31:30 and 21:31:38):
+(two captures):
 
 ![Signal pair, D12 falling, 1 V/div](journal/dho814-pair-signal-fall-1V.png)
 
@@ -10427,7 +10420,7 @@ wire and soldered to pin 8 there by a short jumper across, or
 simpler, solder the signal pair's two wires to the capacitor's own
 two legs, so that there is no untwisted stretch at all.
 
-2026-11-30 21:39 — The user asked whether U2 (0x20) still answers on I2C. Checked
+The user asked whether U2 (0x20) still answers on I2C. Checked
 by command (nothing else had the port open): "w 20 01", "w 20 80",
 "w 20 55", "w 20 00" each acknowledged and read back as written
 (0001, 0080, 0055, 0000); both ports read 0000 before and after;
@@ -10435,7 +10428,7 @@ controller supply 4979 mV. Each pattern stayed on only until the
 next command, well under a second. Controller restarted afterwards
 so that the automatic loop runs again ("READY ... state 0000").
 
-## 2026-11-30 22:10 — 274. Channel 1 tip on the controller's ground, with no ground of its own
+## 274. Channel 1 tip on the controller's ground, with no ground of its own
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 9 V on.*
 
@@ -10448,7 +10441,7 @@ controller's ground. So channel 1 should read 0 V, and whatever it
 shows is what an ungrounded probe picks up. Captures on both D12
 edges, 1 V/div about 0 V.
 
-2026-11-30 22:11 — Results. Set-ups read back as sent; 9 V on (8.998 V, 0.15 A).
+Results. Set-ups read back as sent; 9 V on (8.998 V, 0.15 A).
 
 ![No ground lead on channel 1: D12 falling](journal/dho814-ch1-nogroundref-fall.png)
 
@@ -10460,18 +10453,18 @@ Samples: captures/dho814-ch1-nogroundref-fall.npz, -rise.npz.
 
 | channel 1, tip on the controller's ground, no ground lead | lowest | highest | ringing |
 |---|---|---|---|
-| switch-on with coil current (22:10:41) | -1.95 V | +2.40 V | about 22 MHz |
-| switch-on from rest (22:10:48) | -2.30 V | +2.41 V | about 28 MHz |
+| switch-on with coil current | -1.95 V | +2.40 V | about 22 MHz |
+| switch-on from rest | -2.30 V | +2.41 V | about 28 MHz |
 
-The trace is nearly the same as the signal pair's at 21:31: same
+The trace is nearly the same as the signal pair's in entry 273: same
 start at 675 to 680 ns, same frequencies (22 and 28 MHz), same decay;
 correlation 0.88 and 0.94. Only the first peak is somewhat smaller.
 
 So the user's explanation holds: a probe whose ground connection is
 missing or poor reads 2 to 3 V of ringing at the switch-on, picked up
-with nothing across its tip. The signal pair's reading at 21:31 was
+with nothing across its tip. The signal pair's reading in entry 273 was
 this, the ground spring not making contact; so was, most likely,
-every large fast reading today that changed with the probe's
+every large fast reading of this session that changed with the probe's
 position. My idea of an untwisted stretch at the chip is not needed
 to explain it and is withdrawn as the explanation. (Why the control
 pair read small: its spring must have been making contact then.)
@@ -10480,13 +10473,13 @@ The ringing frequencies, 22 MHz with coil current and 28 MHz from
 rest, then belong to the probe's ungrounded lead and whatever it
 couples to, not to the board's supply loop.
 
-What remains of today: the slow 2.3 MHz swing, seen with the probe on
+What remains of this session's readings: the slow 2.3 MHz swing, seen with the probe on
 the capacitor's legs and on the signal pair, with coil current only.
 To be confirmed once more with the spring known to be in contact: a
 first check is that the rest level reads the supply (4.9 V) and that
 touching the spring changes nothing.
 
-2026-11-30 22:17 — The user: with the ungrounded probe on various metal objects on
+The user: with the ungrounded probe on various metal objects on
 the bench, all show some form of the fast burst. So it is not
 particular to the board's ground: the probe without its ground lead
 acts as an aerial, and the switch-on puts out enough at tens of
@@ -10496,11 +10489,11 @@ good, and it gives a simple test for that: with the ground spring
 lifted the burst appears, with the spring in contact on a ground
 point it should vanish.
 
-2026-11-30 22:19 — The user: the burst's amplitude clearly varies with the 9 V
+The user: the burst's amplitude clearly varies with the 9 V
 level. (Seen by the user while varying the supply; which pickup they
 were watching, the ungrounded probe or other, not stated.)
 
-## 2026-11-30 22:21 — 275. The burst against the 9 V level, picked up by the ungrounded probe on the knitting machine's bed
+## 275. The burst against the 9 V level, picked up by the ungrounded probe on the knitting machine's bed
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py), [tools/psu](tools/psu) through the Pi. Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3.*
 
@@ -10514,7 +10507,7 @@ each step; the burst's size taken as the spread of the samples from
 before, so that the hum, slow at that scale, drops out. Supply back
 to 9 V at the end.
 
-2026-11-30 22:25 — Results. First capture at 9 V, 1 V/div: the hum moves the
+Results. First capture at 9 V, 1 V/div: the hum moves the
 probe's level by about 3 V within the 1.6 ms, and the trace clipped,
 so the sweep was taken at 2 V/div (range -8.7 to +8.7 V). Sweep
 22:2x, supply set and read back through the Pi at each step, back to
@@ -10558,7 +10551,7 @@ The user has meanwhile plugged an SDR dongle into the Mac: it shows
 as Realtek "RTL2838UHIDIR" (USB 0bda:2838, an RTL-SDR). No SDR
 software is installed here yet.
 
-## 2026-11-30 22:26 — 276. The switch-on picked up with the SDR dongle
+## 276. The switch-on picked up with the SDR dongle
 
 *Run with: rtl_sdr (Homebrew package librtlsdr 2.0.3, installed for this), analysis typed at the prompt; [tools/psu](tools/psu). Firmware: edgetest, loop in mode 9.*
 
@@ -10588,18 +10581,18 @@ end of a trial radiates too, at a level not far below the switch-ons,
 although switch-offs never reset the chip. The raw recordings were
 not kept.
 
-2026-11-30 22:27 — At the user's request, Gqrx 2.17.7 installed (Homebrew cask
+At the user's request, Gqrx 2.17.7 installed (Homebrew cask
 "gqrx") and opened, for watching the dongle live. While Gqrx holds
 the dongle, rtl_sdr cannot use it.
 
-2026-11-30 22:42 — In Gqrx (27 MHz, AM) the user hears only a very faint difference
+In Gqrx (27 MHz, AM) the user hears only a very faint difference
 when the 9 V is switched off: the impulses are too short to come
 through an audio filter and a waterfall frame. The SDR's raw samples
 (previous entry) are the way to measure them.
 
 ![Gqrx at 27 MHz, AM, as the user had it (screenshot by the user)](journal/sdr-gqrx-27mhz.jpg)
 
-## 2026-11-30 22:44 — 277. The 2.3 MHz swing checked once more, probe on the signal pair with its ground checked
+## 277. The 2.3 MHz swing checked once more, probe on the signal pair with its ground checked
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on.*
 
@@ -10608,9 +10601,9 @@ the rest level (should be the supply, about 4.9 V), then two captures
 on each D12 edge at 0.2 V/div about 4.9 V and one on each at 1 V/div;
 a good ground contact should show no fast ringing of volts.
 
-2026-11-30 22:46 — Results. Rest level on a wide range 4.84 V, in the captures
+Results. Rest level on a wide range 4.84 V, in the captures
 4.89 to 4.95 V: the ground contact is good. Set-ups read back as
-sent; captures 22:44:45 to 22:45:23 (samples kept: captures/chk-*.npz).
+sent; samples kept (captures/chk-*.npz).
 
 ![Signal pair at 1 V/div, D12 falling](journal/chk-fall-1V.png)
 
@@ -10640,7 +10633,7 @@ sent; captures 22:44:45 to 22:45:23 (samples kept: captures/chk-*.npz).
 Next, as agreed: the 100 nF off, check that the board resets with the
 mode-9 loop, then the same measurement without it.
 
-## 2026-11-30 22:48 — 278. 100 nF removed from U3: resets with the mode-9 loop, and the supply across U3 without it
+## 278. 100 nF removed from U3: resets with the mode-9 loop, and the supply across U3 without it
 
 *Run with: a serial listener typed at the prompt, [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 9 V on.*
 
@@ -10649,7 +10642,7 @@ First: does the automatic loop (mode 9, bit-banged, seven coils)
 reset the chip again? Then captures on the signal pair as in the
 previous entry, ground contact checked by the rest level.
 
-2026-11-30 22:49 — Results.
+Results.
 
 Resets: back with the capacitor gone. Serial line from a fresh start:
 "READY ... vcc 4979 state 0000", then "AUTO resets 100 of 100" three
@@ -10659,16 +10652,16 @@ lights should show D6 lit. 9 V on (8.999 V, 0.10 A).
 
 Supply across U3: no measurement. Channel 1 reads about 0 V (average
 -0.06 V on a wide range, flat at the bottom of the range in four
-captures 22:48:57 to 22:49:19, deleted). The signal pair no longer
+captures, deleted). The signal pair no longer
 carries the supply: either the probe is not on its pads, or its
 pin-16 wire came away when the capacitor was taken off. Asked the
 user.
 
-2026-11-30 22:52 — The user re-soldered the signal pair's wire. Results.
+The user re-soldered the signal pair's wire. Results.
 
 Rest level on a wide range 4.83 V, in the captures 4.84 to 4.88 V:
 ground contact good. 9 V on (9.001 V, 0.14 A). Set-ups read back as
-sent; captures 22:51:03 to 22:51:25 (samples captures/nocap-*.npz).
+sent; samples kept (captures/nocap-*.npz).
 
 ![Without capacitor, D12 falling](journal/nocap-fall1.png)
 
@@ -10676,7 +10669,7 @@ sent; captures 22:51:03 to 22:51:25 (samples captures/nocap-*.npz).
 
 ![Without capacitor, against with it](journal/nocap-supply.png)
 
-| supply across U3, end of the signal pair | without capacitor, two captures | with 100 nF (22:45) |
+| supply across U3, end of the signal pair | without capacitor, two captures | with 100 nF (entry 277) |
 |---|---|---|
 | switch-on with coil current (resets every time) | 3.51 to 6.58 V, 3.79 to 6.73 V | about 4.5 to 5.2 V |
 | switch-on from rest (never resets) | 4.53 to 5.16 V, 4.50 to 5.18 V | about 4.6 to 5.1 V |
@@ -10693,7 +10686,7 @@ Reading:
 - With the ground contact known to be good and the twisted pair away
   from the driver, the burst without the capacitor at the switch-on
   that resets is 3.5 to 6.7 V: the same as the hand-held figures of
-  2026-11-27 (3.47 to 6.2-6.7 V). Those figures stand; my doubt about
+  entries 227 and 228 (3.47 to 6.2-6.7 V). Those figures stand; my doubt about
   them is lifted.
 - At the switch-on from rest the supply moves only 0.3 to 0.4 V
   either way, with or without the capacitor. So the large swing
@@ -10702,17 +10695,17 @@ Reading:
   to peak to about 0.7 V). The small fast part that remains in both
   cases is not touched by the capacitor.
 - The large swing is a half-cycle of about 24 ns (6.7 V at 710 ns,
-  3.5 V at 722 ns): about 40 MHz, as on 2026-11-27, and it comes some
+  3.5 V at 722 ns): about 40 MHz, as in entries 227 and 228, and it comes some
   40 ns after the first movement, not at once.
 - Peaks of 6.6 to 6.7 V, above the chip's 6 V absolute maximum, and
   a dip to 3.5 V, at every resetting switch-on.
 
 Not yet seen: whether the chip lets go of its outputs before, during
-or after that large swing. Entry 228 (hand-held, 2026-11-27) had
+or after that large swing. Entry 228 (hand-held) had
 pin 12 starting to rise about 12 ns before the largest peak. With
 channel 2 on D12 that needs a third channel on pin 12.
 
-## 2026-11-30 22:56 — 279. Supply across U3 and pin 12 together, without the capacitor
+## 279. Supply across U3 and pin 12 together, without the capacitor
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py) (CH3=1: channel 3 on as well). Firmware: edgetest, loop in mode 9, bench board, 9 V on, no capacitor.*
 
@@ -10724,10 +10717,10 @@ ground is not stated; assumed 10x and pin 8). Two captures triggered
 on D12 falling (resets) and one on D12 rising (should show pin 12
 staying low).
 
-2026-11-30 22:57 — Results. Set-ups read back as sent; with three channels on the
+Results. Set-ups read back as sent; with three channels on the
 scope samples every 3.2 ns. A naming slip of mine overwrote the first
-of the three captures (22:56:16); kept: p12-fall1 (22:56:27),
-p12-rise1 (22:56:38), p12-fall2 (22:57:01), captures/p12-*.npz.
+of the three captures; kept: p12-fall1, p12-rise1, p12-fall2
+(captures/p12-*.npz).
 
 ![Supply, D12 and pin 12, resetting switch-on](journal/p12-fall1.png)
 
@@ -10764,14 +10757,14 @@ summary's table). If the large swing is there without a reset, it is
 not the reset's doing, and it is not enough by itself to reset the
 chip.
 
-## 2026-11-30 23:00 — 280. Three coils with current (no reset), against seven (reset)
+## 280. Three coils with current (no reset), against seven (reset)
 
 *Run with: edgetest command "t 21 07 00 9 0 5000 400 30" (three coils, mode 9) sent over serial while [tools/scope_shot.py](tools/scope_shot.py) captured with CH3=1. No capacitor, 9 V on.*
 
 The user held the third probe on pin 12 and asked to be told as soon
 as it could come off. The command restarted the controller and ran
-400 trials: "OK t resets 0 other 0 wnak 0 dirty 0". Capture at
-22:59:28; the user told at once. Controller restarted afterwards so
+400 trials: "OK t resets 0 other 0 wnak 0 dirty 0". Capture taken;
+the user told at once. Controller restarted afterwards so
 the automatic loop runs again.
 
 ![Three coils, D12 falling](journal/p12-three-fall1.png)
@@ -10801,7 +10794,7 @@ obtained by switching the coils back on later after the switch-off
 (a gap of 1 to 1.5 ms), which mode 9 cannot do as it stands (its
 gap is one byte time); to be added.
 
-## 2026-11-30 23:01 — 281. Three coils at small and at full current, resetting and not: the supply swing compared
+## 281. Three coils at small and at full current, resetting and not: the supply swing compared
 
 *Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp), new mode 10 (7636 bytes). Run with: serial commands, [tools/scope_shot.py](tools/scope_shot.py) with CH3=1. No capacitor, 9 V on.*
 
@@ -10813,19 +10806,19 @@ gaps from 100 to 3000 us, 50 trials each, to find a gap that resets
 every time and one that never does. Then one capture of each with
 the pin 12 probe held.
 
-2026-11-30 23:05 — Gap search, three coils (07), mode 10, 50 trials per gap: 0
+Gap search, three coils (07), mode 10, 50 trials per gap: 0
 resets at 100, 300, 500, 700, 900, 1100, 1300, 1600, 2000 and
 3000 us. After a 70 s rest with everything off: 0 of 10 at 1200,
 1400, 1600, 1800, 2000 and 100 us. With the original two hardware
 writes (mode 2) at 1200 and 1600 us: 0 of 10. Six coils (7E) in mode
 10: 10 of 10 at 100 us and 10 of 10 at 1600 us. 9 V on throughout.
 So mode 10 works, and the three-coil resets at small current of
-entries 167 and 188 do not happen today in any mode (0 of 170). The
+entries 167 and 188 do not happen now in any mode (0 of 170). The
 planned comparison is not possible. Instead, with no probe held:
 six coils, gap stepped until the resets stop, one capture of the
 supply at each step ([tools/gap_sweep.py](tools/gap_sweep.py)).
 
-2026-11-30 23:10 — Results of the gap sweep (six coils, 7E, on 5 ms, mode 10, 300
+Results of the gap sweep (six coils, 7E, on 5 ms, mode 10, 300
 trials and one capture per gap; captures measured then deleted,
 figures in captures/gapsweep7E.json and gapsweep7E-fine.json):
 
@@ -10868,7 +10861,7 @@ sequence sometimes resets and sometimes not, capture many single
 trials with pin 12 and see whether the trials that reset are those
 with the higher peak. The user reports channel 3 back on pin 12.
 
-## 2026-11-30 23:13 — 282. Single trials on the edge of resetting: peak against reset, trial by trial
+## 282. Single trials on the edge of resetting: peak against reset, trial by trial
 
 *Run with: [tools/per_trial.py](tools/per_trial.py), [tools/scope_shot.py](tools/scope_shot.py) (now MDEP to choose the memory depth). Firmware: edgetest, mode 10. No capacitor, 9 V on.*
 
@@ -10878,7 +10871,7 @@ gap sweep), trials running continuously; single captures one after
 another, each giving the supply's peak and dip and, from pin 12,
 whether that trial reset.
 
-2026-11-30 23:15 — Stopped. The 13 captures taken (23:13:11 to 23:13:55) are
+Stopped. The 13 captures taken are
 wrong: channel 1 "2.45 to 2.53 V" and channel 3 "2.37 V" in every one,
 values the board cannot give; meanwhile the user saw many "remote
 command execute error" messages on the scope, and its error queue
@@ -10896,31 +10889,31 @@ samples and stops if there is one; per_trial.py stops if channel 1
 does not rest at the supply. The trials started on the controller
 (4000) ran out by themselves.
 
-2026-11-30 23:16 — Check run with 1M samples, gap 2200 us, three captures
-(23:15:25 to 23:15:50): sensible again (supply 3.73 to 6.18 V, pin 12
+Check run with 1M samples, gap 2200 us, three captures:
+sensible again (supply 3.73 to 6.18 V, pin 12
 at 0.0 to 0.12 V afterwards). None of the three reset: the edge has
 moved with use, as in entry 186. Next: 15 captures at 2100 us and 15
 at 2150 us, to get both kinds of trial.
 
-2026-11-30 23:18 — Asked by the user whether channel 3 is really on pin 12 (it had
-been put back since 22:57, and no capture since had shown a reset).
-Run at 2100 us stopped after 8 captures (23:16:23 to 23:17:34), none
-resetting, supply 3.75 to 6.26 V. Two captures at a 100 us gap
-(23:18:00, 23:18:10): both reset, pin 12 at 3.86 V afterwards, supply
+Asked by the user whether channel 3 is really on pin 12 (it had
+been put back after entry 279, and no capture since had shown a reset).
+Run at 2100 us stopped after 8 captures, none
+resetting, supply 3.75 to 6.26 V. Two captures at a 100 us gap:
+both reset, pin 12 at 3.86 V afterwards, supply
 3.68 to 6.79 V. So channel 3 is right. And 2100 us, 300 of 300 resets
-earlier this evening, now gives none in 8: the edge has moved. Next:
+earlier in this session, now gives none in 8: the edge has moved. Next:
 captures at shorter gaps to find it.
 
-2026-11-30 23:22 — Stopped at the user's request after 20 captures; controller
+Stopped at the user's request after 20 captures; controller
 restarted (which ends the 20000-trial command; automatic loop again).
 Single trials, six coils, mode 10, pin 12 telling reset or not:
 
 | gap | when | trials | reset | supply peak | supply dip |
 |---|---|---|---|---|---|
-| 2100 us | 23:16-23:17 | 8 | 0 | 6.05 to 6.26 V | 3.75 to 3.88 V |
-| 1600 us | 23:18-23:20 | 8 | 8 | 6.42 to 6.57 V | 3.64 to 3.73 V |
-| 1800 us | 23:20-23:21 | 8 | 8 | 6.18 to 6.41 V | 3.69 to 3.76 V |
-| 1950 us | 23:21-23:22 | 4 | 4 | 6.17 to 6.27 V | 3.69 to 3.79 V |
+| 2100 us | first | 8 | 0 | 6.05 to 6.26 V | 3.75 to 3.88 V |
+| 1600 us | second | 8 | 8 | 6.42 to 6.57 V | 3.64 to 3.73 V |
+| 1800 us | third | 8 | 8 | 6.18 to 6.41 V | 3.69 to 3.76 V |
+| 1950 us | fourth | 4 | 4 | 6.17 to 6.27 V | 3.69 to 3.79 V |
 
 Every gap gave all or nothing, so there was no single gap where the
 same sequence went both ways. Across gaps, the peaks overlap: trials
@@ -10935,7 +10928,7 @@ Next, at the user's request: the scope's waveform recording, to catch
 many consecutive trials in one go, so that drift no longer separates
 the trials being compared.
 
-## 2026-11-30 23:23 — 283. Waveform recording: first test, five frames
+## 283. Waveform recording: first test, five frames
 
 *Run with: new [tools/rec_trials.py](tools/rec_trials.py). Firmware: edgetest, mode 10. No capacitor, 9 V on.*
 
@@ -10946,7 +10939,7 @@ on, number of frames, start, then each frame made current
 checks, reading the screen's points (:WAV:MODE NORM) and stopping at
 the first error. Six coils, gap 2000 us, five frames.
 
-2026-11-30 23:28 — Results of the recording tests.
+Results of the recording tests.
 
 Recording works: with three channels at 200 ns/div the scope offered
 up to 30 frames; 30 frames were recorded in about 1.6 s, and reading
@@ -10963,8 +10956,8 @@ waveforms with no error from the scope. Two oddities:
   stamps are on the wrong scale, and the frames are consecutive
   trials.
 
-Recordings, six coils (7E), mode 10, 30 frames each, between 23:23
-and 23:27 (results in captures/rec*.json):
+Recordings, six coils (7E), mode 10, 30 frames each, four minutes
+in all (results in captures/rec*.json):
 
 | gap | trials that reset | their peak | trials that did not | their peak |
 |---|---|---|---|---|
@@ -11006,8 +10999,8 @@ Reading:
   happens depends on something else, which carries over between
   trials and drifts with use (entry 186).
 
-2026-12-01 11:54 — Correction, prompted by the user asking which frequency is
-which. In the entries of 2026-11-30 on the swing without the
+Correction, prompted by the user asking which frequency is
+which. In entries 278 to 282 on the swing without the
 capacitor I wrote "a half-cycle of about 24 ns" for the time from the
 6.6 V peak (710 ns) to the 3.5 V dip (722 ns). Peak to dip is half a
 cycle and it is 12 ns, so the cycle is about 24 ns, about 42 MHz;
@@ -11019,9 +11012,9 @@ only a cycle or two, too short for a clean frequency: roughly 30 to
 50 MHz. The pickup, by contrast, rings for ten cycles or more at a
 steady 22 MHz (with coil current) or 28 MHz (from rest).
 
-2026-12-01 12:00 — The user pointed out the many small events in the wide view of
+The user pointed out the many small events in the wide view of
 the supply across U3 ([journal/real-swing-wide.png](journal/real-swing-wide.png)).
-Counted, above 80 mV, in the 1.6 ms captures of 2026-11-30:
+Counted, above 80 mV, in the 1.6 ms captures of entries 278 to 283:
 
 | capture | events | spacing | largest besides the switch-on |
 |---|---|---|---|
@@ -11043,7 +11036,7 @@ to the bus pins, and could pick up the bus lines' 5 V edges there, so
 whether they are across the chip or in that stretch of wire is not
 settled. Either way they are a twentieth of the switch-on swing.
 
-## 2026-12-01 13:27 — 284. Solenoid wires doubled in length
+## 284. Solenoid wires doubled in length
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py) (channel 3's scale and offset now settable). Firmware: edgetest, automatic loop in mode 9, seven coils. Bench board, capacitor off U3 (as last left), 9 V on (8.997 V, 0.097 A).*
 
@@ -11055,14 +11048,14 @@ pickup's frequency fall (wires as the resonant part), and does the
 real swing across U3 change? Plan: captures at 200 ns/div on both D12
 edges (falling: the resetting switch-on with coil current; rising:
 the switch-on from rest), channel 3 at 2 V/div centred on 0, then
-compare with the captures of 2026-11-30 (nocap-fall, nocap-rise;
-22 and 28 MHz pickup).
+compare with the captures of entries 278 and 274 (nocap-fall,
+nocap-rise; 22 and 28 MHz pickup).
 
-2026-12-01 13:30 — Results. Captures 13:28, two on each edge
+Results. Two captures on each edge
 (captures/longw-fall1, -fall2, -rise1, -rise2). Measured 600 to
 1000 ns after D12's edge; frequency from the spectrum of channel 3
 from 650 to 1600 ns. The earlier frequency reference is the
-ungrounded probe of 2026-11-30 (dho814-ch1-nogroundref-*), which was
+ungrounded probe of entry 274 (dho814-ch1-nogroundref-*), which was
 on the board, not on the machine's body; the bed sweep's captures
 were deleted, so no same-place reference exists.
 
@@ -11070,10 +11063,10 @@ were deleted, so no same-place reference exists.
 |---|---|---|
 | doubled wires, coil current | 3.91 to 6.56 V; 3.96 to 6.66 V | 7.0 V spread, 28.9 MHz |
 | doubled wires, from rest | 4.60 to 5.18 V; 4.64 to 5.20 V | 6.2 V spread, 29.5 to 29.7 MHz |
-| before (11-30), coil current | 3.51 to 6.58 V; 3.79 to 6.73 V | (on the board) 21.7 MHz, second peak 28 MHz |
-| before (11-30), from rest | 4.53 to 5.16 V; 4.50 to 5.18 V | (on the board) 28.0 MHz |
+| before (entry 278), coil current | 3.51 to 6.58 V; 3.79 to 6.73 V | (on the board) 21.7 MHz, second peak 28 MHz |
+| before (entry 278), from rest | 4.53 to 5.16 V; 4.50 to 5.18 V | (on the board) 28.0 MHz |
 
-Resets: the automatic loop's own count, read over serial at 13:29,
+Resets: the automatic loop's own count, read over serial,
 100 of 100, twice.
 
 ![Supply across U3 and channel 3, wires doubled, against before](journal/longw-vs-before.png)
@@ -11097,26 +11090,26 @@ Resets: the automatic loop's own count, read over serial at 13:29,
   to the body would give a negative step of this kind, held by the
   probe's 10 Mohm. That is my reading, not tested.
 
-## 2026-12-01 13:31 — 285. Doubled wires, channel 3 on controller ground
+## 285. Doubled wires, channel 3 on controller ground
 
 Started before any result. The user moved channel 3's tip to the
 controller's ground, no ground lead of its own, as for the reference
-captures of 2026-11-30 (dho814-ch1-nogroundref-*), to compare the
-pickup frequency in the same place. Same settings as 13:27, one
+captures of entry 274 (dho814-ch1-nogroundref-*), to compare the
+pickup frequency in the same place. Same settings as entry 284, one
 capture on each edge.
 
-2026-12-01 13:33 — Results. Captures 13:32 (captures/longw-gnd-fall,
--rise). Supply across U3 on the resetting switch-on 3.75 to 6.77 V,
-from rest 4.47 to 5.16 V, as at 13:28. Channel 3 against the
+Results. Captures longw-gnd-fall and -rise.
+Supply across U3 on the resetting switch-on 3.75 to 6.77 V,
+from rest 4.47 to 5.16 V, as in entry 284. Channel 3 against the
 reference, spread 600 to 1000 ns and the three largest spectral
 peaks, 650 to 1600 ns:
 
 | | spread | spectral peaks |
 |---|---|---|
 | doubled wires, coil current | 4.71 V | 28.8, 31.8, 48.4 MHz |
-| before (11-30), coil current | 4.35 V | 21.7, 28.3, 38.1 MHz |
+| before (entry 274), coil current | 4.35 V | 21.7, 28.3, 38.1 MHz |
 | doubled wires, from rest | 4.00 V | 28.3, 31.3, 38.9 MHz |
-| before (11-30), from rest | 4.71 V | 28.0, 22.2, 38.1 MHz |
+| before (entry 274), from rest | 4.71 V | 28.0, 22.2, 38.1 MHz |
 
 ![Ungrounded probe on controller ground, doubled wires against before](journal/longw-gnd-vs-before.png)
 
@@ -11131,55 +11124,49 @@ peaks, 650 to 1600 ns:
   cannot say where it went.
 - Amplitude much the same (4 to 4.7 V both times).
 
-(Correction made at 13:33: the times of the 13:30 and 13:31 entries,
-and the serial reading's time in the first, had been written as
-13:40, 13:45 and 13:38 without reading the clock; they are now the
-actual times.)
 
-## 2026-12-01 13:36 — 286. After the user rearranged the bench
+## 286. After the user rearranged the bench
 
 Started before any result. The user moved things around on the bench
-(not specified). Probes as at 13:31. Same two captures, compared with
+(not specified). Probes as in entry 285. Same two captures, compared with
 longw-gnd-fall and -rise.
 
-2026-12-01 13:38 — Results. Captures 13:36:54 and 13:37:05
-(captures/moved-fall, -rise).
+Results. Captures moved-fall and -rise.
 
 | | supply across U3 | channel 3 spread | channel 3 spectral peaks |
 |---|---|---|---|
-| 13:32, coil current | 3.75 to 6.77 V | 4.71 V | 28.8, 31.8, 48.4 MHz |
+| entry 285, coil current | 3.75 to 6.77 V | 4.71 V | 28.8, 31.8, 48.4 MHz |
 | after the move, coil current | 3.89 to 5.73 V | 2.22 V | 29.7, 26.7, 32.7 MHz |
-| 13:32, from rest | 4.47 to 5.12 V | 4.00 V | 28.3, 31.3, 38.9 MHz |
+| entry 285, from rest | 4.47 to 5.12 V | 4.00 V | 28.3, 31.3, 38.9 MHz |
 | after the move, from rest | 4.69 to 5.11 V | 1.18 V | 30.5, 27.4, 33.5 MHz |
 
-![After the bench was rearranged, against 13:32](journal/moved-vs-before.png)
+![After the bench was rearranged, against entry 285](journal/moved-vs-before.png)
 
 Also changed:
 - The controller's serial port is now /dev/cu.usbserial-10 (was
   -110): it was unplugged and plugged back in.
-- Resets, the loop's own count over serial at 13:37:53: 0 of 100,
-  twice. Until 13:29 it was 100 of 100.
-- The bench supply, through the Pi, three readings 13:37:31 and one
-  at 13:37:53: output on, set 9.000 V, limit 1.2 A, measured
-  4.949 to 4.951 V at 0.020 to 0.029 A. At 13:27 it measured
+- Resets, the loop's own count over serial: 0 of 100,
+  twice. In entry 284 it was 100 of 100.
+- The bench supply, through the Pi, four readings: output on, set 9.000 V, limit 1.2 A, measured
+  4.949 to 4.951 V at 0.020 to 0.029 A. In entry 284 it measured
   8.997 V at 0.097 A.
 
 The coils' supply is reading about 5 V instead of 9 V. That alone
-would lower the swing and the pickup (the bed sweep of 2026-11-30
+would lower the swing and the pickup (the bed sweep of entry 275
 gave about half the pickup at 5 V as at 9 V), and three-coil and
 small-current tests have shown the resets need enough coil
 current. So the move's effect cannot be judged until the 9 V is
 back. Why the supply reads 5 V with 9 V set and well under its
 limit is not known; asked the user.
 
-## 2026-12-01 13:38 — 287. Rearranged bench, 9 V back
+## 287. Rearranged bench, 9 V back
 
 Started before any result. The user: 9 V is back on. Supply read
 before the captures: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.112 A | input 20.04 V. Same two
 captures and the reset count over serial.
 
-2026-12-01 13:41 — Results. Captures 13:38:41 (falling edge), 13:38:51,
-13:39:29 and 13:39:39 (rising). The 13:38:51 capture (moved9-rise)
+Results. Captures: one on the falling edge, three on the rising.
+The first rising one (moved9-rise)
 triggered on a bounce of D12's falling edge, 0.7 us after it (D12
 edges at -0.7 and 0 us, the switch-off at -71 us): it shows the
 quiet stretch after a falling-edge event, not a switch-on from rest,
@@ -11187,35 +11174,35 @@ so it is set aside; the two after it are the retakes.
 
 | | supply across U3 | channel 3 spread | channel 3 spectral peaks |
 |---|---|---|---|
-| 13:32, coil current | 3.75 to 6.77 V | 4.71 V | 28.8, 31.8, 48.4 MHz |
+| entry 285, coil current | 3.75 to 6.77 V | 4.71 V | 28.8, 31.8, 48.4 MHz |
 | rearranged, 9 V, coil current | 3.70 to 6.68 V | 3.72 V | 30.1, 27.1, 33.1 MHz |
-| 13:32, from rest | 4.47 to 5.12 V | 4.00 V | 28.3, 31.3, 38.9 MHz |
+| entry 285, from rest | 4.47 to 5.12 V | 4.00 V | 28.3, 31.3, 38.9 MHz |
 | rearranged, 9 V, from rest | 4.45 to 5.16 V; 4.44 to 5.13 V | 2.78 V; 2.76 V | 30.1 MHz both |
 
-Resets at 13:39:13: 100 of 100, twice. Supply after: 9.001 V,
-0.142 A. (Its input reads 20 V now; it read 12 V at 13:27 and while
+Resets: 100 of 100, twice. Supply after: 9.001 V,
+0.142 A. (Its input reads 20 V now; it read 12 V in entry 284 and while
 the output was at 5 V.)
 
 ![Rearranged bench with 9 V back, against before](journal/moved9-vs-before.png)
 
 - With 9 V back, the swing across U3 and the resets are as before
-  the move. The 5 V readings at 13:37 were the supply, not the
+  the move. The 5 V readings of entry 286 were the supply, not the
   rearrangement.
-- The pickup on controller ground is 20 to 30 % smaller than at
-  13:32 and slightly higher in frequency (30 MHz against 28 to 29),
+- The pickup on controller ground is 20 to 30 % smaller than in
+  entry 285 and slightly higher in frequency (30 MHz against 28 to 29),
   so the rearrangement changed what radiates, or how the probe sees
   it, a little.
 
-## 2026-12-01 13:42 — 288. Controller on a mains USB adapter instead of the Mac
+## 288. Controller on a mains USB adapter instead of the Mac
 
 Started before any result. The user: the controller is now powered
 from a mains USB adapter, not the Mac's USB, so the reset count
 cannot be read over serial. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.002 V, 0.090 A | input 20.02 V.
-Same captures as 13:38, one on the falling edge and two on the
+Same captures as entry 287, one on the falling edge and two on the
 rising.
 
-2026-12-01 13:44 — Results. Captures 13:42:29 (falling), 13:42:41 and
-13:42:51 (rising); compared with 13:38 to 13:39 (controller on the
+Results. Captures: one falling, two rising; compared with
+entry 287 (controller on the
 Mac's USB, same bench arrangement).
 
 | | rest | supply across U3 | channel 3 spread | channel 3 spectral peaks |
@@ -11238,18 +11225,18 @@ Mac's USB, same bench arrangement).
   through it the controller's ground was tied to the Mac, and
   removing that tie changed the pickup's size, not its frequency.
 
-2026-12-01 13:44 — The user: D6 is lit, so U3 still resets with the controller on
+The user: D6 is lit, so U3 still resets with the controller on
 the mains USB adapter.
 
-## 2026-12-01 13:48 — 289. 9 V supply wires coiled
+## 289. 9 V supply wires coiled
 
 Started before any result. The user has coiled the wires from the
 bench supply to the board. Controller still on the mains USB
 adapter; probes as before. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.001 V, 0.091 A | input 20.03 V.
-Same three captures, compared with 13:42.
+Same three captures, compared with entry 288.
 
-2026-12-01 13:50 — Results. Captures 13:48:13 (falling), 13:48:23 and
-13:48:33 (rising), against 13:42 (supply wires straight).
+Results. Captures: one falling, two rising, against entry 288
+(supply wires straight).
 
 | | supply across U3 | channel 3 spread | channel 3 spectral peaks |
 |---|---|---|---|
@@ -11264,31 +11251,31 @@ Same three captures, compared with 13:42.
   size within the spread between repeats. The supply leads do not
   set it either.
 - Across U3 the deepest dip is 0.15 to 0.27 V shallower; repeats of
-  the same set-up today have differed by 0.05 to 0.2 V, so this is
+  the same set-up in this session have differed by 0.05 to 0.2 V, so this is
   at most a small effect. Resets: asked the user for the lights.
-- None of the bench wiring tried today (solenoid wires, arrangement,
+- None of the bench wiring tried in entries 284 to 289 (solenoid wires, arrangement,
   USB lead, supply leads) moves the 30 MHz, so it is set on the
   board, or by the coils themselves.
 
-2026-12-01 13:50 — The user: D6 still lit with the supply wires coiled, so U3 still
+The user: D6 still lit with the supply wires coiled, so U3 still
 resets. The user also reports that nothing they can touch, move or
 coil on the bench changes channel 3's burst much (watched live).
 
-## 2026-12-01 14:01 — 290. Direct wire from C6's 5 V pad to U3 pin 16
+## 290. Direct wire from C6's 5 V pad to U3 pin 16
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop in mode 9, seven coils. Bench board, capacitor off U3, solenoid wires doubled, supply wires coiled.*
 
 Started before any result. The user has soldered a wire from C6's
 5 V pad (C6-2) to U3 pin 16, about 16 mm, the 76 mm track left in
 place ([journal/direct-wire.png](journal/direct-wire.png)); the plan
-of 2026-11-28 22:28. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.091 A | input 19.99 V.
-Baseline just before: resetting every time (D6 lit, 13:50). Same three
-captures as 13:48; resets from the lights or serial.
+of entry 247. Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.091 A | input 19.99 V.
+Baseline just before: resetting every time (D6 lit). Same three
+captures as entry 289; resets from the lights or serial.
 
-2026-12-01 14:03 — Results. Captures 14:01:38 (falling), 14:01:48 and
-14:01:58 (rising), against 13:48 (no wire). The controller was back on
+Results. Captures: one falling, two rising, against entry 289
+(no wire). The controller was back on
 the Mac's USB (port /dev/cu.usbserial-10 present), which made no
-difference to the swing across U3 at 13:42.
+difference to the swing across U3 in entry 288.
 
 | | supply across U3 (600 to 1000 ns) | peak to peak | channel 3 spread |
 |---|---|---|---|
@@ -11297,17 +11284,17 @@ difference to the swing across U3 at 13:42.
 | no wire, from rest | 4.64 to 5.18 V | 0.54 V | 4.38 V |
 | wire, from rest | 4.71 to 4.98 V; 4.65 to 4.97 V | 0.28; 0.32 V | 3.17; 3.14 V |
 
-Resets, the loop's count over serial at 14:02:29: 0 of 100, three
+Resets, the loop's count over serial: 0 of 100, three
 times. Supply 8.998 V, 0.166 A.
 
 ![Supply across U3 and channel 3, with the direct wire against before](journal/wire-vs-before.png)
 
 - The wire stops the resets: from 100 of 100 to 0 of 100, with only
-  this change since 13:50.
+  this change since the baseline.
 - The swing at the resetting switch-on falls from 2.6 V to 0.47 V
   peak to peak, a factor of five; the 6.6 V peak is gone (5.09 V).
   From rest it halves. This is the factor of two to five reasoned
-  on 2026-11-28, larger than the simulation's third.
+  in entry 247, larger than the simulation's third.
 - So the 76 mm 5 V route from C6 to U3 is what lets the switch-on
   shake U3's supply; with 16 mm, U3 has a shorter supply path than
   U2 (39 mm), and no longer resets.
@@ -11319,24 +11306,23 @@ times. Supply 8.998 V, 0.166 A.
 - Not yet tried: whether the wire holds on the edge cases (six
   coils, the mode-10 gap) and over a longer run.
 
-## 2026-12-01 14:03 — 291. Direct wire: six coils, and the mode-10 gap
+## 291. Direct wire: six coils, and the mode-10 gap
 
-*Run with: [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Same board state as 14:01.*
+*Run with: [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Same board state as entry 290.*
 
 Started before any result. The user asked for the six-coil pattern
 and the mode-10 gap with the wire on. Plan: gap_sweep with 7E (six
-coils) at 100, 1000, 1600 and 2000 us, where 2026-11-30's sweep
+coils) at 100, 1000, 1600 and 2000 us, where entry 281's sweep
 (captures/gapsweep7E.json) gave 300 of 300 resets each, then 7F at
 100 and 1000 us; then reset_loop with 7E (mode 1, the two-byte write)
 for half a minute. Each gap: 300 trials, one capture.
 
-2026-12-01 14:07 — Results (sweeps 14:03 to 14:05, loop 14:05:30 to
-14:06:01).
+Results (sweeps two minutes, loop half a minute).
 
 Mode 10, 300 trials per gap, one capture each (swing from 600 to
 1000 ns):
 
-| pattern | gap | resets | supply across U3 | no wire, 2026-11-30 |
+| pattern | gap | resets | supply across U3 | no wire, entry 281 |
 |---|---|---|---|---|
 | 7E | 100 us | 0 of 300 | 4.62 to 5.21 V (0.58) | 300 of 300, 3.68 to 6.81 V |
 | 7E | 1000 us | 0 of 300 | 4.47 to 5.44 V (0.97) | 300 of 300, 3.65 to 6.56 V |
@@ -11360,7 +11346,7 @@ reported 0 of 100.
   at 1600 to 2000 us), where without the wire it shrank. One capture
   per gap; not followed up.
 
-## 2026-12-01 14:08 — 292. Suggested layout edit: 100 nF at U3 pin 16
+## 292. Suggested layout edit: 100 nF at U3 pin 16
 
 *Drawn with: [tools/pcb_decoupling_edit.py](tools/pcb_decoupling_edit.py) (nets from [tools/pcb_nets.py](tools/pcb_nets.py)) on the revision G layout (ayab-hardware, interface-910-fix). Not applied to the layout.*
 
@@ -11403,9 +11389,9 @@ off, a 100 nF from U3 pin 16 to U5 pin 9 (the pads are about 7 mm
 apart). Not yet done. Checking clearances against the layout's
 design rules is left for when the edit is made in pcb.
 
-## 2026-12-01 14:08 — 293. Direct wire: long run of the automatic loop
+## 293. Direct wire: long run of the automatic loop
 
-*Run with: [tools/auto_log.py](tools/auto_log.py) (new). Same board state as 14:01.*
+*Run with: [tools/auto_log.py](tools/auto_log.py) (new). Same board state as entry 290.*
 
 Started before any result. The user asked for the long test. Plan:
 30 minutes of the automatic loop (mode 9, seven coils, about 26
@@ -11413,12 +11399,12 @@ trials a second, some 47,000 trials), each batch's reset count logged
 with the time to captures/wire-long.txt; the supply read at the end.
 Started output ON | set 9.000 V, limit 1.200 A | measured 9.002 V, 0.101 A | input 20.03 V.
 
-2026-12-01 14:39 — Results of the long run (14:08:35 to 14:38:31,
+Results of the long run (30 minutes,
 captures/wire-long.txt): 0 resets in 471 batches of 100, 47,100
 trials. Supply at the end 8.998 V, 0.118 A. The wire holds over half
 an hour of the hardest pattern.
 
-## 2026-12-01 15:11 — 294. Layout proposal: C6 moved to U3 pin 16
+## 294. Layout proposal: C6 moved to U3 pin 16
 
 *Run with: [tools/pcb_c6_move.py](tools/pcb_c6_move.py); gEDA pcb 4.2.2 in the ayab-geda Docker image (built from ayab-hardware interface-910-fix, scripts/geda). Change: [layout/c6-move.diff](layout/c6-move.diff), against interface-910-fix's ayab-interface/layout/ayab_rs.pcb.*
 
@@ -11436,7 +11422,7 @@ now ends at RN3's branch).
 
 | supply loop | 5 V side | ground side to pin 8 |
 |---|---|---|
-| today | 76 mm | 10 mm |
+| rev G as built | 76 mm | 10 mm |
 | C6 moved | 1.8 mm | 26.6 mm (2.2 + pin 8's existing 24.4 mm to the via) |
 | bench wire (tested) | 16 mm | 10 mm |
 
@@ -11455,7 +11441,7 @@ silkscreen overlap, the pick-and-place file (would need regenerating).
   C6 lifted and soldered at the new place with two short wires is
   close to it.
 
-2026-12-01 15:27 — Corrections to the C6 proposal, from the user's review in pcb:
+Corrections to the C6 proposal, from the user's review in pcb:
 - C6's new 5 V pad sat on the existing 15 mil track from the via at
   (4420, 615) down to RN4, so C6 was fed twice from that via (down
   the track, and round through pin 16 and the new link). That track
@@ -11476,7 +11462,7 @@ silkscreen overlap, the pick-and-place file (would need regenerating).
 
 ![C6 moved, corrected](journal/c6-move.png)
 
-2026-12-01 15:29 — At the user's request: C6 moved 30 mil south (centre 4460,
+At the user's request: C6 moved 30 mil south (centre 4460,
 800 mil), and pin 16 now leaves straight south from the end of its
 pad (to y 750) before a 45° run into C6's 5 V pad; the ground link
 keeps its form (straight up from C6's ground pad, then 45° to the
@@ -11485,20 +11471,20 @@ two standing warnings; all 72 nets identical to the board as it is.
 
 ![C6 moved south, pin 16 exiting south](journal/c6-move.png)
 
-2026-12-01 15:35 — At the user's request, RN3's 5 V feed cleaned up: the 25 mil
+At the user's request, RN3's 5 V feed cleaned up: the 25 mil
 vertical from the via at (3770, 75) now ends at the branch's level
 (y 405) instead of 10 mil below it, the branch runs straight into
 it, and the 45° jog between them is gone. DRC: only the two standing
 warnings; all 72 nets identical to the board as it is.
 
-2026-12-01 15:45 — At the user's choice (option B of two rendered with pcb), RN3's
+At the user's choice (option B of two rendered with pcb), RN3's
 5 V feed is now one 10 mil track: down from the via at (3770, 75) to
 y 395, a 45° corner, then the branch along y 405 to RN3. It carries
 only RN3's pull-up current now that C6 is gone from its end. DRC:
 only the two standing warnings; all 72 nets identical to the board
 as it is.
 
-2026-12-01 16:00 — At the user's request, C6's label moved below the part: name
+At the user's request, C6's label moved below the part: name
 offset (-45, 62) mil from C6's mark (was -196.61, -65.11, which put
 it over U3's pins 14 and 15). Rendered with pcb's PNG export; DRC
 only the two standing warnings; nets unchanged. (Element names in
@@ -11507,7 +11493,7 @@ default translations; the left button only selects them.)
 
 ![C6 label below the part, as pcb renders it](journal/c6-label.png)
 
-## 2026-12-01 16:25 — 295. Repair for existing boards: 10 µF 0805 from U3 pin 16 to the ground via
+## 295. Repair for existing boards: 10 µF 0805 from U3 pin 16 to the ground via
 
 *Run with: [tools/auto_log.py](tools/auto_log.py), [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest. A different interface board from the bench board (no direct wire, no probe stubs; C6 1 µF in its original place).*
 
@@ -11527,14 +11513,14 @@ sweep with 7E (100, 1000, 1600, 2000 us) and 7F (100, 1000 us), the
 six-coil two-byte loop for half a minute, then 30 minutes of the
 automatic loop in the background. No probes on this board.
 
-2026-12-01 16:29 — Results so far, reset counts only (the sweep's capture failed
+Results so far, reset counts only (the sweep's capture failed
 for lack of probes on this board; gap_sweep.py now takes NOSCOPE=1
 for counts only):
 
 | test | resets |
 |---|---|
-| automatic loop (7F, mode 9), 16:25:42 | 0 of 100, three times |
-| reset_loop.py 7E (mode 1), half a minute, 16:26:20 to 16:26:50 | 0 in 8 batches of 100 |
+| automatic loop (7F, mode 9) | 0 of 100, three times |
+| reset_loop.py 7E (mode 1), half a minute | 0 in 8 batches of 100 |
 | mode 10, 7E, gaps 100 / 1000 / 1600 / 2000 us | 0 of 300 each |
 | mode 10, 7F, gaps 100 / 1000 us | 0 of 300 each |
 
@@ -11543,24 +11529,24 @@ not been tested on the bench before (the earlier boards reset every
 time in these tests, the machine's board likewise). Starting the
 30-minute run now (captures/rework-long.txt).
 
-2026-12-01 16:31 — Correction to the 16:25 entry and its results: this is the same
+Correction to this entry and its results: this is the same
 bench board as all day, not a different one. I took it for another
 because the user's photo shows no direct wire and no probe stubs;
 the user had removed the wire and the stubs before fitting the
 capacitor (C6 still 1 µF in its original place, no capacitor across
 U3's pins). So the baseline is this board's own: 100 of 100 resets
-in the automatic loop with neither fix (last at 13:50 today), and
-300 of 300 at every gap of the mode-10 sweep with 7E (2026-11-30).
+in the automatic loop with neither fix (last in entry 290's baseline), and
+300 of 300 at every gap of the mode-10 sweep with 7E (entry 281).
 With the 10 µF from pin 16 to the via, 0 in every test so far: the
 rework stops the resets on this board.
 
-2026-12-01 16:32 — The 30-minute run stopped early: the controller's USB serial
-port vanished at about 16:31:40 (read failed, "Device not
-configured"; no /dev/cu.usbserial* afterwards). Up to then, 16:29:10
-to 16:31:38: 40 batches of 100, 0 resets (captures/rework-long.txt).
+The 30-minute run stopped early: the controller's USB serial
+port vanished (read failed, "Device not
+configured"; no /dev/cu.usbserial* afterwards). Up to then, two and a half
+minutes: 40 batches of 100, 0 resets (captures/rework-long.txt).
 Cause of the disconnect not known; asked the user.
 
-## 2026-12-02 11:03 — 296. Layout: both expander blocks routed to U2's pattern (proposal, uncommitted in ayab-hardware)
+## 296. Layout: both expander blocks routed to U2's pattern (proposal, uncommitted in ayab-hardware)
 
 *Run with: scripted edits of ayab-interface/layout/ayab_rs.pcb (interface-910-fix, after commit 8d0aecf, the C6 move); gEDA pcb 4.2.2 DRC in the ayab-geda image; own connectivity and dangling-end checks.*
 
@@ -11600,12 +11586,12 @@ Gerbers, pick-and-place, silkscreen review.
 
 ![Both blocks before and after](journal/blocks-matched.png)
 
-2026-12-02 11:07 — The user aborted the re-route of both blocks. The ayab-hardware
+The user aborted the re-route of both blocks. The ayab-hardware
 working copy is back to commit 8d0aecf (C6 moved to U3 pin 16, label
 below it); nothing of the re-route was committed there. The scripts
 and the trial file stay in the session's scratch directory only.
 
-2026-12-02 11:12 — At the user's suggestion, U2's 5 V via moved from top-left of
+At the user's suggestion, U2's 5 V via moved from top-left of
 C5 (7785, 415 mil) to just below C5 (8050, 685), where C5's 5 V
 vertical meets the bottom-layer 5 V track to pin 16; the top link
 from the old via to C5 removed (the bus's bottom track already runs
@@ -11616,13 +11602,13 @@ Three-line change, in the ayab-hardware working copy, uncommitted.
 
 ![U2's 5 V via moved below C5](journal/c5-via-move.png)
 
-2026-12-02 11:27 — At the user's request, the stretch from the moved via up to
+At the user's request, the stretch from the moved via up to
 C5's 5 V pad widened from 15 to 25 mil (it had been RN2's pull-up
 feed; it now carries U2's supply); below the via, to RN2, it stays
 15 mil. DRC: only the two standing warnings; nets unchanged; no
 dangling ends. Working copy, uncommitted.
 
-2026-12-02 11:38 — At the user's request, the T on U2 pin 8's ground track (pin 8
+At the user's request, the T on U2 pin 8's ground track (pin 8
 straight down past the junction with the via's link, on to C5's
 ground pad) made an L through the via: pin 8 down to (8275, 430),
 across to the via at (8200, 430), then 45° and down into C5's ground
@@ -11632,13 +11618,13 @@ uncommitted (with the via move and the 25 mil link).
 
 ![U2 pin 8's ground through the via to C5](journal/c5-gnd-tfix.png)
 
-2026-12-02 11:41 — At the user's request, the L replaced by a 45° run: via at
+At the user's request, the L replaced by a 45° run: via at
 (8200, 430) straight to (8275, 355), then up into pin 8's pad (116
 mil against 160). DRC: only the two standing warnings; nets
 unchanged; no dangling ends. Working copy, uncommitted; picture
 updated to show the three steps.
 
-2026-12-02 11:44 — Supply loop of each expander (capacitor to pin 16, plus pin 8 to
+Supply loop of each expander (capacitor to pin 16, plus pin 8 to
 the capacitor), measured along the copper by shortest path through
 tracks, vias and pads:
 
@@ -11652,7 +11638,7 @@ For comparison, the bench wire that stopped U3's resets made a loop
 of about 16 + 10 = 26 mm. Rev G's figures agree with those taken by
 hand from the layout earlier (76 + 10 and 39 + 8).
 
-2026-12-02 11:48 — In ayab-hardware (interface-910-fix): Gerbers and pick-and-place
+In ayab-hardware (interface-910-fix): Gerbers and pick-and-place
 regenerated with pcb 4.2.2 in Docker (commit aacd0d2; only C6 moves
 in the XY file; the drill file moves the one via; outline and bottom
 mask differ only in their date line), branch pushed to the user's
@@ -11660,14 +11646,14 @@ fork, and the description of upstream PR #78 updated with the
 decoupling change and a brief rationale (two additions; the rest
 untouched).
 
-2026-12-02 11:54 — PR #78's description gained a "Decoupling change: Gerber diff"
+PR #78's description gained a "Decoupling change: Gerber diff"
 section (images rendered here with gerbv from 3ba4d9e and aacd0d2,
 uploaded by the user): close-ups around U3/C6 and U2/C5 in a table,
 the whole-board layers in a collapsed block; the Verification line
 points to it. CHANGES.md entry committed in ayab-hardware (7ddfc63),
 not pushed.
 
-2026-12-02 12:13 — PR #78's description, at the user's direction: the separate
+PR #78's description, at the user's direction: the separate
 decoupling diff section, the Board before/after section and the
 EOLR_LACE foldable dropped; the "Gerber diff by layer" images
 replaced by Rev F (e16ffd2) -> current Rev G (aacd0d2) diffs in the
@@ -11675,7 +11661,7 @@ original images' style (gerbv, 300 dpi, black, grey 115, pure red and
 green), with a top-paste diff added and captions covering the
 decoupling change.
 
-2026-12-02 12:24 — PR #78's top render redone: tracespace CLI 4.2.8 and
+PR #78's top render redone: tracespace CLI 4.2.8 and
 rsvg-convert, both in Docker (node:20-bookworm-slim), palette fitted
 to the original (fr4 #6e6a60, cu #d6d6d6, cf #c9a24a, mask black at
 0.86, silk white), fabrication drawing left out; rendering 3ba4d9e
@@ -11687,7 +11673,7 @@ description: the 17 mil minimum clearance still holds (decoupling
 copper's closest approach 20.4 mil; a full-board DRC at 16.9 mil finds
 no new spots, one fewer than before).
 
-2026-12-02 12:33 — Top render also made with gerbv alone (ayab-geda image), from a
+Top render also made with gerbv alone (ayab-geda image), from a
 gerbv project: drills and silk white, the top mask inverted as black
 at 0.86, the mask openings gold under it, top copper #d6d6d6, board
 #6e6a60 behind (in gerbv, layer 0 is drawn on top). It looks almost
@@ -11696,7 +11682,7 @@ identical to the tracespace render; differences: dark board corners
 smoothing, and gold in any mask opening without copper. Both renders
 kept side by side for the user to choose.
 
-2026-12-02 12:50 — ayab-hardware: the gerbv render setup (scripts/geda/render-top.gvp
+Ayab-hardware: the gerbv render setup (scripts/geda/render-top.gvp
 and a render command in scripts/geda/README.md) folded into the commit
 that adds the Docker tooling (038e6b1 -> b3eaa49); the 22 later commits
 replayed unchanged; interface-910-fix force-pushed with lease

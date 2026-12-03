@@ -1,6 +1,6 @@
 # PCF8574 expander resets: findings and status
 
-Last updated: 2026-12-03. The full record is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
+The full record is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
 
 ## The problem
 
@@ -67,7 +67,7 @@ U3's ground was already a dead-end branch from the via at U5 pin 9 before the ch
 
 ## State of the equipment
 
-- Bench board: 10 µF rework fitted on U3; direct wire, probe stubs and the 100 nF across the pins removed; C6 1 µF in its original place. Its controller runs the edge-test sketch; its USB port was gone at the end of 2026-12-01.
+- Bench board: 10 µF rework fitted on U3; direct wire, probe stubs and the 100 nF across the pins removed; C6 1 µF in its original place. Its controller runs the edge-test sketch; its USB port was gone at the end of entry 295.
 - Machine's controller: AYAB firmware (entry 187).
 - Scope (Rigol DHO814, 100 MHz): on the network over Wi-Fi, driven with `tools/dho.py`.
 
