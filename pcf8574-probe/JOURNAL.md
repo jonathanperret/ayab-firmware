@@ -11513,8 +11513,13 @@ Started before any result. The user soldered a 10 µF 0805 capacitor
 from U3 pin 16 (solder over the foot and its pad) to the 70 mil
 through via just to its right, at (4480, 690) mil, the via joining
 U3's ground to U5 pin 9: the loop of the proposed layout, as a
-rework ([photo by the user, not kept]). Board plugged in, D5 lit
+rework (photos by the user below: laid in place, then soldered). Board plugged in, D5 lit
 (the automatic loop reporting no resets). Supply: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.093 A | input 19.99 V.
+
+![10 µF 0805 laid between U3 pin 16 and the ground via, not yet soldered](journal/rework-placed.jpg)
+
+![The same capacitor soldered: pin 16 at the left end, the via at the right](journal/rework-soldered.jpg)
+
 Plan, as for the wire: the automatic loop's counts, the mode-10 gap
 sweep with 7E (100, 1000, 1600, 2000 us) and 7F (100, 1000 us), the
 six-coil two-byte loop for half a minute, then 30 minutes of the
