@@ -10597,6 +10597,8 @@ when the 9 V is switched off: the impulses are too short to come
 through an audio filter and a waterfall frame. The SDR's raw samples
 (previous entry) are the way to measure them.
 
+![Gqrx at 27 MHz, AM, as the user had it (screenshot by the user)](journal/sdr-gqrx-27mhz.jpg)
+
 ### 2026-11-30 22:44 — The 2.3 MHz swing checked once more, probe on the signal pair with its ground checked
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on.*
