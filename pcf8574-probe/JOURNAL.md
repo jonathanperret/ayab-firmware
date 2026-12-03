@@ -9569,7 +9569,7 @@ memory at 312.5 MSa/s, running in auto):
   arise here.
 - Sample download, first ever try of "wav": scope stopped (:STOP),
   10000 samples of channel 1 read in one request, written to
-  [captures/dho814-wifi-first.csv](captures/dho814-wifi-first.csv).
+  captures/dho814-wifi-first.csv.
   Preamble: 3.2 ns per sample, first sample at -16 us, 6.6667 uV per
   count, reference count 32768. Samples: lowest -1.9 mV, highest
   +0.2 mV, mean -0.8 mV. The scope's own readings: lowest -1.87 mV,
@@ -9633,7 +9633,7 @@ normal sweep. Then one single capture.
 
 ![D12 on channel 2, single capture](journal/dho814-d12-check.png)
 
-Samples: [captures/dho814-d12-check.csv](captures/dho814-d12-check.csv),
+Samples: captures/dho814-d12-check.csv,
 100000 samples, 400 ns apart, from -20 to +20 ms, read in two
 requests of 50000, the whole download in 1.0 s.
 
@@ -9711,7 +9711,7 @@ read back as sent, except 5 ms/div (1.25 MSa/s) and the trigger point
 
 The trigger level reads 2.50 V on the picture this time.
 
-Samples ([captures/dho814-d12-trial.csv](captures/dho814-d12-trial.csv),
+Samples (captures/dho814-d12-trial.csv,
 100000 samples 800 ns apart, from -25 to +55 ms: the memory holds
 more than the 50 ms the screen shows):
 
@@ -9857,7 +9857,7 @@ at 625 MSa/s, trigger on D12 falling at 2.5 V), single capture at
 
 Samples (a million per channel, 1.6 ns apart, -400 to +1200 us; both
 channels downloaded in 7 s; kept as
-[captures/dho814-capF2.npz](captures/dho814-capF2.npz), the 32 MB
+captures/dho814-capF2.npz, the 32 MB
 text file deleted):
 
 ![Capture F from the samples](journal/capF2-samples.png)
@@ -9943,8 +9943,8 @@ Capture at 13:51:46, trigger on D12 rising (switch-on from rest):
 
 ![Switch-on from rest, 1 V/div](journal/dho814-capF4-from-rest.png)
 
-From the samples ([captures/dho814-capF3-1Vdiv.npz](captures/dho814-capF3-1Vdiv.npz),
-[captures/dho814-capF4-from-rest.npz](captures/dho814-capF4-from-rest.npz)):
+From the samples (captures/dho814-capF3-1Vdiv.npz,
+captures/dho814-capF4-from-rest.npz):
 
 ![The two bursts side by side](journal/capF-current-vs-rest.png)
 
@@ -10011,8 +10011,8 @@ captures, falling then rising edge of D12, 1 V/div.
 | switch-on from rest | 0.93 to 8.29 V | 4.38 to 5.56 V |
 | switch-off | 4.54 to 5.66 V | within 0.3 V of rest |
 
-Samples: [captures/dho814-reseat-fall.npz](captures/dho814-reseat-fall.npz),
-[captures/dho814-reseat-rise.npz](captures/dho814-reseat-rise.npz).
+Samples: captures/dho814-reseat-fall.npz,
+captures/dho814-reseat-rise.npz.
 
 - The large readings of the previous entry came from how the probe
   sat, not from the board: reseated, the same events read four to
