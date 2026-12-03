@@ -2,3 +2,7 @@
 __pycache__/
 sim/build/
 sim/live/
+# Kept on disk, not in the repo (size): raw scope samples and the Rigol manuals
+captures/*.npz
+captures/*.csv
+datasheets/rigol-*.pdf

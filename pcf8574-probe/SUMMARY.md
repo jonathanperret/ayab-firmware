@@ -79,7 +79,7 @@ U3's ground was already a dead-end branch from the via at U5 pin 9 before the ch
 | [tools/](tools/) | scripts for the boards, the supply, the scope, the layout pictures and the analysis |
 | [layout/](layout/) | the C6 change as a diff against the rev G layout |
 | [edgetest/](edgetest/) and the other sketch folders | test firmware |
-| [captures/](captures/) | raw scope captures and result tables |
-| [datasheets/](datasheets/) | expander, driver, INA180 and scope documentation |
+| [captures/](captures/) | result tables and capture summaries; the raw samples (.npz, .csv) stay on the bench Mac, outside git |
+| [datasheets/](datasheets/) | expander, driver and INA180 datasheets; the Rigol manuals stay on the bench Mac, outside git |
 | [sim/](sim/) | coil and driver models for ngspice and LTspice |
 | `src/ayab/pcfprobe.cpp` in the firmware | the probe that runs from hardware-test mode (version 8) |
