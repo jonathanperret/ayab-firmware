@@ -1,6 +1,6 @@
 # PCF8574 expander resets: findings and status
 
-Last updated: 2026-12-03. The full record is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it, dates to its later, unnumbered entries.
+Last updated: 2026-12-03. The full record is in [JOURNAL.md](JOURNAL.md); entry numbers below refer to it.
 
 ## The problem
 
@@ -8,10 +8,10 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 
 ## Where things stand
 
-- **Cause found:** U3's 5 V reaches it from its capacitor C6 by a 76 mm detour. A short path between C6 and pin 16 stops the resets on the bench board (2026-12-01).
+- **Cause found:** U3's 5 V reaches it from its capacitor C6 by a 76 mm detour. A short path between C6 and pin 16 stops the resets on the bench board (entries 290, 293).
 - **Firmware workaround:** writing single bytes never triggers it.
-- **Repair for existing boards:** a 10 µF 0805 capacitor from U3 pin 16 to the through via just to its right (U3's ground, at U5 pin 9). No resets on the bench board in any test (2026-12-01).
-- **Layout fix (rev G, ayab-hardware branch interface-910-fix, PR #78):** C6 moved to just below U3 pin 16. U2's 5 V via moved beside C5 as well. Gerbers and pick-and-place regenerated (2026-12-02). Not yet built.
+- **Repair for existing boards:** a 10 µF 0805 capacitor from U3 pin 16 to the through via just to its right (U3's ground, at U5 pin 9). No resets on the bench board in any test (entry 295).
+- **Layout fix (rev G, ayab-hardware branch interface-910-fix, PR #78):** C6 moved to just below U3 pin 16. U2's 5 V via moved beside C5 as well. Gerbers and pick-and-place regenerated (entry 296). Not yet built.
 
 ## What is established
 
@@ -35,14 +35,14 @@ On the AYAB interface board (two PCF8574 port expanders at 0x20 and 0x21, each f
 |---|---|---|
 | as built (C6 1 µF, 76 mm away) | 3.5 V to 6.7 V, a cycle or two at 30 to 50 MHz | every time |
 | 100 nF across pins 16 and 8 | about 0.7 V peak to peak | 0 in 9100 (entries 231, 232) |
-| 16 mm wire from C6's 5 V pad to pin 16, nothing else added | 0.47 V peak to peak | 0 in 47,100 over 30 minutes; 0 of 300 at every gap tried (2026-12-01) |
-| 10 µF from pin 16 to the via at U5 pin 9 (the layout fix's loop) | not measured | 0 in every test: automatic loop, six coils, mode-10 gaps (2026-12-01) |
+| 16 mm wire from C6's 5 V pad to pin 16, nothing else added | 0.47 V peak to peak | 0 in 47,100 over 30 minutes; 0 of 300 at every gap tried (entries 290, 291, 293) |
+| 10 µF from pin 16 to the via at U5 pin 9 (the layout fix's loop) | not measured | 0 in every test: automatic loop, six coils, mode-10 gaps (entry 295) |
 
 - The wire adds no capacitor: C6 is unchanged, only its path to pin 16 is shorter. So the capacitor's place matters, not its value.
-- Doubling the solenoid wires, rearranging the bench, coiling the 9 V wires or powering the controller from a mains adapter changed neither the resets nor the swing (2026-12-01).
-- Without a fix, the swing's peaks exceed the 6 V absolute maximum; its dips stay above the 2.4 V power-on reset level. On the edge of resetting, the outcome depends on the trial before, not on the swing's size (2026-11-30).
+- Doubling the solenoid wires, rearranging the bench, coiling the 9 V wires or powering the controller from a mains adapter changed neither the resets nor the swing (entries 284 to 289).
+- Without a fix, the swing's peaks exceed the 6 V absolute maximum; its dips stay above the 2.4 V power-on reset level. On the edge of resetting, the outcome depends on the trial before, not on the swing's size (entry 282).
 
-**The layout.** Supply loop of each expander (capacitor to pin 16, plus pin 8 to the capacitor), along the copper (2026-12-02):
+**The layout.** Supply loop of each expander (capacitor to pin 16, plus pin 8 to the capacitor), along the copper (entry 296):
 
 | | U3 (C6) | U2 (C5) |
 |---|---|---|
@@ -60,7 +60,7 @@ U3's ground was already a dead-end branch from the via at U5 pin 9 before the ch
 
 ## Next steps
 
-1. Finish the 30-minute run on the rework: it stopped after 4,000 trials (0 resets) when the controller's USB port vanished (2026-12-01).
+1. Finish the 30-minute run on the rework: it stopped after 4,000 trials (0 resets) when the controller's USB port vanished (entry 295).
 2. The rework on the machine's board, with the AYAB firmware knitting.
 3. The ground jump between the via at U5 pin 9 and the controller's ground, with the rework on.
 4. Boards built from the new layout: the same tests.

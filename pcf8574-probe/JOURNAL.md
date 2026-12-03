@@ -4673,7 +4673,7 @@ text. No board was connected to the Mac, so this was built only. It must
 be run once on the bench board (no solenoids needed: expect ff 0 and ack
 10 10 10) before anyone at a machine is asked to flash it.
 
-## 164. 2026-11-24 16:35 — Probe version 7, first run: bench board, 7 solenoids, 9 V
+## 2026-11-24 16:35 — 164. Probe version 7, first run: bench board, 7 solenoids, 9 V
 
 Run by the user, reported in chat. Set-up as they described it: bench
 board, seven equivalent solenoids on S-3 (solenoids 8-15; one pin of the
@@ -4773,7 +4773,7 @@ Interpretation (mine, pending that control):
    the second lobe at 1.5-2 ms nor the "one extra switched off" oddity.
    Not tested.
 
-## 165. 2026-11-24 16:50 — Control for entry 164: same board, 9 V off
+## 2026-11-24 16:50 — 165. Control for entry 164: same board, 9 V off
 
 Run by the user, reported in chat: same bench board and firmware, the
 9 V supply off. They also point out that nothing is plugged into the
@@ -4829,7 +4829,7 @@ not checked). 101 bytes of margin left.
 The user has quit the web tool; the bench board's Metro Mini is free
 for me to flash and drive from the Mac.
 
-## 166. 2026-11-24 17:22 — Bench board with the user's 7 solenoids: threshold run from the Mac
+## 2026-11-24 17:22 — 166. Bench board with the user's 7 solenoids: threshold run from the Mac
 
 *Run with: [tools/edge_session.py](tools/edge_session.py). Firmware: edgetest on usbserial (flashed 17:22).*
 
@@ -4856,7 +4856,7 @@ once per cell. It fits where the ones appear ("9 on" native follows the
 verified by a run; if right, it is not a failure of native writes in
 steady use.
 
-## 167. 2026-11-24 17:25 — Bench board, the user's 7 solenoids, 9 V back on: threshold, then window
+## 2026-11-24 17:25 — 167. Bench board, the user's 7 solenoids, 9 V back on: threshold, then window
 
 *Run with: [tools/edge_session.py](tools/edge_session.py), [tools/window_session.py](tools/window_session.py), [tools/combo_session.py](tools/combo_session.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -4928,7 +4928,7 @@ the diodes to be carrying coil current, and there is least of it after
 on-time. I do not have a mechanism that fits both lobes. The scope is
 the next step, not more software runs.
 
-## 168. 2026-11-24 17:34 — Scope moved to the Raspberry Pi; zero levels taken
+## 2026-11-24 17:34 — 168. Scope moved to the Raspberry Pi; zero levels taken
 
 *Run with: [tools/scope_loadfw.py](tools/scope_loadfw.py), [tools/scope.py](tools/scope.py).*
 
@@ -4964,7 +4964,7 @@ Open point before clipping on: whether the Pi shares a ground with the
 board by another path (the bench supply's data cable was on this Pi on
 2026-11-20). If it does, the ground clip must only go on a ground point.
 
-## 169. 2026-11-24 18:01 — First capture of the reset: port pin and expander supply
+## 2026-11-24 18:01 — 169. First capture of the reset: port pin and expander supply
 
 *Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_plot.py](tools/scope_plot.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -5056,7 +5056,7 @@ Interpretation (mine):
   reset), but it lasts through the first lobe of the window (about the
   first 0.3 ms). I do not know what in the driver draws that current.
 
-## 170. 2026-11-24 18:10 — How the probes are attached; capture to see where the yellow tip is
+## 2026-11-24 18:10 — 170. How the probes are attached; capture to see where the yellow tip is
 
 *Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -5081,7 +5081,7 @@ still on pin 5 and the control has not been done. The capture repeats
 entry 169's first one: pin 16 lowest 3.24, highest 6.75 V at the back-on
 edges. Capture in the scratchpad's out/cap2.npy.
 
-## 171. 2026-11-24 18:13 — Pickup control: yellow tip on pin 8 with the ground clip
+## 2026-11-24 18:13 — 171. Pickup control: yellow tip on pin 8 with the ground clip
 
 *Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -5149,7 +5149,7 @@ Next capture planned: ground clip still on U3 pin 8, yellow on U5 pin 9
 (driver ground), blue on U5 pin 17 (output for solenoid 9), blue on the
 500 mV range since the output goes above 9 V.
 
-## 172. 2026-11-24 18:22 — Driver side: U5 ground and the output for solenoid 9
+## 2026-11-24 18:22 — 172. Driver side: U5 ground and the output for solenoid 9
 
 *Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -5231,7 +5231,7 @@ Interpretation, and a retraction:
 Next: trim both probes on a square wave at the ranges in use, then
 repeat the captures of entry 169 and of this entry.
 
-## 173. 2026-11-24 18:29 — Probe compensation check on the scope's calibration output
+## 2026-11-24 18:29 — 173. Probe compensation check on the scope's calibration output
 
 *Run with: [tools/scope_comp.py](tools/scope_comp.py).*
 
@@ -5299,7 +5299,7 @@ inside one metal armature, so some magnetic sharing is plausible
 ("maybe something for later"); and all the coils share a single supply
 wire from the board.
 
-## 174. 2026-11-24 18:32 — Live page for trimming the probes
+## 2026-11-24 18:32 — 174. Live page for trimming the probes
 
 *Run with: [tools/scope_live.py](tools/scope_live.py).*
 
@@ -5313,7 +5313,7 @@ and its excess in percent. Opened on the Mac at
 http://raspberrypi.local:8000/. While it runs it holds the scope, so no
 other capture can be taken.
 
-## 175. 2026-11-24 18:34 — Yellow probe trimmed
+## 2026-11-24 18:34 — 175. Yellow probe trimmed
 
 *Run with: [tools/scope_comp.py](tools/scope_comp.py).*
 
@@ -5338,7 +5338,7 @@ for levels after steps.
 
 scope_trial.py, scope_plot.py and scope_compare.py now use 16 MS/s.
 
-## 176. 2026-11-24 18:35 — Live page for the captures
+## 2026-11-24 18:35 — 176. Live page for the captures
 
 *Run with: [tools/scope_page.py](tools/scope_page.py).*
 
@@ -5353,7 +5353,7 @@ scope pictures of the journal folder. The page shows pictures of
 finished captures, a few seconds after each; it is not a continuous
 trace (the scope is only read during a capture).
 
-## 177. 2026-11-24 18:45 — Driver output with the other probe, and the clamp rail
+## 2026-11-24 18:45 — 177. Driver output with the other probe, and the clamp rail
 
 *Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_compare.py](tools/scope_compare.py), [tools/scope_page.py](tools/scope_page.py), [tools/scope_offonly.py](tools/scope_offonly.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -5377,7 +5377,7 @@ script declared a variable called "top", a name browsers reserve, so
 the script never ran; the server itself was answering, which is all I
 had checked. Renamed, server restarted.
 
-## 178. 2026-11-24 18:50 — Scope server on the Pi: live view and recordings through one program
+## 2026-11-24 18:50 — 178. Scope server on the Pi: live view and recordings through one program
 
 *Run with: [tools/scope_daemon.py](tools/scope_daemon.py), [tools/scope_page.py](tools/scope_page.py), [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_offonly.py](tools/scope_offonly.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 17:22).*
 
@@ -5402,7 +5402,7 @@ long as it does not get in the way of the analyses.
   the server: 7E and 0E, on for 5 ms and for 0.1 ms, switched off and
   left off.
 
-## 179. 2026-11-24 19:20 — Results: driver output and clamp rail (entry 177), and how long the clamp diodes conduct
+## 2026-11-24 19:20 — 179. Results: driver output and clamp rail (entry 177), and how long the clamp diodes conduct
 
 Captures at 16 MS/s through the scope server: out/cap5_7E, cap5_0E,
 cap5_02, cap5_7C (off and back on, gap measured 94 us), and
@@ -5492,7 +5492,7 @@ diodes (Schottky) from each output to the 9 V pad, which take the
 coils' current instead of the driver's own diodes. If the resets stop,
 that is both the proof and the cure.
 
-## 180. 2026-11-24 19:25 — DHO814 check
+## 2026-11-24 19:25 — 180. DHO814 check
 
 The user is considering a Rigol DHO814 and asked whether I could use it
 the same way; I answered from memory, then had the details checked in
@@ -5505,7 +5505,7 @@ two, 5 with three or four); the scope is not earthed through its
 adapter and floats until its ground cable or a USB/HDMI connection
 grounds it. They want this topic continued in a separate conversation.
 
-## 181. 2026-11-24 18:56 — Switching back on in two stages
+## 2026-11-24 18:56 — 181. Switching back on in two stages
 
 *Firmware: edgetest on usbserial (flashed 18:56).*
 
@@ -5584,7 +5584,7 @@ ordering for the next session: Schottky diodes (1N5819 or similar, 16),
 ceramic capacitors 100 nF and 1-10 uF, a ULN2803A from another maker
 (ST) and a TBD62083A, resistors 220-330 ohm.
 
-## 182. 2026-11-24 19:03 — Where the spike current flows on the board (from the layout)
+## 2026-11-24 19:03 — 182. Where the spike current flows on the board (from the layout)
 
 *Run with: [tools/pcb_ground.py](tools/pcb_ground.py).*
 
@@ -5666,7 +5666,7 @@ from U5 pin 10 to the 9V pad. It takes the pulse off the track that
 leads past the controller. If the threshold rises or the resets stop,
 steps 3 and 4 are confirmed.
 
-## 183. 2026-11-24 19:16 — Expander ground against controller ground
+## 2026-11-24 19:16 — 183. Expander ground against controller ground
 
 *Run with: [tools/scope_trial.py](tools/scope_trial.py), [tools/scope_bounce.py](tools/scope_bounce.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 18:56).*
 
@@ -5755,7 +5755,7 @@ the expander (pin 14), the lead from the expander's ground to the
 scope, or the scope's ground no longer being attached at the
 expander. To be separated by removing one thing at a time.
 
-## 184. 2026-11-24 19:21 — Which probe makes "4 then 2" reset: blue removed from the clock line
+## 2026-11-24 19:21 — 184. Which probe makes "4 then 2" reset: blue removed from the clock line
 
 *Run with: [tools/staged_table.py](tools/staged_table.py), [tools/rate.py](tools/rate.py), [tools/drift.py](tools/drift.py). Firmware: edgetest on usbserial (flashed earlier, 11-24 18:56).*
 
@@ -5805,7 +5805,7 @@ high and falls again, it is drift with use, and the marginal cases are
 a thermometer, not a probe detector. Running in the background, probes
 untouched: [tools/drift.py](tools/drift.py).
 
-## 185. 2026-11-24 19:29 — Coil measurements from the user's component tester
+## 2026-11-24 19:29 — 185. Coil measurements from the user's component tester
 
 Reported in chat (measured earlier, on these bench solenoids): 150 ohm;
 about 55 mH with the armature away from the core, 95 mH with the
@@ -5839,7 +5839,7 @@ these numbers.
 The armature's position changes the inductance by 70 %, so it is one
 more thing that could move a marginal case.
 
-## 186. 2026-11-24 19:31 — Drift test result: the marginal case follows use, not the probes
+## 2026-11-24 19:31 — 186. Drift test result: the marginal case follows use, not the probes
 
 Run of [tools/drift.py](tools/drift.py), probes untouched (blue still
 off the clock line), 19:23:13 to 19:29:38. Resets out of 20:
@@ -5883,7 +5883,7 @@ between two set-ups if both are measured the same way, e.g. after a
 prevent the reset" (2026-11-22, entry 181) should be re-measured that
 way before being relied on.
 
-## 187. 2026-11-24 23:12 — End of session: state left
+## 2026-11-24 23:12 — 187. End of session: state left
 
 The user had to leave. State:
 
@@ -5923,7 +5923,7 @@ the Pi is still powered it is still running (it holds the scope, uses
 some processor time, nothing else); stop it with "sudo pkill -f
 scope_daemon" on the Pi, or it ends with the Pi's power.
 
-## 188. 2026-11-24 23:18 — Coil inductance deduced from the captures
+## 2026-11-24 23:18 — 188. Coil inductance deduced from the captures
 
 The user (checking in remotely): with all the captures of the driver
 output, can the inductance not be deduced? They are confident of the
@@ -6032,7 +6032,7 @@ with a large coil current: the transistor must take that current over
 the instant it switches on, so the output cannot fall as fast. Not
 tested.
 
-## 189. 2026-11-24 23:58 — How to measure the coils' inductance without the driver in the way
+## 2026-11-24 23:58 — 189. How to measure the coils' inductance without the driver in the way
 
 The user asked how to measure the inductance (armature open and
 closed) without the driver confounding the reading.
@@ -6072,7 +6072,7 @@ Cross-check without the board at all: coil plus resistor straight on
 the bench supply through any switch, scope across the resistor, same
 fit on the rising part after the contact has settled.
 
-## 190. 2026-11-25 00:02 — Current measurement: INA180 breakout instead of a bare resistor
+## 2026-11-25 00:02 — 190. Current measurement: INA180 breakout instead of a bare resistor
 
 The user has an INA180 breakout they could put on the high side. Better
 than the resistor of entry 189. From memory of the part, not checked
@@ -6117,7 +6117,7 @@ tolerate; and the added wiring changes the board slightly, so rerun
 the threshold table with the breakout in place before comparing with
 earlier results.
 
-## 191. 2026-11-25 00:08 — Were the bursts on the expander's 5 V pin written off as pickup?
+## 2026-11-25 00:08 — 191. Were the bursts on the expander's 5 V pin written off as pickup?
 
 The user's question. Answer given: no, not entirely, and the journal
 should not be read that way. Recap of what exists:
@@ -6145,7 +6145,7 @@ then both real and a candidate cause. Set-up: short leads, blue on
 pin 16, yellow on pin 8 beside the ground clip as a running control,
 16 MS/s, three coils at gaps of 0.2, 0.5, 0.8, 1.2, 1.7, 2.2, 3.2 ms.
 
-## 192. 2026-11-25 00:33 — Did the expander outputs / driver inputs fluctuate at the edges, and is that normal?
+## 2026-11-25 00:33 — 192. Did the expander outputs / driver inputs fluctuate at the edges, and is that normal?
 
 The user's question. Recap given, all from entry 169 (yellow on U3
 pin 5, which is also U5's input 2; yellow was then untrimmed, +22 %,
@@ -6189,7 +6189,7 @@ port pins just before a reset (entry 192), the clamp rail at the
 driver (entry 179). The INA180 current measurement and the three-coil
 gap run do not need it.
 
-## 193. 2026-11-25 10:45 — Theoretical chart: air core against solid iron core; scratchpad purge
+## 2026-11-25 10:45 — 193. Theoretical chart: air core against solid iron core; scratchpad purge
 
 *Run with: [tools/coil_model_chart.py](tools/coil_model_chart.py).*
 
@@ -6236,7 +6236,7 @@ Yesterday's captures were still there. Done:
 
 Tools scope_trial.py and scope_comp.py now write to captures/.
 
-## 194. 2026-11-25 10:58 — The address pins, and how 5 V actually reaches U3
+## 2026-11-25 10:58 — 194. The address pins, and how 5 V actually reaches U3
 
 *Run with: [tools/pcb_ground.py](tools/pcb_ground.py).*
 
@@ -6300,7 +6300,7 @@ pin 2), which makes both expanders answer at 0x20; possible on the
 bench board with the reset detected by coil current instead of
 read-back, but fiddly.
 
-## 195. 2026-11-25 11:21 — Picture of the paths from each expander to its capacitor
+## 2026-11-25 11:21 — 195. Picture of the paths from each expander to its capacitor
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py).*
 
@@ -6331,7 +6331,7 @@ outside it. A third difference between the two expanders, and the one
 that best fits "only 0x21 resets" so far. Still inference: no
 measurement shows the supply at U3's pins collapsing.
 
-## 196. 2026-11-25 11:25 — Where an 0603 capacitor could go on U3 without long wires
+## 2026-11-25 11:25 — 196. Where an 0603 capacitor could go on U3 without long wires
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py).*
 
@@ -6363,7 +6363,7 @@ Advice given: pins 1-2 first because it takes two minutes and no
 wires, but a "no change" there proves little (still 55 mm of loop);
 the wire across the chip is the conclusive version.
 
-## 197. 2026-11-25 11:30 — Vias near U3's pin 16; pictures redrawn
+## 2026-11-25 11:30 — 197. Vias near U3's pin 16; pictures redrawn
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py).*
 
@@ -6426,7 +6426,7 @@ the supply and the scope). Whether the project's sketches are identical
 to the scratchpad copies those scripts last ran with could not be
 checked, the copies being gone.
 
-## 198. 2026-11-25 11:44 — Captures compressed
+## 2026-11-25 11:44 — 198. Captures compressed
 
 *Run with: [tools/scope_offonly.py](tools/scope_offonly.py).*
 
@@ -6440,7 +6440,7 @@ files. The analysis scripts read either form through
 compressed captures gives the same figures as in entry 179. Where
 entries name a capture as "….npy", the file is now "….npz".
 
-## 199. 2026-11-25 12:12 — Scripts and test firmwares made readable
+## 2026-11-25 12:12 — 199. Scripts and test firmwares made readable
 
 The user asked for the test scripts and firmwares to be made
 human-readable. Done in two steps, each checked mechanically, since
@@ -6517,7 +6517,7 @@ would read 2.4 V. So any channel 2 voltage that came through
 analyze.py on the 250 mV range is 25 % too high. Which entries of
 2026-11-20 that touches has not been gone through yet.
 
-## 200. 2026-11-25 12:38 — Past entries now name the scripts and firmware; housekeeping decisions
+## 2026-11-25 12:38 — 200. Past entries now name the scripts and firmware; housekeeping decisions
 
 The user asked whether the journal names the tools and firmwares that
 were run. It did so only in part (six scripts were never named, about
@@ -6586,7 +6586,7 @@ first time, on the branch pcf8574-probe (201 files: journal, pictures,
 tools, sketches, captures). Not pushed. From here on, changes to
 scripts and sketches are tracked.
 
-## 201. 2026-11-25 12:44 — A summary document alongside the journal
+## 2026-11-25 12:44 — 201. A summary document alongside the journal
 
 At the user's request there is now a short document,
 [SUMMARY.md](SUMMARY.md), giving the findings and the current status of
@@ -6595,7 +6595,7 @@ not established, ideas withdrawn, next steps, state of the equipment.
 Unlike this journal it is rewritten as things change, and is to be
 kept up to date whenever a finding, a withdrawal or the plan changes.
 
-## 202. 2026-11-25 12:49 — "Bit-banged" replaces "hand-clocked"; probe version 8; summary given entry numbers
+## 2026-11-25 12:49 — 202. "Bit-banged" replaces "hand-clocked"; probe version 8; summary given entry numbers
 
 The user prefers the standard term "bit-banging" to my "hand-clocked /
 clocking by hand", and asked for it to be changed everywhere.
@@ -6636,7 +6636,7 @@ takes the coil's current at switch-off in place of the driver's own
 clamp diode; three or four coils fitted is enough to see the threshold
 move. [SUMMARY.md](SUMMARY.md) updated.
 
-## 203. 2026-11-25 14:08 — INA180: the output floor checked against the datasheet; my figure was wrong
+## 2026-11-25 14:08 — 203. INA180: the output floor checked against the datasheet; my figure was wrong
 
 The user asked whether the floor I had mentioned for the INA180's
 output (entry 190 and its follow-up: "a few millivolts typically, up to
@@ -6695,7 +6695,7 @@ Also in hand since the last entries, not yet journalled:
   what the current capture should show for each description of the coil
   (journal/coil-current-preview.png).
 
-## 204. 2026-11-25 14:30 — Slow model of a coil and its driver channel: fitted, and written for ngspice and LTspice
+## 2026-11-25 14:30 — 204. Slow model of a coil and its driver channel: fitted, and written for ngspice and LTspice
 
 *Run with: [tools/sim_extract.py](tools/sim_extract.py), [tools/sim_fit.py](tools/sim_fit.py), [tools/sim_spice.py](tools/sim_spice.py), [tools/sim_ltspice.py](tools/sim_ltspice.py), [tools/asc_netlist.py](tools/asc_netlist.py). No board involved: existing captures only.*
 
@@ -6853,7 +6853,7 @@ complete netlist. So a chain "schematic edited by hand in LTspice ->
 netlist -> batch run -> results read back by a script" is feasible
 here. Not built yet. Test files in the session scratchpad only.
 
-## 205. 2026-11-25 18:52 — LTspice automated: schematic to netlist to background run to results
+## 2026-11-25 18:52 — 205. LTspice automated: schematic to netlist to background run to results
 
 *Run with: [tools/ltspice_run.py](tools/ltspice_run.py), [tools/asc_netlist.py](tools/asc_netlist.py). No board involved.*
 
@@ -6905,7 +6905,7 @@ Limits: flat schematics made of LTspice's library symbols; transient
 analyses; the waveform reader handles the binary format LTspice writes
 by default.
 
-## 206. 2026-11-25 19:06 — The test job in CI: two repairs to the test script, one failure left that is not in the code
+## 2026-11-25 19:06 — 206. The test job in CI: two repairs to the test script, one failure left that is not in the code
 
 The user pointed out that tests fail in CI. The "Run Tests" job had
 failed on every push to this branch since the first, on 2026-11-20;
@@ -6934,7 +6934,7 @@ LTspice; they wanted a second simulator's confirmation of the model,
 which entry 205 gives. The converter and runner stay in tools/ but
 will not be developed further.
 
-## 207. 2026-11-25 19:22 — What-if simulation of the fast pulse: the 5 V across the expander hardly moves
+## 2026-11-25 19:22 — 207. What-if simulation of the fast pulse: the 5 V across the expander hardly moves
 
 *Run with: [tools/sim_fast.py](tools/sim_fast.py), [tools/pcb_paths.py](tools/pcb_paths.py). No board involved.*
 
@@ -7030,7 +7030,7 @@ same figures the simulation uses ([sim/fast_whatif.svg](sim/fast_whatif.svg)):
 
 ![Circuit of the fast what-if simulation](journal/sim-fast-whatif-circuit.png)
 
-## 208. 2026-11-25 19:42 — The pulse produced by the circuit itself: the two simulations joined
+## 2026-11-25 19:42 — 208. The pulse produced by the circuit itself: the two simulations joined
 
 *Run with: [tools/sim_pulse.py](tools/sim_pulse.py). No board involved.*
 
@@ -7130,7 +7130,7 @@ coils as a constant current, the clamp diodes, and the driver's switch.
 
 ![Circuit of the joined simulation](journal/sim-pulse-from-driver-circuit.png)
 
-## 209. 2026-11-25 20:19 — The datasheets checked for the simulation's assumed values; datasheets moved into the project
+## 2026-11-25 20:19 — 209. The datasheets checked for the simulation's assumed values; datasheets moved into the project
 
 The user asked whether I had checked the UMW datasheets in case some
 of the values I assumed in the simulations are in them. I had not, for
@@ -7205,7 +7205,7 @@ What this changes:
   for theirs while UMW state nothing. Entry numbers of the earlier
   work on the high-speed mode are in the first days of this journal.
 
-## 210. 2026-11-25 20:25 — High-speed mode and resets: never tried; a test prepared
+## 2026-11-25 20:25 — 210. High-speed mode and resets: never tried; a test prepared
 
 The user asked whether I ever tried to see if enabling fast mode on the
 expander changes how often it resets. No. What was done (entry 4,
@@ -7243,7 +7243,7 @@ to the hardware's but not identical, hence the bit-banged column as
 the proper comparison for the high-speed one; and the other expander
 on the bus enters high-speed mode too, which should not matter.
 
-## 211. 2026-11-25 20:28 — Wording: reverse recovery, not "storage time"; and a bench reminder
+## 2026-11-25 20:28 — 211. Wording: reverse recovery, not "storage time"; and a bench reminder
 
 The user points out that "diode storage time" sounds like something
 that belongs to step-recovery diodes, and asks whether we are not
@@ -7287,7 +7287,7 @@ Reminder recorded for the next bench session, at the user's request:
 run the high-speed mode comparison of entry 210 (flash edgetest, then
 tools/hs_session.py).
 
-## 212. 2026-11-25 20:34 — Characterising the driver's clamp diodes: plan, and where the 9 V track can be cut
+## 2026-11-25 20:34 — 212. Characterising the driver's clamp diodes: plan, and where the 9 V track can be cut
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py). No board involved.*
 
@@ -7337,7 +7337,7 @@ Points for doing it:
 - The fast part (the recovery) needs the new scope and short
   connections.
 
-## 213. 2026-11-26 08:16 — Proposed by the user: several coils on one driver output
+## 2026-11-26 08:16 — 213. Proposed by the user: several coils on one driver output
 
 The user suggests connecting several solenoids to a single driver
 output. That separates two things every test so far has varied
@@ -7371,7 +7371,7 @@ Only wiring changes; the test firmware and scripts stay as they are,
 since a pattern simply selects outputs. To be run after a fixed rest
 (entry 186). Added to the bench list.
 
-## 214. 2026-11-26 10:08 — Proposed by the user: several driver outputs on one coil
+## 2026-11-26 10:08 — 214. Proposed by the user: several driver outputs on one coil
 
 The complement of entry 213: several outputs tied together onto a
 single solenoid. Then several expander pins and driver channels switch
@@ -7411,7 +7411,7 @@ so four channels pull it down harder than one, which makes the edge
 faster. No firmware change: the existing sequences and the staged
 ones (3 then 3, 4 then 2) apply as they are.
 
-## 215. 2026-11-26 10:12 — First capture planned for the new scope
+## 2026-11-26 10:12 — 215. First capture planned for the new scope
 
 The user expects the new scope on Monday 2026-11-30, and proposes to
 probe the expander's ground and 5 V and trigger on the 5 V going below
@@ -7440,7 +7440,7 @@ probe the expander's ground and 5 V and trigger on the 5 V going below
   repeated with the new scope before any reading is believed.
 - Two channels at most, for 625 million samples per second each.
 
-## 216. 2026-11-26 10:18 — Order of work for the next bench session: the capacitor first
+## 2026-11-26 10:18 — 216. Order of work for the next bench session: the capacitor first
 
 The user will have the capacitors before the scope and will try the
 capacitor across the expander's supply pins first. They can solder
@@ -7470,7 +7470,7 @@ diodes' recovery ends abruptly (entries 208, 211). A change only in
 the borderline sequences would need the rested comparison to be
 believed (entry 186).
 
-## 217. 2026-11-26 12:28 — Clarifications on entries 216 and 212; the no-cut reading would be small
+## 2026-11-26 12:28 — 217. Clarifications on entries 216 and 212; the no-cut reading would be small
 
 No run. Three points from discussion with the user.
 
@@ -7509,7 +7509,7 @@ which way it goes, and a null result would mean little. It does not
 replace the resistor, which gives 0.3 V for 300 mA at any speed and
 53 mV for one coil's slow current.
 
-## 218. 2026-11-26 12:40 — What the driver's datasheet schematic leaves out
+## 2026-11-26 12:40 — 218. What the driver's datasheet schematic leaves out
 
 No run. The user asked whether a ULN2803's internals differ much from
 the schematic in the datasheet. From general knowledge of this kind of
@@ -7540,7 +7540,7 @@ measured: coil current (INA180, next step 4) minus clamp-pin current
 (entry 212) is the share going to the substrate. Schottky diodes
 across the coils (next step 3) take the whole structure out of play.
 
-## 219. 2026-11-26 13:30 — Proposed: provoke the reset directly, one way in at a time
+## 2026-11-26 13:30 — 219. Proposed: provoke the reset directly, one way in at a time
 
 No run. The user asked whether the expander's reset can be triggered
 directly. So far every test has used the coils and the driver to make
@@ -7581,7 +7581,7 @@ lift pin 16. The edgetest sketch needs a command that writes 00,
 makes the edge on a spare controller pin and reads back; not written
 yet.
 
-## 220. 2026-11-26 13:34 — Entry 219's supply dip with the controller unplugged instead of a lifted pin
+## 2026-11-26 13:34 — 220. Entry 219's supply dip with the controller unplugged instead of a lifted pin
 
 No run. The user proposed taking the Metro Mini off the bench board,
 which leaves the board's whole 5 V rail unpowered, and feeding that
@@ -7606,7 +7606,7 @@ pull-ups R7/R8; LEDs D5 and D6; R2 (62 Ω); both expanders.
   resistor has to be chosen from the rail's measured current.
 - Tests B and C get easier with the controller on a breadboard.
 
-## 221. 2026-11-26 13:37 — One track cut isolates U3's supply pin
+## 2026-11-26 13:37 — 221. One track cut isolates U3's supply pin
 
 *Run with: [tools/pcb_paths.py](tools/pcb_paths.py), plus a one-off
 flood fill of the layout's copper typed at the prompt (not kept). No
@@ -7666,7 +7666,7 @@ legend is opaque and on top, and pin labels sit to the upper left of
 their pad on a background patch. Picture redrawn; earlier pictures
 made with the tool are unchanged.
 
-## 222. 2026-11-26 14:17 — Circuits for provoking the reset directly, drawn
+## 2026-11-26 14:17 — 222. Circuits for provoking the reset directly, drawn
 
 *Run with: [tools/direct_reset_schematic.py](tools/direct_reset_schematic.py). No board involved.*
 
@@ -7759,7 +7759,7 @@ during test C. Answer given:
 - U2 stays on the line in any case. Both expanders then receive the
   same injection, which makes a comparison rather than a flaw.
 
-## 223. 2026-11-27 17:43 — The new scope has arrived; not yet visible from the Pi
+## 2026-11-27 17:43 — 223. The new scope has arrived; not yet visible from the Pi
 
 The user reports the new scope is here and connected by USB to the
 Pi. Checked from the Mac over ssh: the Pi, booted four minutes
@@ -7798,7 +7798,7 @@ a coil, and its driver output); a ground point at the controller as
 the reference for a ground jump. Reminder given that the pin 8 wire
 should reach across the chip to beside pin 16.
 
-## 225. 2026-11-27 18:12 — Reset loop for the first look with the new scope
+## 2026-11-27 18:12 — 225. Reset loop for the first look with the new scope
 
 *Run with: [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest (the build with modes 5 to 8, 7038 bytes) on /dev/cu.usbserial-10, flashed 18:12.*
 
@@ -7883,7 +7883,7 @@ What they do not show:
 Side effect: my measurement queries opened the scope's "Result"
 panel, which now covers the right edge of the screen pictures.
 
-## 226. 2026-11-27 18:19 — Control capture: the probe by itself picks up a tenth of a volt
+## 2026-11-27 18:19 — 226. Control capture: the probe by itself picks up a tenth of a volt
 
 *Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -7933,7 +7933,7 @@ only. Both entries corrected above. This makes the result firmer: a
 spring leaves a loop of a few square millimetres, and the control
 confirms it picks up about 0.1 V here.
 
-## 227. 2026-11-27 18:23 — How deep the supply dips go: trigger lowered step by step
+## 2026-11-27 18:23 — 227. How deep the supply dips go: trigger lowered step by step
 
 *Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -7998,7 +7998,7 @@ Reading:
   arriving on other pins at the same instant.
 - Still not known: which event of the trial the burst belongs to.
 
-## 228. 2026-11-27 18:27 — The supply burst against the reset itself: second probe on pin 12
+## 2026-11-27 18:27 — 228. The supply burst against the reset itself: second probe on pin 12
 
 *Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -8082,7 +8082,7 @@ about 4.3 V) since it coincides with the reset:
 2. Second tip on the pin 8 wire: shows the chip's ground against the
    connector's ground, plus that pickup.
 
-## 229. 2026-11-27 18:31 — Controls for the second probe, grounded at the I2C connector
+## 2026-11-27 18:31 — 229. Controls for the second probe, grounded at the I2C connector
 
 *Run with: [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -8168,7 +8168,7 @@ Reading:
   0 V by the controller looks like -1.3 V and then +1.5 V to the
   chip.
 
-## 230. 2026-11-27 18:42 — The clock pin against the chip's own ground at the reset
+## 2026-11-27 18:42 — 230. The clock pin against the chip's own ground at the reset
 
 *Run with: [tools/reset_loop.py](tools/reset_loop.py) (still the run of entry 229), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -8311,7 +8311,7 @@ correct nor FF; and a last batch of 37 resets with 37 unacknowledged
 writes when the controller went away. So the baseline runs of
 entry 216 cannot be taken now without plugging it back in.
 
-## 231. 2026-11-27 18:53 — Ceramic capacitor fitted between U3 pins 16 and 8
+## 2026-11-27 18:53 — 231. Ceramic capacitor fitted between U3 pins 16 and 8
 
 *Run with: a read-back check typed at the prompt, [tools/reset_loop.py](tools/reset_loop.py), [tools/dho.py](tools/dho.py) on the Pi. Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -8399,7 +8399,7 @@ Reading:
   The measured burst without the capacitor matched the abrupt case in
   size; this outcome goes the same way.
 
-## 232. 2026-11-27 18:58 — Harder sequences with the 100 nF capacitor on U3
+## 2026-11-27 18:58 — 232. Harder sequences with the 100 nF capacitor on U3
 
 *Run with: [tools/rate.py](tools/rate.py), then [tools/window_session.py](tools/window_session.py). Firmware: edgetest on /dev/cu.usbserial-10 (flashed 18:11).*
 
@@ -8463,7 +8463,7 @@ be heard working. The reservation about the 9 V in this entry and in
 entry 231 is lifted: all 74 batches of the loop (7400 trials) and
 both runs of this entry (1700 trials) count.
 
-## 233. 2026-11-27 21:17 — The UMW datasheet does ask for a 10 µF capacitor at the supply pin
+## 2026-11-27 21:17 — 233. The UMW datasheet does ask for a 10 µF capacitor at the supply pin
 
 *Read with pdftotext from [datasheets/umw-pcf8574.pdf](datasheets/umw-pcf8574.pdf) and [datasheets/ti-pcf8574.pdf](datasheets/ti-pcf8574.pdf). No board involved.*
 
@@ -8681,7 +8681,7 @@ met this case as far as I know.
 
 The copy of dho.py on the Pi (~/scope/dho.py) is still the old one.
 
-### 2026-11-28 14:15 — Note: zooming in vertically moves the trigger level off the screen
+## 2026-11-28 14:15 — 234. Note: zooming in vertically moves the trigger level off the screen
 
 The user, using the DHO814 by hand, zoomed in vertically and the
 trigger level went off the screen.
@@ -8702,7 +8702,7 @@ traces (:MATH<n>:EXPand CENTer|GND), none for the input channels, so
 dho.py cannot set it. Sending both scale and offset, as dho.py's
 set-up already does, gives the same result whatever the setting.
 
-### 2026-11-28 14:25 — Note: the vertical expand setting, checked in the user guide
+## 2026-11-28 14:25 — 235. Note: the vertical expand setting, checked in the user guide
 
 The user asked me to check the user guide for the setting I gave
 from memory in the previous note. It is there as I described it.
@@ -8732,7 +8732,7 @@ Seen in passing in section 21.1, of use for the network plan: the
 scope has an mDNS switch and a host name in its network settings, so
 it may be reachable by name once on the network.
 
-## 234. 2026-11-28 14:55 — Do the simulations predict the burst measured on the 5 V across U3?
+## 2026-11-28 14:55 — 236. Do the simulations predict the burst measured on the 5 V across U3?
 
 *Run with: [tools/sim_vs_scope.py](tools/sim_vs_scope.py). No board involved.*
 
@@ -8811,7 +8811,7 @@ Reading:
    modest excitation. What it cannot tell is where the excitation
    comes from.
 
-### 2026-11-28 15:03 — Note: candidates for what disturbs the 5 V across U3, if the disturbance is real
+## 2026-11-28 15:03 — 237. Note: candidates for what disturbs the 5 V across U3, if the disturbance is real
 
 The user asked what the candidates are for the 5 V disturbance, "if
 it exists". My answer, none of it tested.
@@ -8846,7 +8846,7 @@ about 40 MHz when kicked. The question is what kicks it at switch-on.
    estimated. Not in the simulation.
 3. Conduction through the ground branch the driver and C6 share: the
    simulation's mechanism. Gives the measured supply swing only with
-   a ground jump six times the measured one (entry 234), so probably
+   a ground jump six times the measured one (entry 236), so probably
    not the main path.
 4. The expander's own current as its outputs switch on, drawn through
    the 76 mm track. A few milliamperes in a few nanoseconds through
@@ -8862,7 +8862,7 @@ there, candidate 2 that it is gone); the same with coil-less outputs
 only; and the 5 V taken to pin 16 by a wire away from the driver
 instead of the 76 mm track.
 
-### 2026-11-28 15:11 — Note: the captures proposed in the previous note, in detail
+## 2026-11-28 15:11 — 238. Note: the captures proposed in the previous note, in detail
 
 The user asked for the captures to be explained again in detail.
 Refined while writing it out; this replaces the three tests listed at
@@ -8916,7 +8916,7 @@ A is the cheapest and splits the list in two. If the burst is as large
 from rest, where the chip never resets, then the burst by itself is
 not what resets it, and the size of the dip is not the whole story.
 
-### 2026-11-28 15:16 — Note: trigger from a controller pin; probe points drawn
+## 2026-11-28 15:16 — 239. Note: trigger from a controller pin; probe points drawn
 
 *Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (built, 16254 bytes in all sections; not flashed, the board is not connected today). New: [tools/pcb_probe_points.py](tools/pcb_probe_points.py).*
 
@@ -8961,7 +8961,7 @@ The controller is drawn as the layout file has it; I have not checked
 its orientation against the board, so the Metro Mini's own pin labels
 are the ones to go by.
 
-### 2026-11-28 15:25 — Note: control C needs no longer wire; it is entry 226 again
+## 2026-11-28 15:25 — 240. Note: control C needs no longer wire; it is entry 226 again
 
 The user pointed out that control C, as I described it, would need a
 longer pin 8 wire. It does not, and my description was wrong-headed.
@@ -8979,7 +8979,7 @@ loop) is withdrawn.
 Control C is reduced to repeating entry 226 as it was done, once, for
 the sake of having samples of it; no change to the wires.
 
-### 2026-11-28 15:28 — Correction from the user: how the stubs and the probe sit
+## 2026-11-28 15:28 — 241. Correction from the user: how the stubs and the probe sit
 
 The previous note has the geometry wrong again. The user: the stub on
 pin 8 and the stub on pin 16 both reach to the top of the chip, and
@@ -8999,7 +8999,7 @@ tenfold. The capacitor result (entry 231) says the same independently.
 If the pin 8 stub is redone anyway, a few millimetres more on it
 settles the point.
 
-### 2026-11-28 15:34 — Note: controller 5 V against expander 5 V was never measured
+## 2026-11-28 15:34 — 242. Note: controller 5 V against expander 5 V was never measured
 
 The user asked whether we ever measured the controller's 5 V against
 the expander's. Checked the journal: no. What was measured: the supply
@@ -9025,7 +9025,7 @@ comes in from further back (candidate 3, or the 5 V feed from the
 controller). Needs two short stubs on C6's pads. Added to the list as
 capture E.
 
-### 2026-11-28 15:36 — Note: capture E on C6's pads directly, one probe at a time
+## 2026-11-28 15:36 — 243. Note: capture E on C6's pads directly, one probe at a time
 
 The user: C6's pads can probably be probed directly, without stubs.
 Agreed: C6 is a 1206 part, its pads about 3 mm apart, which a tip and
@@ -9048,7 +9048,7 @@ Picture of the probe points redrawn with C6
 ([journal/probe-points.png](journal/probe-points.png), same file as in
 the note on the trigger above).
 
-### 2026-11-28 19:19 — Note: where the 40 MHz comes from, and how well it is known
+## 2026-11-28 19:19 — 244. Note: where the 40 MHz comes from, and how well it is known
 
 The user asked where the 40 MHz comes from.
 
@@ -9058,7 +9058,7 @@ Entry 228's own times do not quite agree with it: dips at -42, -24
 and -4 ns, peaks at -12 and +5 ns, which is a period of 17 to 20 ns,
 50 to 59 MHz. So the measured figure is "40 to 55 MHz, read off
 pictures", and the first thing the samples will give is a proper
-value. The comparison in entry 234 ("50 MHz simulated against about
+value. The comparison in entry 236 ("50 MHz simulated against about
 40 measured") is to be read with that in mind: the simulation may be
 closer than it looked.
 
@@ -9080,7 +9080,7 @@ ring at about 1.6 MHz and well damped (not looked for in entry 231's
 pictures); and capture E across C6 says whether the ringing lives
 between C6 and the chip at all.
 
-### 2026-11-28 22:24 — Plan: one capture with the capacitor still on, before it comes off
+## 2026-11-28 22:24 — 245. Plan: one capture with the capacitor still on, before it comes off
 
 The user asked whether I think something kicks the supply loop
 without oscillating itself. I had assumed so. It is not shown: the
@@ -9107,7 +9107,7 @@ off; 0 (baseline); A (from rest); E (across C6); B (coils unplugged);
 C (probe control repeated); D (supply by a wire) only if the others
 leave it open.
 
-### 2026-11-28 22:27 — Note: a resistor in series with U3's supply pin
+## 2026-11-28 22:27 — 246. Note: a resistor in series with U3's supply pin
 
 The user asked whether a resistor before the chip's supply would
 help. My answer, reasoning only, nothing simulated or tried.
@@ -9138,9 +9138,9 @@ disturbance comes along the 5 V track; if they go on or get worse, it
 enters at the chip. Offered to the user as a cheaper stand-in for
 capture D; not added to the plan unless asked.
 
-### 2026-11-28 22:28 — Note: straight wires from C6 to U3's supply pins
+## 2026-11-28 22:28 — 247. Note: straight wires from C6 to U3's supply pins
 
-*Run with: a one-off variant of the simulation of entry 234 typed at the prompt (not kept). No board involved.*
+*Run with: a one-off variant of the simulation of entry 236 typed at the prompt (not kept). No board involved.*
 
 The user asked what straight wires from C6 to the chip's pins would
 do. From the layout: C6's 5 V pad to pin 16 is 16 mm in a straight
@@ -9166,7 +9166,7 @@ to pin 16 (the track left in place):
 | 40 ns | 3.16 to 6.58 V | 3.78 to 6.04 V | 4.84 to 5.16 V |
 
 So the simulation gives a reduction of about a third only. It is a
-weak guide here, since entry 234 showed it does not have the right
+weak guide here, since entry 236 showed it does not have the right
 path for the excitation. A second wire on the ground side was also
 tried and gave nonsense (two inductors in parallel with nothing
 between them, which the simulator cannot start from); not pursued,
@@ -9176,7 +9176,7 @@ As a test it is close to capture D without cutting anything: if the
 wire alone stops the resets, the length of the 5 V route is what
 matters.
 
-### 2026-11-28 22:30 — Correction: C6 is 1 µF, not 100 nF; and would a larger C6 help
+## 2026-11-28 22:30 — 248. Correction: C6 is 1 µF, not 100 nF; and would a larger C6 help
 
 The user asked whether increasing C6 could work. Looking up its
 present value I found entry 233 wrong: it says "U3 has 100 nF (C6)
@@ -9207,7 +9207,7 @@ both boards. So C6 is 1 µF on the bench board and on the machine's
 board, as far as the assembly goes; the open point at the end of the
 correction above is closed that way (not by measuring the part).
 
-### 2026-11-28 22:55 — Note: why the other expander does not reset; a capture on U2 proposed
+## 2026-11-28 22:55 — 249. Note: why the other expander does not reset; a capture on U2 proposed
 
 The user is still wondering why the expander at 0x20 (U2) never
 resets. Nothing measured answers it. The supply across U2 has never
@@ -9240,7 +9240,7 @@ apart for tip and spring. Offered to the user, not yet in the plan.
 The other way to separate the two readings is to swap the two chips,
 which is more work and risk than a capture.
 
-### 2026-11-28 22:56 — Correction from the user: two boards behave alike, so it is not the individual chip
+## 2026-11-28 22:56 — 250. Correction from the user: two boards behave alike, so it is not the individual chip
 
 The user: the behaviour is the same on two distinct boards, so chip
 variation can be excluded. Right, and already on record: entry 145
@@ -9259,7 +9259,7 @@ what decides, and the difference is elsewhere in U3's surroundings
 (its driver's ground return, the address pin at 5 V, the port pins'
 routing to U5). Swapping the chips is dropped.
 
-### 2026-11-28 22:58 — Note: the wire from C6 would make U3's supply path shorter than U2's
+## 2026-11-28 22:58 — 251. Note: the wire from C6 would make U3's supply path shorter than U2's
 
 The user: would the direct wire from C6 supply U3 the way U2 is
 supplied? On length, more than that: U2 has 39 mm of track from its
@@ -9278,7 +9278,7 @@ still returns its ground the long way.
 Suggested order if the user tries it: wire alone first (nothing
 cut), reset table; cut only if the result is unclear.
 
-### 2026-11-28 22:59 — Plan: for the wire test, the hardest sequence only
+## 2026-11-28 22:59 — 252. Plan: for the wire test, the hardest sequence only
 
 The user: no full reset table for the wire test, just the hardest
 sequence. Agreed. The hardest on record is the two-byte write with
@@ -9307,7 +9307,7 @@ within a trial or two (under a second), and the probe can come off
 at once; the scope is stopped and the samples are read out
 afterwards.
 
-### 2026-11-28 23:04 — edgetest runs the reset loop by itself from start-up
+## 2026-11-28 23:04 — 253. edgetest runs the reset loop by itself from start-up
 
 *Changed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (builds, 7434 bytes of program; NOT flashed and not run: no controller is connected to this computer today).*
 
@@ -9342,7 +9342,7 @@ for "on").
 Consequence to keep in mind: with this firmware the coils start
 clicking as soon as the controller has power and 9 V is on.
 
-### 2026-11-28 23:09 — Checked: the interface board's C1 and C2 duplicate capacitors on the Metro Mini
+## 2026-11-28 23:09 — 254. Checked: the interface board's C1 and C2 duplicate capacitors on the Metro Mini
 
 The user asked whether the controller's decoupling capacitors on the
 interface board are redundant, then told me to check the Metro Mini's
@@ -9369,7 +9369,7 @@ would matter only with a controller module that had no capacitors of
 its own. No bearing on the reset: all of this is at the far end of
 the 5 V run from U3.
 
-### 2026-11-28 23:11 — Correction: the boards are revision G (the user's branch); I had been reading revision F's layout
+## 2026-11-28 23:11 — 255. Correction: the boards are revision G (the user's branch); I had been reading revision F's layout
 
 The user: these boards are built from their branch, which among other
 changes does not connect AREF to 5 V. So my statement in the previous
@@ -9413,7 +9413,7 @@ Not re-derived on G: the ground-return lengths of entries 194 and
 read in the note on C1 and C2 applies to the bench board's module as
 well as the machine's; the open point there is closed.
 
-### 2026-11-28 23:14 — Note: C1 and C2 could be left off the parts list
+## 2026-11-28 23:14 — 256. Note: C1 and C2 could be left off the parts list
 
 The user: so C1 and C2 could be omitted from the BOM. Checked on the
 revision G layout: both are between the board's single 5 V net and
@@ -9445,7 +9445,7 @@ pages: C14663 (100 nF, C2) and C1848 (1 µF, C1 and C4 to C6) are both
 their own price only, cents per board. They stay; parts list
 unchanged.
 
-### 2026-11-30 12:09 — Plan: the DHO814 on Wi-Fi through a USB dongle
+## 2026-11-30 12:09 — 257. Plan: the DHO814 on Wi-Fi through a USB dongle
 
 The user has the TP-Link dongle and wants the scope on the network.
 Looked up first; nothing done yet.
@@ -9479,7 +9479,7 @@ network and at last try the sample download.
 This scope's firmware is 00.01.04 (dho.py header, 2026-11-27), later
 than the one in the failure report; whether that matters is unknown.
 
-### 2026-11-30 12:13 — Wi-Fi for the scope: dongle identified, scope found on Ethernet
+## 2026-11-30 12:13 — 258. Wi-Fi for the scope: dongle identified, scope found on Ethernet
 
 Started at about 12:10. The user: scope on Ethernet and powered on,
 dongle plugged into the Mac, scope's USB also plugged into the Mac.
@@ -9543,7 +9543,7 @@ showed "offline" while the first was open.
 Now with the user: pull the Ethernet cable. I watch for the Ethernet
 address to stop answering and then query through 192.168.0.159.
 
-### 2026-11-30 12:18 — The scope works over Wi-Fi alone; dho.py over the network; first sample download
+## 2026-11-30 12:18 — 259. The scope works over Wi-Fi alone; dho.py over the network; first sample download
 
 *Run with: [tools/dho.py](tools/dho.py) on the Mac. Scope: DHO814, firmware 00.01.04, at 192.168.0.159 through the TP-Link dongle. No board involved.*
 
@@ -9595,7 +9595,7 @@ Still open on the Wi-Fi side: whether the scope reconnects by itself
 after a power cycle (reports differ), and whether the router keeps
 giving it the same address.
 
-### 2026-11-30 12:22 — Sample download checked on a real signal: the trigger output D12 on channel 2
+## 2026-11-30 12:22 — 260. Sample download checked on a real signal: the trigger output D12 on channel 2
 
 *Run with: [tools/dho.py](tools/dho.py) on the Mac over Wi-Fi. Firmware: edgetest (the build with the D12 trigger output and the automatic loop) on /dev/cu.usbserial-110, flashed at the start of this entry.*
 
@@ -9675,7 +9675,7 @@ be checked on the picture, and sent last.
 
 Scope left running with this set-up.
 
-### 2026-11-30 12:27 — Second try of the new edgetest: the expanders had been shorted by two wire stubs
+## 2026-11-30 12:27 — 261. Second try of the new edgetest: the expanders had been shorted by two wire stubs
 
 *Run with: a serial listener typed at the prompt, then [tools/dho.py](tools/dho.py). Firmware: edgetest on /dev/cu.usbserial-110 (flashed today).*
 
@@ -9740,7 +9740,7 @@ the built program is byte for byte the one already on the board, so
 nothing was flashed. Earlier notes of today that say green or yellow
 mean D5 and D6.
 
-### 2026-11-30 12:38 — The lights D5 and D6 are lit by a low level; edgetest corrected and flashed
+## 2026-11-30 12:38 — 262. The lights D5 and D6 are lit by a low level; edgetest corrected and flashed
 
 *Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp) on /dev/cu.usbserial-110 (7440 bytes, written and verified; nothing else had the port open).*
 
@@ -9793,7 +9793,7 @@ light, controller pin as well, so they too are lit by a low level.
 The knitting firmware's "LOW = LED off" comments in src/ayab/fsm.cpp
 match neither board.
 
-### 2026-11-30 13:29 — Capture F prepared: the supply across U3 with the capacitor still on
+## 2026-11-30 13:29 — 263. Capture F prepared: the supply across U3 with the capacitor still on
 
 *Run with: [tools/dho.py](tools/dho.py) over Wi-Fi. Firmware: edgetest (automatic loop, lights corrected) on /dev/cu.usbserial-110, flashed today.*
 
@@ -9833,7 +9833,7 @@ then kept running after the port was closed (checked on the scope for
 Needed from the user: 9 V on, channel 1's tip on pin 16 and spring on
 pin 8 for a second or two.
 
-### 2026-11-30 13:45 — Capture F taken: with the capacitor on, the probe shows a burst larger than the scope's range
+## 2026-11-30 13:45 — 264. Capture F taken: with the capacitor on, the probe shows a burst larger than the scope's range
 
 *Run with: [tools/dho.py](tools/dho.py) over Wi-Fi; analysis typed at the prompt. Firmware: edgetest, automatic loop (seven coils, 7F), bench board, 9 V on.*
 
@@ -9903,7 +9903,7 @@ legs; (3) the same with six coils, commanded by me.
 The controller's serial port changed from usbserial-110 to
 usbserial-10 during this (replugged by the user, I assume).
 
-### 2026-11-30 13:51 — The probe was on the capacitor's legs; more captures with it left in place
+## 2026-11-30 13:51 — 265. The probe was on the capacitor's legs; more captures with it left in place
 
 *Run with: new [tools/scope_shot.py](tools/scope_shot.py) (full set-up, single capture, picture, samples) over Wi-Fi. Firmware: edgetest, automatic loop 7F, bench board, 9 V on.*
 
@@ -9984,7 +9984,7 @@ again, and today's probe arrangement cannot answer it. Needed first:
 the control in today's arrangement, tip and spring on the same leg,
 holder and spring otherwise untouched.
 
-### 2026-11-30 13:58 — Probe reseated; the same two captures again
+## 2026-11-30 13:58 — 266. Probe reseated; the same two captures again
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop 7F, bench board.*
 
@@ -10045,7 +10045,7 @@ captures/dho814-reseat-rise.npz.
 
 Scope left running; loop running; 9 V on as far as I know.
 
-### 2026-11-30 19:58 — Scope set for the user to watch the burst live; it reads large again
+## 2026-11-30 19:58 — 267. Scope set for the user to watch the burst live; it reads large again
 
 *Run with: [tools/dho.py](tools/dho.py). Loop running, 9 V on.*
 
@@ -10071,7 +10071,7 @@ the two sizes is the true one I cannot say. Both keep the same rest
 level (4.87 V), so both contacts conduct in both cases. The live
 view is the way to find out: watch the size while moving the probe.
 
-### 2026-11-30 20:07 — edgetest: bit-banged automatic loop with D12 marking the switch-ons exactly
+## 2026-11-30 20:07 — 268. edgetest: bit-banged automatic loop with D12 marking the switch-ons exactly
 
 *Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp) (7572 bytes). Run with: [tools/scope_shot.py](tools/scope_shot.py).*
 
@@ -10119,7 +10119,7 @@ read back as sent): channel 1 0.5 V/div about 5 V; channel 2 (D12)
 trigger on channel 2 falling at 2.5 V, normal sweep, hold-off back to
 its minimum.
 
-### 2026-11-30 20:10 — Mode 9 trigger: where the burst sits after D12's edges
+## 2026-11-30 20:10 — 269. Mode 9 trigger: where the burst sits after D12's edges
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest with mode 9 in the automatic loop (flashed today), bench board.*
 
@@ -10164,7 +10164,7 @@ switching does to its supply with nothing else going on
 (candidate 4), which is worth having. If the 9 V is on, then the
 afternoon's 0.9 V was the probe again.
 
-### 2026-11-30 20:12 — Mode 9 with the 9 V on
+## 2026-11-30 20:12 — 270. Mode 9 with the 9 V on
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop in mode 9, bench board, 100 nF on U3.*
 
@@ -10226,7 +10226,7 @@ much larger swing: that is the picture of 2026-11-27 again, now with
 the cause of the ringing tied to the coils' current. To be measured
 once the capacitor is off, with the holder.
 
-### 2026-11-30 20:28 — The burst again, after the user moved the probe
+## 2026-11-30 20:28 — 271. The burst again, after the user moved the probe
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on as far as I know.*
 
@@ -10298,7 +10298,7 @@ withdrawn. Proposed instead:
    by side, away from the driver, and whatever the control pair shows
    is pickup.
 
-### 2026-11-30 21:00 — Twisted pairs fitted; first captures on the control pair
+## 2026-11-30 21:00 — 272. Twisted pairs fitted; first captures on the control pair
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py) (now with the mid-screen voltage as an argument). Firmware: edgetest, loop in mode 9, bench board.*
 
@@ -10354,7 +10354,7 @@ holder. The 100 nF capacitor is still on U3. Channel 1 reads about
 0 V on average at this moment (-0.08 V), so the probe is still on the
 control pair. 9 V on (8.998 V, 0.12 A).
 
-### 2026-11-30 21:04 — Signal pair: the supply across U3 with the capacitor on, against the control pair
+## 2026-11-30 21:04 — 273. Signal pair: the supply across U3 with the capacitor on, against the control pair
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on (supply read through the Pi).*
 
@@ -10435,7 +10435,7 @@ controller supply 4979 mV. Each pattern stayed on only until the
 next command, well under a second. Controller restarted afterwards
 so that the automatic loop runs again ("READY ... state 0000").
 
-### 2026-11-30 22:10 — Channel 1 tip on the controller's ground, with no ground of its own
+## 2026-11-30 22:10 — 274. Channel 1 tip on the controller's ground, with no ground of its own
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 9 V on.*
 
@@ -10500,7 +10500,7 @@ point it should vanish.
 level. (Seen by the user while varying the supply; which pickup they
 were watching, the ungrounded probe or other, not stated.)
 
-### 2026-11-30 22:21 — The burst against the 9 V level, picked up by the ungrounded probe on the knitting machine's bed
+## 2026-11-30 22:21 — 275. The burst against the 9 V level, picked up by the ungrounded probe on the knitting machine's bed
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py), [tools/psu](tools/psu) through the Pi. Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3.*
 
@@ -10558,7 +10558,7 @@ The user has meanwhile plugged an SDR dongle into the Mac: it shows
 as Realtek "RTL2838UHIDIR" (USB 0bda:2838, an RTL-SDR). No SDR
 software is installed here yet.
 
-### 2026-11-30 22:26 — The switch-on picked up with the SDR dongle
+## 2026-11-30 22:26 — 276. The switch-on picked up with the SDR dongle
 
 *Run with: rtl_sdr (Homebrew package librtlsdr 2.0.3, installed for this), analysis typed at the prompt; [tools/psu](tools/psu). Firmware: edgetest, loop in mode 9.*
 
@@ -10599,7 +10599,7 @@ through an audio filter and a waterfall frame. The SDR's raw samples
 
 ![Gqrx at 27 MHz, AM, as the user had it (screenshot by the user)](journal/sdr-gqrx-27mhz.jpg)
 
-### 2026-11-30 22:44 — The 2.3 MHz swing checked once more, probe on the signal pair with its ground checked
+## 2026-11-30 22:44 — 277. The 2.3 MHz swing checked once more, probe on the signal pair with its ground checked
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 100 nF on U3, 9 V on.*
 
@@ -10640,7 +10640,7 @@ sent; captures 22:44:45 to 22:45:23 (samples kept: captures/chk-*.npz).
 Next, as agreed: the 100 nF off, check that the board resets with the
 mode-9 loop, then the same measurement without it.
 
-### 2026-11-30 22:48 — 100 nF removed from U3: resets with the mode-9 loop, and the supply across U3 without it
+## 2026-11-30 22:48 — 278. 100 nF removed from U3: resets with the mode-9 loop, and the supply across U3 without it
 
 *Run with: a serial listener typed at the prompt, [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, loop in mode 9, bench board, 9 V on.*
 
@@ -10712,7 +10712,7 @@ or after that large swing. Entry 228 (hand-held, 2026-11-27) had
 pin 12 starting to rise about 12 ns before the largest peak. With
 channel 2 on D12 that needs a third channel on pin 12.
 
-### 2026-11-30 22:56 — Supply across U3 and pin 12 together, without the capacitor
+## 2026-11-30 22:56 — 279. Supply across U3 and pin 12 together, without the capacitor
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py) (CH3=1: channel 3 on as well). Firmware: edgetest, loop in mode 9, bench board, 9 V on, no capacitor.*
 
@@ -10764,7 +10764,7 @@ summary's table). If the large swing is there without a reset, it is
 not the reset's doing, and it is not enough by itself to reset the
 chip.
 
-### 2026-11-30 23:00 — Three coils with current (no reset), against seven (reset)
+## 2026-11-30 23:00 — 280. Three coils with current (no reset), against seven (reset)
 
 *Run with: edgetest command "t 21 07 00 9 0 5000 400 30" (three coils, mode 9) sent over serial while [tools/scope_shot.py](tools/scope_shot.py) captured with CH3=1. No capacitor, 9 V on.*
 
@@ -10801,7 +10801,7 @@ obtained by switching the coils back on later after the switch-off
 (a gap of 1 to 1.5 ms), which mode 9 cannot do as it stands (its
 gap is one byte time); to be added.
 
-### 2026-11-30 23:01 — Three coils at small and at full current, resetting and not: the supply swing compared
+## 2026-11-30 23:01 — 281. Three coils at small and at full current, resetting and not: the supply swing compared
 
 *Changed and flashed: [edgetest/src/main.cpp](edgetest/src/main.cpp), new mode 10 (7636 bytes). Run with: serial commands, [tools/scope_shot.py](tools/scope_shot.py) with CH3=1. No capacitor, 9 V on.*
 
@@ -10868,7 +10868,7 @@ sequence sometimes resets and sometimes not, capture many single
 trials with pin 12 and see whether the trials that reset are those
 with the higher peak. The user reports channel 3 back on pin 12.
 
-### 2026-11-30 23:13 — Single trials on the edge of resetting: peak against reset, trial by trial
+## 2026-11-30 23:13 — 282. Single trials on the edge of resetting: peak against reset, trial by trial
 
 *Run with: [tools/per_trial.py](tools/per_trial.py), [tools/scope_shot.py](tools/scope_shot.py) (now MDEP to choose the memory depth). Firmware: edgetest, mode 10. No capacitor, 9 V on.*
 
@@ -10935,7 +10935,7 @@ Next, at the user's request: the scope's waveform recording, to catch
 many consecutive trials in one go, so that drift no longer separates
 the trials being compared.
 
-### 2026-11-30 23:23 — Waveform recording: first test, five frames
+## 2026-11-30 23:23 — 283. Waveform recording: first test, five frames
 
 *Run with: new [tools/rec_trials.py](tools/rec_trials.py). Firmware: edgetest, mode 10. No capacitor, 9 V on.*
 
@@ -11043,7 +11043,7 @@ to the bus pins, and could pick up the bus lines' 5 V edges there, so
 whether they are across the chip or in that stretch of wire is not
 settled. Either way they are a twentieth of the switch-on swing.
 
-### 2026-12-01 13:27 — Solenoid wires doubled in length
+## 2026-12-01 13:27 — 284. Solenoid wires doubled in length
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py) (channel 3's scale and offset now settable). Firmware: edgetest, automatic loop in mode 9, seven coils. Bench board, capacitor off U3 (as last left), 9 V on (8.997 V, 0.097 A).*
 
@@ -11097,7 +11097,7 @@ Resets: the automatic loop's own count, read over serial at 13:29,
   to the body would give a negative step of this kind, held by the
   probe's 10 Mohm. That is my reading, not tested.
 
-### 2026-12-01 13:31 — Doubled wires, channel 3 on controller ground
+## 2026-12-01 13:31 — 285. Doubled wires, channel 3 on controller ground
 
 Started before any result. The user moved channel 3's tip to the
 controller's ground, no ground lead of its own, as for the reference
@@ -11136,7 +11136,7 @@ and the serial reading's time in the first, had been written as
 13:40, 13:45 and 13:38 without reading the clock; they are now the
 actual times.)
 
-### 2026-12-01 13:36 — After the user rearranged the bench
+## 2026-12-01 13:36 — 286. After the user rearranged the bench
 
 Started before any result. The user moved things around on the bench
 (not specified). Probes as at 13:31. Same two captures, compared with
@@ -11172,7 +11172,7 @@ current. So the move's effect cannot be judged until the 9 V is
 back. Why the supply reads 5 V with 9 V set and well under its
 limit is not known; asked the user.
 
-### 2026-12-01 13:38 — Rearranged bench, 9 V back
+## 2026-12-01 13:38 — 287. Rearranged bench, 9 V back
 
 Started before any result. The user: 9 V is back on. Supply read
 before the captures: output ON | set 9.000 V, limit 1.200 A | measured 9.000 V, 0.112 A | input 20.04 V. Same two
@@ -11206,7 +11206,7 @@ the output was at 5 V.)
   so the rearrangement changed what radiates, or how the probe sees
   it, a little.
 
-### 2026-12-01 13:42 — Controller on a mains USB adapter instead of the Mac
+## 2026-12-01 13:42 — 288. Controller on a mains USB adapter instead of the Mac
 
 Started before any result. The user: the controller is now powered
 from a mains USB adapter, not the Mac's USB, so the reset count
@@ -11241,7 +11241,7 @@ Mac's USB, same bench arrangement).
 2026-12-01 13:44 — The user: D6 is lit, so U3 still resets with the controller on
 the mains USB adapter.
 
-### 2026-12-01 13:48 — 9 V supply wires coiled
+## 2026-12-01 13:48 — 289. 9 V supply wires coiled
 
 Started before any result. The user has coiled the wires from the
 bench supply to the board. Controller still on the mains USB
@@ -11274,7 +11274,7 @@ Same three captures, compared with 13:42.
 resets. The user also reports that nothing they can touch, move or
 coil on the bench changes channel 3's burst much (watched live).
 
-### 2026-12-01 14:01 — Direct wire from C6's 5 V pad to U3 pin 16
+## 2026-12-01 14:01 — 290. Direct wire from C6's 5 V pad to U3 pin 16
 
 *Run with: [tools/scope_shot.py](tools/scope_shot.py). Firmware: edgetest, automatic loop in mode 9, seven coils. Bench board, capacitor off U3, solenoid wires doubled, supply wires coiled.*
 
@@ -11319,7 +11319,7 @@ times. Supply 8.998 V, 0.166 A.
 - Not yet tried: whether the wire holds on the edge cases (six
   coils, the mode-10 gap) and over a longer run.
 
-### 2026-12-01 14:03 — Direct wire: six coils, and the mode-10 gap
+## 2026-12-01 14:03 — 291. Direct wire: six coils, and the mode-10 gap
 
 *Run with: [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Same board state as 14:01.*
 
@@ -11360,7 +11360,7 @@ reported 0 of 100.
   at 1600 to 2000 us), where without the wire it shrank. One capture
   per gap; not followed up.
 
-### 2026-12-01 14:08 — Suggested layout edit: 100 nF at U3 pin 16
+## 2026-12-01 14:08 — 292. Suggested layout edit: 100 nF at U3 pin 16
 
 *Drawn with: [tools/pcb_decoupling_edit.py](tools/pcb_decoupling_edit.py) (nets from [tools/pcb_nets.py](tools/pcb_nets.py)) on the revision G layout (ayab-hardware, interface-910-fix). Not applied to the layout.*
 
@@ -11403,7 +11403,7 @@ off, a 100 nF from U3 pin 16 to U5 pin 9 (the pads are about 7 mm
 apart). Not yet done. Checking clearances against the layout's
 design rules is left for when the edit is made in pcb.
 
-### 2026-12-01 14:08 — Direct wire: long run of the automatic loop
+## 2026-12-01 14:08 — 293. Direct wire: long run of the automatic loop
 
 *Run with: [tools/auto_log.py](tools/auto_log.py) (new). Same board state as 14:01.*
 
@@ -11418,7 +11418,7 @@ captures/wire-long.txt): 0 resets in 471 batches of 100, 47,100
 trials. Supply at the end 8.998 V, 0.118 A. The wire holds over half
 an hour of the hardest pattern.
 
-### 2026-12-01 15:11 — Layout proposal: C6 moved to U3 pin 16
+## 2026-12-01 15:11 — 294. Layout proposal: C6 moved to U3 pin 16
 
 *Run with: [tools/pcb_c6_move.py](tools/pcb_c6_move.py); gEDA pcb 4.2.2 in the ayab-geda Docker image (built from ayab-hardware interface-910-fix, scripts/geda). Change: [layout/c6-move.diff](layout/c6-move.diff), against interface-910-fix's ayab-interface/layout/ayab_rs.pcb.*
 
@@ -11507,7 +11507,7 @@ default translations; the left button only selects them.)
 
 ![C6 label below the part, as pcb renders it](journal/c6-label.png)
 
-### 2026-12-01 16:25 — Repair for existing boards: 10 µF 0805 from U3 pin 16 to the ground via
+## 2026-12-01 16:25 — 295. Repair for existing boards: 10 µF 0805 from U3 pin 16 to the ground via
 
 *Run with: [tools/auto_log.py](tools/auto_log.py), [tools/gap_sweep.py](tools/gap_sweep.py), [tools/reset_loop.py](tools/reset_loop.py). Firmware: edgetest. A different interface board from the bench board (no direct wire, no probe stubs; C6 1 µF in its original place).*
 
@@ -11560,7 +11560,7 @@ configured"; no /dev/cu.usbserial* afterwards). Up to then, 16:29:10
 to 16:31:38: 40 batches of 100, 0 resets (captures/rework-long.txt).
 Cause of the disconnect not known; asked the user.
 
-### 2026-12-02 11:03 — Layout: both expander blocks routed to U2's pattern (proposal, uncommitted in ayab-hardware)
+## 2026-12-02 11:03 — 296. Layout: both expander blocks routed to U2's pattern (proposal, uncommitted in ayab-hardware)
 
 *Run with: scripted edits of ayab-interface/layout/ayab_rs.pcb (interface-910-fix, after commit 8d0aecf, the C6 move); gEDA pcb 4.2.2 DRC in the ayab-geda image; own connectivity and dangling-end checks.*
 
