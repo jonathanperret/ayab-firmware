@@ -11406,7 +11406,7 @@ an hour of the hardest pattern.
 
 ## 294. Layout proposal: C6 moved to U3 pin 16
 
-*Run with: [tools/pcb_c6_move.py](tools/pcb_c6_move.py); gEDA pcb 4.2.2 in the ayab-geda Docker image (built from ayab-hardware interface-910-fix, scripts/geda). Change: [layout/c6-move.diff](layout/c6-move.diff), against interface-910-fix's ayab-interface/layout/ayab_rs.pcb.*
+*Run with: [tools/pcb_c6_move.py](tools/pcb_c6_move.py); gEDA pcb 4.2.2 in the ayab-geda Docker image (built from ayab-hardware interface-910-fix, scripts/geda). Change: ayab-interface/layout/ayab_rs.pcb on ayab-hardware's interface-910-fix, commit ef4a63b.*
 
 The user wants C6 made effective by moving copper rather than by
 adding a capacitor. A direct track from C6 where it is to pin 16 has

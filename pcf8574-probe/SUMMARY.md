@@ -77,7 +77,6 @@ U3's ground was already a dead-end branch from the via at U5 pin 9 before the ch
 |---|---|
 | [JOURNAL.md](JOURNAL.md), [journal/](journal/) | the record of every run, with pictures |
 | [tools/](tools/) | scripts for the boards, the supply, the scope, the layout pictures and the analysis |
-| [layout/](layout/) | the C6 change as a diff against the rev G layout |
 | [edgetest/](edgetest/) and the other sketch folders | test firmware |
 | [captures/](captures/) | result tables and capture summaries; the raw samples (.npz, .csv) stay on the bench Mac, outside git |
 | [datasheets/](datasheets/) | expander, driver and INA180 datasheets; the Rigol manuals stay on the bench Mac, outside git |
