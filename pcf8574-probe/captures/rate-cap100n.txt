@@ -1,0 +1,11 @@
+READY edgetest serial 423233303738FF191804 vcc 4979 state 0000 18:58:52
+6coils                 per block of 20: 0 0 0 0 0   total 0/100
+7coils                 per block of 20: 0 0 0 0 0   total 0/100
+4then2(1E)             per block of 20: 0 0 0 0 0   total 0/100
+4then2(3C)             per block of 20: 0 0 0 0 0   total 0/100
+3then3                 per block of 20: 0 0 0 0 0   total 0/100
+bitbang6               per block of 20: 0 0 0 0 0   total 0/100
+highspeed6             per block of 20: 0 0 0 0 0   total 0/100
+bitbang7               per block of 20: 0 0 0 0 0   total 0/100
+highspeed7             per block of 20: 0 0 0 0 0   total 0/100
+OK r 0000 18:59:33

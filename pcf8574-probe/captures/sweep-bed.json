@@ -1,0 +1,110 @@
+[
+ {
+  "set": 0.0,
+  "supply": "output off | set 9.000 V, limit 1.200 A | measured 0.022 V, 0.000 A | input 20.01 V",
+  "fall": {
+   "spread": 0.10026788711547852,
+   "peak": 0.10026788711547852
+  },
+  "rise": {
+   "spread": 0.08506772667169571,
+   "peak": 0.1301349624991417
+  }
+ },
+ {
+  "set": 5.0,
+  "supply": "output ON | set 5.000 V, limit 1.200 A | measured 5.005 V, 0.066 A | input 20.02 V",
+  "fall": {
+   "spread": 3.1077722311019897,
+   "peak": 3.0725717544555664
+  },
+  "rise": {
+   "spread": 2.6370996236801147,
+   "peak": 2.626966118812561
+  }
+ },
+ {
+  "set": 6.0,
+  "supply": "output ON | set 6.000 V, limit 1.200 A | measured 6.001 V, 0.097 A | input 20.02 V",
+  "fall": {
+   "spread": 3.6731125116348267,
+   "peak": 3.6581789925694466
+  },
+  "rise": {
+   "spread": 3.337641716003418,
+   "peak": 3.282707691192627
+  }
+ },
+ {
+  "set": 7.0,
+  "supply": "output ON | set 7.000 V, limit 1.200 A | measured 7.003 V, 0.098 A | input 20.03 V",
+  "fall": {
+   "spread": 4.298453688621521,
+   "peak": 4.218452572822571
+  },
+  "rise": {
+   "spread": 3.9632495045661926,
+   "peak": 3.9131155014038086
+  }
+ },
+ {
+  "set": 8.0,
+  "supply": "output ON | set 8.000 V, limit 1.200 A | measured 8.001 V, 0.086 A | input 20.02 V",
+  "fall": {
+   "spread": 4.789126515388489,
+   "peak": 4.764059662818909
+  },
+  "rise": {
+   "spread": 4.518723011016846,
+   "peak": 4.458722233772278
+  }
+ },
+ {
+  "set": 9.0,
+  "supply": "output ON | set 9.000 V, limit 1.200 A | measured 9.001 V, 0.102 A | input 20.03 V",
+  "fall": {
+   "spread": 5.214465260505676,
+   "peak": 5.174464583396912
+  },
+  "rise": {
+   "spread": 5.179264605045319,
+   "peak": 5.12939727306366
+  }
+ },
+ {
+  "set": 10.0,
+  "supply": "output ON | set 10.000 V, limit 1.200 A | measured 9.998 V, 0.152 A | input 20.04 V",
+  "fall": {
+   "spread": 5.584869861602783,
+   "peak": 5.609936714172363
+  },
+  "rise": {
+   "spread": 5.925140857696533,
+   "peak": 5.869940161705017
+  }
+ },
+ {
+  "set": 11.0,
+  "supply": "output ON | set 11.000 V, limit 1.200 A | measured 10.998 V, 0.128 A | input 20.04 V",
+  "fall": {
+   "spread": 5.935007333755493,
+   "peak": 5.895006895065308
+  },
+  "rise": {
+   "spread": 6.62061619758606,
+   "peak": 6.585682511329651
+  }
+ },
+ {
+  "set": 12.0,
+  "supply": "output ON | set 12.000 V, limit 1.200 A | measured 11.999 V, 0.179 A | input 19.82 V",
+  "fall": {
+   "spread": 6.250211477279663,
+   "peak": 6.205144166946411
+  },
+  "rise": {
+   "spread": 7.221157014369965,
+   "peak": 7.196090042591095
+  }
+ }
+]

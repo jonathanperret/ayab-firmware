@@ -1,0 +1,16 @@
+[
+ {
+  "gap_us": 100,
+  "resets_of_300": 0,
+  "low": 4.607884883880615,
+  "high": 5.23586893081665,
+  "reply": "OK t resets 0 other 0 wnak 0 dirty 0"
+ },
+ {
+  "gap_us": 1000,
+  "resets_of_300": 0,
+  "low": 4.455222129821777,
+  "high": 5.411064624786377,
+  "reply": "OK t resets 0 other 0 wnak 0 dirty 0"
+ }
+]
